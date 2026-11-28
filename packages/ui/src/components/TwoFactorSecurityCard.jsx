@@ -37,12 +37,16 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
   // Disable modal state
   const [disableModalOpen, setDisableModalOpen] = useState(false);
   const [disablePassword, setDisablePassword] = useState("");
+  const [disableCode, setDisableCode] = useState("");
+  const [useBackupForDisable, setUseBackupForDisable] = useState(false);
   const [disableLoading, setDisableLoading] = useState(false);
   const [disableError, setDisableError] = useState("");
 
   // Backup codes modal state
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [regenPassword, setRegenPassword] = useState("");
+  const [regenCode, setRegenCode] = useState("");
+  const [useBackupForRegen, setUseBackupForRegen] = useState(false);
   const [newBackupCodes, setNewBackupCodes] = useState(null);
   const [regenLoading, setRegenLoading] = useState(false);
   const [regenError, setRegenError] = useState("");
@@ -139,13 +143,29 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
       setDisableError("Password is required to disable 2FA.");
       return;
     }
+    if (!disableCode.trim()) {
+      setDisableError(
+        useBackupForDisable
+          ? "Emergency backup code is required."
+          : "6-digit verification code is required.",
+      );
+      return;
+    }
 
     try {
       setDisableLoading(true);
       setDisableError("");
-      await authApi.disable2FA({ password: disablePassword });
+      const payload = {
+        password: disablePassword,
+        ...(useBackupForDisable
+          ? { backupCode: disableCode.trim().toUpperCase() }
+          : { token: disableCode.trim() }),
+      };
+      await authApi.disable2FA(payload);
       setDisableModalOpen(false);
       setDisablePassword("");
+      setDisableCode("");
+      setUseBackupForDisable(false);
       setFeedback("Two-factor authentication has been disabled.");
       setTimeout(() => setFeedback(""), 4000);
       await fetchStatus();
@@ -162,15 +182,29 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
       setRegenError("Password is required to regenerate backup codes.");
       return;
     }
+    if (!regenCode.trim()) {
+      setRegenError(
+        useBackupForRegen
+          ? "Emergency backup code is required."
+          : "6-digit verification code is required.",
+      );
+      return;
+    }
 
     try {
       setRegenLoading(true);
       setRegenError("");
-      const res = await authApi.regenerateBackupCodes({
+      const payload = {
         password: regenPassword,
-      });
+        ...(useBackupForRegen
+          ? { backupCode: regenCode.trim().toUpperCase() }
+          : { token: regenCode.trim() }),
+      };
+      const res = await authApi.regenerateBackupCodes(payload);
       setNewBackupCodes(res.backupCodes || []);
       setRegenPassword("");
+      setRegenCode("");
+      setUseBackupForRegen(false);
       await fetchStatus();
     } catch (err) {
       setRegenError(err.message || "Failed to regenerate backup codes.");
@@ -275,6 +309,8 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                 onClick={() => {
                   setNewBackupCodes(null);
                   setRegenPassword("");
+                  setRegenCode("");
+                  setUseBackupForRegen(false);
                   setRegenError("");
                   setBackupModalOpen(true);
                 }}
@@ -291,6 +327,8 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                 type="button"
                 onClick={() => {
                   setDisablePassword("");
+                  setDisableCode("");
+                  setUseBackupForDisable(false);
                   setDisableError("");
                   setDisableModalOpen(true);
                 }}
@@ -462,9 +500,15 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
       {/* DISABLE MODAL */}
       <Modal
         open={disableModalOpen}
-        onClose={() => setDisableModalOpen(false)}
+        onClose={() => {
+          setDisableModalOpen(false);
+          setDisablePassword("");
+          setDisableCode("");
+          setDisableError("");
+          setUseBackupForDisable(false);
+        }}
         title="Disable Two-Factor Authentication"
-        subtitle="Please enter your account password to confirm."
+        subtitle="Please enter your account password and verification code to confirm."
         maxWidth="md"
       >
         <form onSubmit={handleDisable2FA} className="space-y-4">
@@ -484,10 +528,57 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
             required
           />
 
+          <div>
+            <Input
+              label={
+                useBackupForDisable
+                  ? "Emergency Backup Code"
+                  : "6-Digit Authenticator Code"
+              }
+              value={disableCode}
+              onChange={(e) => {
+                if (useBackupForDisable) {
+                  setDisableCode(
+                    e.target.value
+                      .replace(/[^a-zA-Z0-9]/g, "")
+                      .toUpperCase()
+                      .slice(0, 8),
+                  );
+                } else {
+                  setDisableCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                }
+              }}
+              placeholder={useBackupForDisable ? "XXXXXXXX" : "123456"}
+              className="text-center font-mono text-base tracking-widest"
+              maxLength={useBackupForDisable ? 8 : 6}
+              required
+            />
+            <div className="mt-1.5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setUseBackupForDisable(!useBackupForDisable);
+                  setDisableCode("");
+                }}
+                className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 text-xs font-medium underline"
+              >
+                {useBackupForDisable
+                  ? "Use 6-digit authenticator code instead"
+                  : "Don't have your phone? Use a backup code"}
+              </button>
+            </div>
+          </div>
+
           <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-3">
             <Button
               variant="secondary"
-              onClick={() => setDisableModalOpen(false)}
+              onClick={() => {
+                setDisableModalOpen(false);
+                setDisablePassword("");
+                setDisableCode("");
+                setDisableError("");
+                setUseBackupForDisable(false);
+              }}
             >
               Cancel
             </Button>
@@ -501,7 +592,14 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
       {/* BACKUP CODES MODAL */}
       <Modal
         open={backupModalOpen}
-        onClose={() => setBackupModalOpen(false)}
+        onClose={() => {
+          setBackupModalOpen(false);
+          setRegenPassword("");
+          setRegenCode("");
+          setRegenError("");
+          setUseBackupForRegen(false);
+          setNewBackupCodes(null);
+        }}
         title="Emergency Backup Codes"
         subtitle="Regenerate or view backup codes for recovery."
         maxWidth="md"
@@ -536,7 +634,10 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                 <Button
                   variant="primary"
                   size="sm"
-                  onClick={() => setBackupModalOpen(false)}
+                  onClick={() => {
+                    setBackupModalOpen(false);
+                    setNewBackupCodes(null);
+                  }}
                 >
                   Done
                 </Button>
@@ -569,10 +670,59 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                 required
               />
 
+              <div>
+                <Input
+                  label={
+                    useBackupForRegen
+                      ? "Emergency Backup Code"
+                      : "6-Digit Authenticator Code"
+                  }
+                  value={regenCode}
+                  onChange={(e) => {
+                    if (useBackupForRegen) {
+                      setRegenCode(
+                        e.target.value
+                          .replace(/[^a-zA-Z0-9]/g, "")
+                          .toUpperCase()
+                          .slice(0, 8),
+                      );
+                    } else {
+                      setRegenCode(
+                        e.target.value.replace(/\D/g, "").slice(0, 6),
+                      );
+                    }
+                  }}
+                  placeholder={useBackupForRegen ? "XXXXXXXX" : "123456"}
+                  className="text-center font-mono text-base tracking-widest"
+                  maxLength={useBackupForRegen ? 8 : 6}
+                  required
+                />
+                <div className="mt-1.5 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUseBackupForRegen(!useBackupForRegen);
+                      setRegenCode("");
+                    }}
+                    className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 text-xs font-medium underline"
+                  >
+                    {useBackupForRegen
+                      ? "Use 6-digit authenticator code instead"
+                      : "Don't have your phone? Use a backup code"}
+                  </button>
+                </div>
+              </div>
+
               <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-3">
                 <Button
                   variant="secondary"
-                  onClick={() => setBackupModalOpen(false)}
+                  onClick={() => {
+                    setBackupModalOpen(false);
+                    setRegenPassword("");
+                    setRegenCode("");
+                    setRegenError("");
+                    setUseBackupForRegen(false);
+                  }}
                 >
                   Cancel
                 </Button>
