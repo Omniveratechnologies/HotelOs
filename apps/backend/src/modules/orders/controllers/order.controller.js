@@ -682,7 +682,7 @@ export const getSessionOrders = async (req, res) => {
 
 export const getPublicOrder = async (req, res) => {
   try {
-    const { id } = req.validated.params;
+    const id = req.validated?.params?.id || req.params?.id;
     const order = await Order.findById(id);
     if (!order)
       return res
@@ -810,16 +810,22 @@ export const verifyTableOrderPayment = async (req, res) => {
 
 export const getHotelOrders = async (req, res) => {
   try {
-    const { status, page, limit } = req.validated.query;
+    const {
+      status,
+      page = 1,
+      limit = 20,
+    } = req.validated?.query || req.query || {};
     const filter = { hotelId: req.user.hotelId };
 
     if (status) filter.status = status;
 
-    const skip = (page - 1) * limit;
+    const pageNum = Number(page) || 1;
+    const limitNum = Math.min(Math.max(Number(limit) || 20, 1), 100);
+    const skip = (pageNum - 1) * limitNum;
     const orders = await Order.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limitNum);
 
     const roomIds = [
       ...new Set(orders.map((o) => o.roomId && o.roomId.toString())),
