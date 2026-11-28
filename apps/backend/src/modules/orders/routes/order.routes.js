@@ -27,6 +27,7 @@ import {
   createDeskOrderBodySchema,
   updateHotelOrderStatusBodySchema,
   orderIdParamsSchema,
+  getHotelOrdersQuerySchema,
 } from "../schemas.js";
 
 const router = express.Router();
@@ -45,6 +46,7 @@ router.get(
   "/staff",
   authenticate,
   authorize("SUB_ADMIN", "RECEPTIONIST"),
+  validate({ query: getHotelOrdersQuerySchema }),
   getHotelOrders,
 );
 
@@ -89,6 +91,7 @@ router.post(
 router.get(
   "/table-order/:id",
   authenticateSession({ requireLocation: false }),
+  validate({ params: orderIdParamsSchema }),
   getPublicOrder,
 );
 router.post(
