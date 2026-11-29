@@ -390,6 +390,8 @@ export const checkInBooking = async (req, res) => {
       documents,
       idType,
       idNumber,
+      signatureImage,
+      isIdVerified,
     } = req.body;
     const hotelId = req.user.hotelId;
 
@@ -482,20 +484,37 @@ export const checkInBooking = async (req, res) => {
     const guestName = guestUser?.name || "Valued Guest";
 
     if (booking.guestId && (Array.isArray(documents) || idType || idNumber)) {
-      const guestUpdates = {};
-      if (idType) guestUpdates.idType = idType;
-      if (idNumber) guestUpdates.idNumber = idNumber;
+      const primaryDoc =
+        Array.isArray(documents) && documents.length > 0 ? documents[0] : null;
+      const effectiveIdType = idType || primaryDoc?.idType;
+      const effectiveIdNumber = idNumber || primaryDoc?.idNumber;
+      const guest = await User.findById(booking.guestId);
+      if (!guest) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Guest not found" });
+      }
+      if (effectiveIdType) {
+        guest.idType =
+          effectiveIdType === "Driving Licence"
+            ? "Driving License"
+            : effectiveIdType;
+      }
+      // idNumber is an encrypted virtual; assigning through the document runs
+      // the setter so idNumberEncrypted is persisted.
+      if (effectiveIdNumber) {
+        guest.idNumber = effectiveIdNumber;
+      }
       if (Array.isArray(documents) && documents.length > 0) {
-        if (!guestUpdates.idType && documents[0]?.idType) {
-          guestUpdates.idType = documents[0].idType;
-        }
-        if (!guestUpdates.idNumber && documents[0]?.idNumber) {
-          guestUpdates.idNumber = documents[0].idNumber;
-        }
+        guest.documents = documents.map((d) => ({
+          idType: d.idType === "Driving Licence" ? "Driving License" : d.idType,
+          idNumber: d.idNumber || "",
+          frontImage: d.frontImage || "",
+          backImage: d.backImage || null,
+          uploadedAt: new Date(),
+        }));
       }
-      if (Object.keys(guestUpdates).length > 0) {
-        await User.findByIdAndUpdate(booking.guestId, { $set: guestUpdates });
-      }
+      await guest.save();
     }
 
     await Room.updateMany(
@@ -515,7 +534,8 @@ export const checkInBooking = async (req, res) => {
     booking.status = "checked-in";
     booking.roomId = primaryRoom._id;
     booking.rooms = Math.max(booking.rooms || 1, targetRoomIds.length);
-    booking.checkInVerified = true;
+    booking.checkInVerified =
+      isIdVerified !== undefined ? Boolean(isIdVerified) : true;
 
     // Synchronize room allocations
     if (
@@ -569,6 +589,13 @@ export const checkInBooking = async (req, res) => {
     if (depositAmount > 0) {
       booking.pricing = booking.pricing || {};
       booking.paymentStatus = "partially-paid";
+    }
+
+    if (Array.isArray(documents) && documents.length > 0) {
+      booking.documents = documents;
+    }
+    if (signatureImage) {
+      booking.signatureImage = signatureImage;
     }
 
     const roomDisplayList = rooms.map((r) => r.roomNumber).join(", ");
@@ -649,11 +676,18 @@ export const checkInBooking = async (req, res) => {
     }
 
     // Trigger Aiosell Inventory sync
-    const [syncStart, syncEnd] = calculateSyncDateRange(
-      booking.checkIn,
-      booking.checkOut,
-    );
-    await aiosellSyncInventory(hotelId, syncStart, syncEnd);
+    try {
+      const [syncStart, syncEnd] = calculateSyncDateRange(
+        booking.checkIn,
+        booking.checkOut,
+      );
+      await aiosellSyncInventory(hotelId, syncStart, syncEnd);
+    } catch (syncErr) {
+      logger.warn(
+        syncErr,
+        "Aiosell inventory sync failed on check-in (non-fatal)",
+      );
+    }
 
     // Notify in-room kiosk terminals for these rooms to auto-login as this guest
     try {
@@ -738,7 +772,7 @@ export const checkInBooking = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: `Guest ${guestName} successfully checked into Room ${room.roomNumber}!`,
+      message: `Guest ${guestName} successfully checked into Room ${primaryRoom?.roomNumber || roomDisplayList}!`,
       data: await bookingDTO(booking),
     });
   } catch (error) {
@@ -804,10 +838,18 @@ export const checkOutBooking = async (req, res) => {
       );
     }
 
-    // Release Room to cleaning state
-    if (roomId) {
-      const room = await Room.findById(roomId);
-      await Room.findByIdAndUpdate(roomId, {
+    // Release all assigned rooms to cleaning state & dispatch turnover tasks
+    const targetRoomIds = [
+      booking.roomId,
+      ...(booking.roomAllocations || []).map((a) => a.roomId),
+    ]
+      .filter(Boolean)
+      .map((id) => (id._id ? id._id : id));
+    const uniqueRoomIds = [...new Set(targetRoomIds.map(String))];
+
+    for (const rId of uniqueRoomIds) {
+      const room = await Room.findById(rId);
+      await Room.findByIdAndUpdate(rId, {
         status: "cleaning",
         currentGuest: null,
         checkIn: null,
@@ -818,13 +860,23 @@ export const checkOutBooking = async (req, res) => {
       await ServiceRequest.create({
         hotelId,
         guestId: booking.guestId || req.user._id,
-        roomId,
+        roomId: rId,
         type: "HOUSEKEEPING",
         priority: "high",
         description: `Room turnover cleaning after guest check-out (Room ${room?.roomNumber || "N/A"})`,
         status: "REQUESTED",
         details: { source: "CHECK_OUT_TURNOVER", bookingId: booking._id },
       });
+    }
+
+    if (
+      Array.isArray(booking.roomAllocations) &&
+      booking.roomAllocations.length > 0
+    ) {
+      booking.roomAllocations.forEach((alloc) => {
+        alloc.status = "checked-out";
+      });
+      await booking.save();
     }
 
     // Return & deactivate assigned key cards
@@ -852,34 +904,43 @@ export const checkOutBooking = async (req, res) => {
     );
 
     // Sync inventory with channel manager
-    const [syncStart, syncEnd] = calculateSyncDateRange(
-      booking.checkIn,
-      booking.checkOut,
-    );
-    await aiosellSyncInventory(hotelId, syncStart, syncEnd);
+    try {
+      const [syncStart, syncEnd] = calculateSyncDateRange(
+        booking.checkIn,
+        booking.checkOut,
+      );
+      await aiosellSyncInventory(hotelId, syncStart, syncEnd);
+    } catch (syncErr) {
+      logger.warn(
+        syncErr,
+        "Aiosell inventory sync failed on check-out (non-fatal)",
+      );
+    }
 
-    // Notify in-room kiosk terminals for this room to auto-logout and return to standby mode
+    // Notify in-room kiosk terminals for these rooms to auto-logout and return to standby mode
     try {
       const io = getIo();
-      if (roomId) {
+      if (uniqueRoomIds.length > 0) {
         const kiosks = await KioskDevice.find({
           hotelId,
-          roomId,
+          roomId: { $in: uniqueRoomIds },
           targetDashboard: "GUEST_DASHBOARD",
         });
 
         // Emit kiosk:guest-checked-out in-place without triggering destructive device:reload
         for (const k of kiosks) {
           io.to(`device:${k.deviceId}`).emit("kiosk:guest-checked-out", {
-            roomId,
+            roomId: k.roomId,
           });
         }
-        io.to(`room:${roomId}`).emit("kiosk:guest-checked-out", { roomId });
+        for (const rId of uniqueRoomIds) {
+          io.to(`room:${rId}`).emit("kiosk:guest-checked-out", { roomId: rId });
+        }
       }
       if (booking.guestId) {
         io.to(`guest:${booking.guestId}`).emit("stay:status-updated", {
           status: "checked-out",
-          roomId,
+          roomId: roomId || uniqueRoomIds[0] || null,
         });
       }
     } catch (kioskErr) {
@@ -1002,7 +1063,15 @@ export const getBookingFolio = async (req, res) => {
         reservationNo: booking.reservationNo,
         guestName: bill.guestName || booking.guestId?.name || "Guest",
         roomNumber:
-          bill.roomId?.roomNumber || booking.roomId?.roomNumber || "101",
+          bill.roomId?.roomNumber ||
+          booking.roomId?.roomNumber ||
+          (booking.roomAllocations?.length
+            ? booking.roomAllocations
+                .map((a) => a.roomNumber)
+                .filter(Boolean)
+                .join(", ")
+            : null) ||
+          "Unassigned",
         nights,
         nightlyRate: booking.pricing?.nightlyRate || 2999,
         stayTariffTotal: bill.subtotal,

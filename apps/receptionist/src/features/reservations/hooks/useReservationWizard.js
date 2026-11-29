@@ -88,7 +88,7 @@ export function useReservationWizard({
     }
     const base = defaultInitialForm(source);
     if (searchParams.get("roomTypeCode")) {
-      base.roomTypeCode = searchParams.get("roomTypeCode");
+      base.roomTypeCode = searchParams.get("roomTypeCode").toLowerCase();
     }
     if (searchParams.get("ratePlanId")) {
       base.ratePlanId = searchParams.get("ratePlanId");
@@ -299,10 +299,20 @@ export function useReservationWizard({
           } else if (reqs.length === 1) {
             next.roomRequirements = [{ ...reqs[0], rooms: numRooms }];
           }
+        } else {
+          // Reduced back to single room: clear multi-room requirements matrix
+          next.roomRequirements = [];
         }
       }
       return next;
     });
+    if (field === "rooms" && Number(value) <= 1) {
+      setErrors((err) => {
+        const next = { ...err };
+        delete next.roomRequirements;
+        return next;
+      });
+    }
     if (errors[field]) {
       setErrors((err) => {
         const next = { ...err };

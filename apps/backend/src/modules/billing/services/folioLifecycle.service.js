@@ -67,7 +67,7 @@ export async function ensureFolioForBooking(bookingIdOrDoc) {
   }
 
   if (!roomNumber) {
-    roomNumber = "101";
+    roomNumber = "Unassigned";
   }
 
   const guestName =

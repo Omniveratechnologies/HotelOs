@@ -1,15 +1,9 @@
 import { z } from "zod";
+import { GUEST_ID_TYPES } from "#/shared/constants/guest.js";
 
 const mongoIdSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
-const GUEST_ID_TYPES = [
-  "Aadhaar",
-  "Passport",
-  "Driving License",
-  "Voter ID",
-  "Other",
-];
 
 // =====================================================
 // GUEST UPDATE
@@ -26,11 +20,14 @@ export const updateGuestBodySchema = z.object({
   documents: z
     .array(
       z.object({
-        docType: z.enum(GUEST_ID_TYPES).optional(),
-        filename: z.string(),
-        key: z.string(),
-        mimeType: z.string(),
-        size: z.number().positive(),
+        idType: z.enum(GUEST_ID_TYPES),
+        idNumber: z.string().trim().min(1, "ID Number is required"),
+        frontImage: z
+          .string()
+          .trim()
+          .min(1, "Front side document image is required"),
+        backImage: z.string().trim().nullable().optional(),
+        uploadedAt: z.coerce.date().optional(),
       }),
     )
     .optional(),

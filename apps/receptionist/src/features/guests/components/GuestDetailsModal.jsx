@@ -463,31 +463,44 @@ export default function GuestDetailsModal({
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {guest.documents.map((doc, idx) => (
                       <div
-                        key={doc.id || doc.filename || idx}
+                        key={doc.id || idx}
                         className="flex flex-col justify-between rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-xs"
                       >
                         <div>
                           <div className="flex items-center gap-2 truncate font-semibold text-gray-800">
                             <FileText className="text-brand-600 h-4 w-4 shrink-0" />
                             <span className="truncate">
-                              {doc.filename || "ID Document"}
+                              {doc.idType || "ID Document"}
                             </span>
                           </div>
                           <span className="mt-1 block text-[10px] text-gray-400">
-                            Type: {doc.docType || doc.idType || "Identity"}
-                            {doc.idNumber ? ` · ${doc.idNumber}` : ""}
+                            {doc.idNumber
+                              ? `ID: ${doc.idNumber}`
+                              : "ID number not recorded"}
                           </span>
                         </div>
-                        {doc.url && (
-                          <a
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-brand-700 mt-3 inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
-                          >
-                            View Document
-                          </a>
-                        )}
+                        <div className="mt-3 flex flex-wrap gap-3">
+                          {doc.frontUrl && (
+                            <a
+                              href={doc.frontUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-brand-700 inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
+                            >
+                              Front
+                            </a>
+                          )}
+                          {doc.backUrl && (
+                            <a
+                              href={doc.backUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-brand-700 inline-flex items-center gap-1 text-[11px] font-semibold hover:underline"
+                            >
+                              Back
+                            </a>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

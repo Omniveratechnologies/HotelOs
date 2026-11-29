@@ -106,11 +106,11 @@ export default function EditGuestModal({ open, onClose, guest, onSaved }) {
         );
 
         documentsPayload = uploads.map((u) => ({
-          key: u.key,
-          filename: u.filename,
-          docType: u.docType,
-          mimeType: u.mimeType,
-          size: u.size,
+          idType: form.idType,
+          idNumber: form.idNumber.trim(),
+          frontImage: u.key,
+          backImage: null,
+          uploadedAt: new Date().toISOString(),
         }));
       }
 

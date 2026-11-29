@@ -16,7 +16,7 @@ function cleanField(val) {
   return String(val);
 }
 
-function EditGuestForm({ guest, onClose, onSaved }) {
+function EditGuestForm({ open, guest, onClose, onSaved }) {
   const guestId = guest.id || guest._id || guest.guestId;
 
   const [form, setForm] = useState(() => ({

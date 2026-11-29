@@ -1,14 +1,24 @@
 import { generateDownloadUrl } from "#/config/r2.js";
 
+const resolveDocumentUrl = async (key) => {
+  if (!key) return null;
+  if (/^(data:|https?:\/\/)/i.test(key)) return key;
+  return generateDownloadUrl(key);
+};
+
 const documentDTO = async (doc) => {
-  const key = String(doc.path || "");
+  const frontKey = String(doc.frontImage || "");
+  const backKey = String(doc.backImage || "");
 
   return {
     id: doc._id,
-    docType: doc.docType,
-    filename: doc.filename,
-    url: key ? await generateDownloadUrl(key) : null,
-    uploadedAt: doc.uploadedAt,
+    idType: doc.idType || null,
+    idNumber: doc.idNumber || "",
+    frontImage: frontKey || null,
+    backImage: backKey || null,
+    frontUrl: await resolveDocumentUrl(frontKey),
+    backUrl: await resolveDocumentUrl(backKey),
+    uploadedAt: doc.uploadedAt || null,
   };
 };
 
@@ -174,6 +184,8 @@ export const bookingDTO = async (booking, extra = {}) => {
     commission: booking.commission,
     currency: booking.currency,
     documents: await Promise.all((guest?.documents || []).map(documentDTO)),
+    signatureImage: booking.signatureImage || null,
+    signatureImageUrl: await resolveDocumentUrl(booking.signatureImage),
     createdAt: booking.createdAt,
     updatedAt: booking.updatedAt,
     ...extra,

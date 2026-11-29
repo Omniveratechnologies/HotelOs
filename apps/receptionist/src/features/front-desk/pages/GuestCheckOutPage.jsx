@@ -76,7 +76,34 @@ export default function GuestCheckOutPage() {
     },
     onError: (err) => {
       setBannerVariant("error");
-      setBannerMsg(err?.message || "Failed to check out guest");
+      const raw = err?.message || "";
+      let friendlyMsg = "Check-out could not be completed. Please try again.";
+      if (raw) {
+        if (raw.includes("settlementMode") || raw.includes("payment")) {
+          friendlyMsg = "Please select a valid payment method.";
+        } else if (
+          raw.includes("Cast to ObjectId") ||
+          raw.includes("not found")
+        ) {
+          friendlyMsg = "The booking or stay record could not be found.";
+        } else if (
+          raw.includes("Validation failed:") ||
+          raw.includes("Invalid input")
+        ) {
+          friendlyMsg = raw
+            .replace(/^Validation failed:\s*/i, "")
+            .replace(/Invalid input:\s*/gi, "")
+            .trim();
+        } else if (
+          !raw.includes("TypeError") &&
+          !raw.includes("ReferenceError") &&
+          !raw.includes("Error:") &&
+          !raw.includes("{")
+        ) {
+          friendlyMsg = raw;
+        }
+      }
+      setBannerMsg(friendlyMsg);
     },
   });
 

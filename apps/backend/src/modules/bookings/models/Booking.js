@@ -7,6 +7,7 @@ import {
   PAYMENT_STATUSES,
 } from "../constants.js";
 import { encrypt, decrypt } from "#/shared/services/encryption.service.js";
+import { GUEST_ID_TYPES } from "#/shared/constants/guest.js";
 
 const addOnSchema = new mongoose.Schema(
   {
@@ -316,6 +317,17 @@ const guestRosterSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const bookingDocumentSchema = new mongoose.Schema(
+  {
+    idType: { type: String, required: true, trim: true, enum: GUEST_ID_TYPES },
+    idNumber: { type: String, required: true, trim: true },
+    frontImage: { type: String, required: true, trim: true },
+    backImage: { type: String, default: null, trim: true },
+    uploadedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 const bookingSchema = new mongoose.Schema(
   {
     reservationNo: {
@@ -449,6 +461,16 @@ const bookingSchema = new mongoose.Schema(
     checkInVerified: {
       type: Boolean,
       default: false,
+    },
+
+    documents: {
+      type: [bookingDocumentSchema],
+      default: [],
+    },
+
+    signatureImage: {
+      type: String,
+      default: null,
     },
 
     otaInfo: {

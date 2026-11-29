@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { mongoIdSchema, flexibleDateSchema } from "#/shared/schemas/common.js";
+import { GUEST_ID_TYPES } from "#/shared/constants/guest.js";
 
 const dateOnlySchema = flexibleDateSchema;
-const settlementModeSchema = z.enum([
-  "CASH",
-  "CARD",
-  "UPI",
-  "BANK_TRANSFER",
-  "OTHER",
-]);
+const settlementModeSchema = z.enum(
+  ["CASH", "CARD", "UPI", "BANK_TRANSFER", "BILL_TO_COMPANY", "OTHER"],
+  {
+    errorMap: () => ({ message: "Please select a valid payment method" }),
+  },
+);
 
 // =====================================================
 // BOOKING QUERY SCHEMAS
@@ -94,24 +94,11 @@ const guestSchema = z.object({
   documents: z
     .array(
       z.object({
-        idType: z.string(),
-        idNumber: z.string(),
-        front: z
-          .object({
-            key: z.string(),
-            filename: z.string(),
-            mimeType: z.string(),
-            size: z.number(),
-          })
-          .optional(),
-        back: z
-          .object({
-            key: z.string(),
-            filename: z.string(),
-            mimeType: z.string(),
-            size: z.number(),
-          })
-          .optional(),
+        idType: z.enum(GUEST_ID_TYPES),
+        idNumber: z.string().trim().min(1),
+        frontImage: z.string().trim().min(1),
+        backImage: z.string().trim().nullable().optional(),
+        uploadedAt: z.coerce.date().optional(),
       }),
     )
     .optional(),
@@ -274,33 +261,45 @@ export const checkInBookingBodySchema = z.object({
   roomIds: z.array(mongoIdSchema).optional(),
   keyCardNumber: z.string().optional(),
   keyCardNumbers: z.array(z.string()).optional(),
-  depositAmount: z.number().nonnegative().default(0),
+  depositAmount: z
+    .number({
+      invalid_type_error: "Please enter a valid deposit amount",
+    })
+    .nonnegative("Deposit amount cannot be negative")
+    .default(0),
   paymentMode: settlementModeSchema.default("CASH"),
   notes: z.string().optional(),
   documents: z
     .array(
       z.object({
-        idType: z.string(),
-        idNumber: z.string(),
-        front: z.object({
-          key: z.string(),
-          filename: z.string(),
-          mimeType: z.string(),
-          size: z.number(),
+        idType: z.enum(GUEST_ID_TYPES, {
+          errorMap: () => ({
+            message: "Please select a valid ID document type",
+          }),
         }),
-        back: z
-          .object({
-            key: z.string(),
-            filename: z.string(),
-            mimeType: z.string(),
-            size: z.number(),
+        idNumber: z
+          .string({
+            required_error: "Please enter the ID proof number",
+            invalid_type_error: "Please enter a valid ID proof number",
           })
-          .optional(),
+          .trim()
+          .min(1, "Please enter the ID proof number"),
+        frontImage: z
+          .string({
+            required_error: "Please upload the front photo of the ID document",
+            invalid_type_error:
+              "Please upload the front photo of the ID document",
+          })
+          .trim()
+          .min(1, "Please upload the front photo of the ID document"),
+        backImage: z.string().trim().nullable().optional(),
       }),
     )
     .optional(),
   idType: z.string().optional(),
   idNumber: z.string().optional(),
+  isIdVerified: z.boolean().optional(),
+  signatureImage: z.string().optional().nullable(),
 });
 
 export const checkOutBookingBodySchema = z.object({
