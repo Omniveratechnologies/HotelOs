@@ -1,5 +1,4 @@
-import { FiFilter } from "react-icons/fi";
-
+import { Filter as FiFilter } from "lucide-react";
 import Filters from "@/components/ui/Filters";
 import FilterByDate from "@/components/ui/FilterByDate";
 import SearchBar from "@/components/ui/SearchBar";
@@ -16,8 +15,8 @@ const STATUS_OPTIONS = [
 ];
 
 const Field = ({ label, children }) => (
-  <div className="text-xs text-gray-400">
-    <span className="mb-1.5 block font-medium text-gray-300">{label}</span>
+  <div className="text-surface-600 text-xs">
+    <span className="text-surface-600 mb-1.5 block font-medium">{label}</span>
     {children}
   </div>
 );
@@ -52,7 +51,7 @@ const AttendanceFilters = ({
         event.preventDefault();
         onApply();
       }}
-      className="rounded-xl border border-gray-800 bg-[#111111] p-4"
+      className="border-surface-200 bg-background-100 rounded-xl border p-4"
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <Field label="Date Range">
@@ -62,7 +61,7 @@ const AttendanceFilters = ({
               onChange={(date) => onChange("from", date)}
               label="From date"
             />
-            <span className="text-gray-500">-</span>
+            <span className="text-surface-600">-</span>
             <FilterByDate
               value={values.to}
               onChange={(date) => onChange("to", date)}
@@ -118,7 +117,7 @@ const AttendanceFilters = ({
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 text-xs text-red-400">
+        <p role="alert" className="mt-3 text-xs text-rose-600">
           {error}
         </p>
       )}

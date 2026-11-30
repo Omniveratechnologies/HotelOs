@@ -1,3 +1,4 @@
+import { Camera as FiCamera } from "lucide-react";
 import {
   forwardRef,
   useCallback,
@@ -6,8 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { FiCamera } from "react-icons/fi";
-
 const MAX_WIDTH = 1280;
 
 const localChecks = (video) => {
@@ -150,13 +149,13 @@ const FaceCamera = forwardRef(
 
     const bar =
       tone === "error"
-        ? "bg-red-600/90"
+        ? "bg-rose-600/90"
         : tone === "ok"
-          ? "bg-emerald-600/90"
-          : "bg-black/65";
+          ? "bg-primary-500/90"
+          : "bg-background-100/65";
 
     return (
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-gray-700 bg-black">
+      <div className="border-surface-200 bg-background-100 relative aspect-[4/3] w-full overflow-hidden rounded-lg border">
         <video
           ref={videoRef}
           muted
@@ -166,20 +165,20 @@ const FaceCamera = forwardRef(
         />
 
         {!enabled && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-xs text-gray-500">
+          <div className="text-surface-600 absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-xs">
             <FiCamera size={26} />
             Select a staff member to start the camera.
           </div>
         )}
         {enabled && !ready && !error && (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-400">
+          <div className="text-surface-600 absolute inset-0 flex items-center justify-center text-xs">
             Starting camera...
           </div>
         )}
         {error && (
           <div
             role="alert"
-            className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs text-red-300"
+            className="absolute inset-0 flex items-center justify-center px-6 text-center text-xs text-rose-600"
           >
             {error}
           </div>
@@ -199,7 +198,7 @@ const FaceCamera = forwardRef(
             </div>
             <p
               role="status"
-              className={`absolute inset-x-0 bottom-0 px-3 py-1.5 text-center text-[11px] font-medium text-white ${bar}`}
+              className={`text-brand-900 absolute inset-x-0 bottom-0 px-3 py-1.5 text-center text-[11px] font-medium ${bar}`}
             >
               {message || "Position your face within the frame"}
             </p>

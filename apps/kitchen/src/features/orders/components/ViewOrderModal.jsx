@@ -1,4 +1,4 @@
-import { FiX } from "react-icons/fi";
+import { X as FiX } from "lucide-react";
 import StatusBadge from "@/components/ui/StatusBadge";
 
 const ViewOrderModal = ({ isOpen, onClose, order }) => {
@@ -42,20 +42,20 @@ const ViewOrderModal = ({ isOpen, onClose, order }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4"
+      className="bg-background-100/30 fixed inset-0 z-[100] flex items-center justify-center px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-gray-800 bg-[#111111] shadow-2xl"
+        className="border-surface-200 bg-background-100 w-full max-w-lg rounded-xl border shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-brand-900 text-base font-semibold">
               Order Details
             </h2>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="text-surface-600 mt-1 text-xs">
               View complete order information
             </p>
           </div>
@@ -63,7 +63,7 @@ const ViewOrderModal = ({ isOpen, onClose, order }) => {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 flex h-8 w-8 items-center justify-center rounded-lg transition"
           >
             <FiX size={18} />
           </button>
@@ -72,16 +72,16 @@ const ViewOrderModal = ({ isOpen, onClose, order }) => {
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           {details.map((detail) => (
             <div key={detail.label}>
-              <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 uppercase">
+              <p className="text-surface-600 mb-1 text-[11px] font-medium tracking-wide uppercase">
                 {detail.label}
               </p>
 
-              <p className="text-sm text-white">{detail.value}</p>
+              <p className="text-brand-900 text-sm">{detail.value}</p>
             </div>
           ))}
 
           <div>
-            <p className="mb-1 text-[11px] font-medium tracking-wide text-gray-500 uppercase">
+            <p className="text-surface-600 mb-1 text-[11px] font-medium tracking-wide uppercase">
               Status
             </p>
 
@@ -89,11 +89,11 @@ const ViewOrderModal = ({ isOpen, onClose, order }) => {
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-gray-800 px-5 py-4">
+        <div className="border-surface-200 flex justify-end border-t px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-700 px-4 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-lg border px-4 py-2 text-xs font-medium transition"
           >
             Close
           </button>

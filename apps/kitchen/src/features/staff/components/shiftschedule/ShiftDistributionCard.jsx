@@ -32,9 +32,9 @@ const ShiftDistributionCard = ({
   return (
     <section
       aria-label="Shift distribution"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">{title}</h2>
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">{title}</h2>
 
       <div className="flex items-center gap-4">
         <div className="relative h-36 w-36 shrink-0">
@@ -68,10 +68,10 @@ const ShiftDistributionCard = ({
               ))}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-white">
+            <span className="text-brand-900 text-2xl font-bold">
               {distribution ? total : "-"}
             </span>
-            <span className="text-[10px] text-gray-500">Total Staff</span>
+            <span className="text-surface-600 text-[10px]">Total Staff</span>
           </div>
         </div>
 
@@ -81,19 +81,19 @@ const ShiftDistributionCard = ({
               key={item.shiftId}
               className="flex items-center justify-between gap-2"
             >
-              <span className="flex min-w-0 items-center gap-2 text-gray-300">
+              <span className="text-surface-600 flex min-w-0 items-center gap-2">
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: item.color }}
                 />
                 <span className="truncate">{item.name}</span>
               </span>
-              <span className="shrink-0 text-gray-400">
+              <span className="text-surface-600 shrink-0">
                 {item.count} ({item.percent}%)
               </span>
             </li>
           ))}
-          {!distribution && <li className="text-gray-500">Loading...</li>}
+          {!distribution && <li className="text-surface-600">Loading...</li>}
         </ul>
       </div>
     </section>

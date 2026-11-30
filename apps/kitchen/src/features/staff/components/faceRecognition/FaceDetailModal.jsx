@@ -48,10 +48,10 @@ const FaceDetailModal = ({ row, onClose, onUpdate, onDelete }) => {
       <div className="flex items-center gap-3">
         <FaceAvatar src={row.photoUrl} name={row.name} size="h-11 w-11" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
+          <p className="text-brand-900 truncate text-sm font-semibold">
             {row.name}
           </p>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-surface-600 text-[11px]">
             {row.staffId} · {row.department} · {row.designation}
           </p>
         </div>
@@ -59,30 +59,32 @@ const FaceDetailModal = ({ row, onClose, onUpdate, onDelete }) => {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 text-xs text-red-300">
+        <p role="alert" className="mt-4 text-xs text-rose-600">
           {error}
         </p>
       )}
       {!detail && !error && (
-        <p className="mt-4 text-xs text-gray-400">Loading...</p>
+        <p className="text-surface-600 mt-4 text-xs">Loading...</p>
       )}
 
       {detail && (
         <>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
-            <dt className="text-gray-500">Registered on</dt>
-            <dd className="text-gray-200">{formatDate(detail.registeredAt)}</dd>
-            <dt className="text-gray-500">Last updated</dt>
-            <dd className="text-gray-200">
+            <dt className="text-surface-600">Registered on</dt>
+            <dd className="text-surface-600">
+              {formatDate(detail.registeredAt)}
+            </dd>
+            <dt className="text-surface-600">Last updated</dt>
+            <dd className="text-surface-600">
               {formatDate(detail.lastEnrolledAt)}
               {detail.lastEnrolledBy ? ` by ${detail.lastEnrolledBy}` : ""}
             </dd>
-            <dt className="text-gray-500">Average quality</dt>
-            <dd className="text-gray-200">
+            <dt className="text-surface-600">Average quality</dt>
+            <dd className="text-surface-600">
               {Math.round(detail.avgQuality * 100)}%
             </dd>
-            <dt className="text-gray-500">Consent</dt>
-            <dd className="text-gray-200">
+            <dt className="text-surface-600">Consent</dt>
+            <dd className="text-surface-600">
               {detail.consent.given
                 ? `Given on ${formatDate(detail.consent.givenAt)}`
                 : "Not recorded"}
@@ -100,16 +102,16 @@ const FaceDetailModal = ({ row, onClose, onUpdate, onDelete }) => {
                   alt={`${ANGLE_LABEL[sample.angle] || sample.angle} photo of ${row.name}`}
                   loading="lazy"
                   decoding="async"
-                  className="aspect-square w-full rounded-md border border-gray-700 bg-[#151515] object-cover"
+                  className="border-surface-200 aspect-square w-full rounded-md border bg-white object-cover"
                 />
-                <figcaption className="text-center text-[10px] text-gray-400">
+                <figcaption className="text-surface-600 text-center text-[10px]">
                   {ANGLE_LABEL[sample.angle] || sample.angle} ·{" "}
                   {Math.round(sample.qualityScore * 100)}%
                 </figcaption>
               </figure>
             ))}
             {!detail.samples.length && (
-              <p className="col-span-full text-xs text-gray-500">
+              <p className="text-surface-600 col-span-full text-xs">
                 No photos stored.
               </p>
             )}

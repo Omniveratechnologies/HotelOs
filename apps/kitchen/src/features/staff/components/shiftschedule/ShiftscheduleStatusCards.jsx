@@ -1,5 +1,9 @@
-import { FiCalendar, FiClock, FiUserX, FiUsers } from "react-icons/fi";
-
+import {
+  Calendar as FiCalendar,
+  Clock as FiClock,
+  UserX as FiUserX,
+  Users as FiUsers,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 
 const ShiftscheduleStatusCards = ({ stats, isToday = true }) => {
@@ -13,9 +17,9 @@ const ShiftscheduleStatusCards = ({ stats, isToday = true }) => {
         title="Total Shifts"
         value={stats?.totalShifts ?? "-"}
         subtitle="Active shifts"
-        iconColor="text-purple-400"
-        iconBg="bg-purple-950"
-        subtitleColor="text-purple-400"
+        iconColor="text-purple-600"
+        iconBg="bg-purple-50"
+        subtitleColor="text-purple-600"
       />
       <StatusCard
         icon={<FiCalendar size={18} />}
@@ -28,18 +32,18 @@ const ShiftscheduleStatusCards = ({ stats, isToday = true }) => {
         title="On Duty Now"
         value={stats?.onDutyNow ?? "-"}
         subtitle={of("onDuty")}
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
-        subtitleColor="text-yellow-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
+        subtitleColor="text-primary-600"
       />
       <StatusCard
         icon={<FiUserX size={18} />}
         title="Off Duty"
         value={stats?.offDuty ?? "-"}
         subtitle={of("offDuty")}
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
-        subtitleColor="text-red-400"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
+        subtitleColor="text-rose-600"
       />
     </div>
   );

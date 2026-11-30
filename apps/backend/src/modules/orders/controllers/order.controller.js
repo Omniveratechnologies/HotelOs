@@ -13,6 +13,7 @@ import logger from "#/utils/logger.js";
 import Table from "#/modules/tables/models/Table.js";
 import Bill from "#/modules/billing/models/Bill.js";
 import Coupon from "#/modules/billing/models/Coupon.js";
+import { defaultHotelId } from "#/utils/defaultHotel.js";
 
 // Normalize a kitchen-facing status value (spaces / display casing) into the
 // canonical Order enum stored on the model.
@@ -46,7 +47,7 @@ function formatAge(createdAt) {
 
 // Kitchen-friendly payload: denormalized roomNumber, computed age, status kept
 // in the display form the kitchen UI uses ("OUT FOR DELIVERY").
-function kitchenOrderDTO(order, room, table) {
+export function kitchenOrderDTO(order, room, table) {
   const statusDisplay =
     order.status === "OUT_FOR_DELIVERY" ? "OUT FOR DELIVERY" : order.status;
 
@@ -989,6 +990,66 @@ export const updateHotelOrderStatus = async (req, res) => {
 // =====================================================
 // KITCHEN-FACING (public) ENDPOINTS
 // =====================================================
+
+// Manual order entered from the kitchen "+ New Order" form. The form only
+// sends a food item name and a room-number label, so resolve both to real
+// records where possible and return the same DTO as the other kitchen routes.
+export const createKitchenOrder = async (req, res) => {
+  try {
+    const { guestName, locationLabel, foodItem, quantity } = req.validated.body;
+    const food = await FoodItem.findOne({ name: foodItem }).sort({
+      createdAt: -1,
+    });
+
+    if (!food) {
+      return res.status(400).json({
+        success: false,
+        message: `Food item not found: ${foodItem}`,
+      });
+    }
+
+    const qty = Number(quantity) || 1;
+    const roomNumber = String(locationLabel)
+      .replace(/^(room|table)\s*/i, "")
+      .trim();
+    const hotelId = food.hotelId || defaultHotelId();
+    const room = await Room.findOne({ roomNumber, hotelId }).select(
+      "roomNumber",
+    );
+
+    const order = await Order.create({
+      hotelId,
+      guestId: null,
+      roomId: room?._id || null,
+      items: [
+        {
+          foodItemId: food._id,
+          name: food.name,
+          price: food.price,
+          quantity: qty,
+        },
+      ],
+      totalAmount: food.price * qty,
+      paymentMethod: "COD",
+      paymentStatus: "PENDING",
+      status: "NEW",
+      orderType: "ROOM_SERVICE",
+      notes: guestName ? `Guest: ${guestName}` : null,
+    });
+
+    const data = kitchenOrderDTO(order, room || { roomNumber }, null);
+    emitToHotel(hotelId, SOCKET_EVENTS.ORDER_CREATED, data);
+
+    return res.status(201).json(data);
+  } catch (error) {
+    logger.error(error, "Create kitchen order error");
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create order",
+    });
+  }
+};
 
 export const getAllOrders = async (req, res) => {
   try {

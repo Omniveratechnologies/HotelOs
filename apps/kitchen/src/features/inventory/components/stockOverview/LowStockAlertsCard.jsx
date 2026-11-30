@@ -1,23 +1,23 @@
+import { X as FiX, AlertTriangle as FiAlertTriangle } from "lucide-react";
 import { useState } from "react";
-import { FiX, FiAlertTriangle } from "react-icons/fi";
 import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
 
 const ViewAllModal = ({ title, items, onClose }) => (
   <div
-    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4"
+    className="bg-background-100/30 fixed inset-0 z-[100] flex items-center justify-center px-4"
     onClick={onClose}
   >
     <div
-      className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border border-gray-800 bg-[#111111] shadow-2xl"
+      className="border-surface-200 bg-background-100 max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border shadow-2xl"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
-        <h2 className="text-base font-semibold text-white">{title}</h2>
+      <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
+        <h2 className="text-brand-900 text-base font-semibold">{title}</h2>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-800 hover:text-white"
+          className="text-surface-600 hover:bg-background-100 hover:text-brand-900 flex h-8 w-8 items-center justify-center rounded-lg transition"
         >
           <FiX size={18} />
         </button>
@@ -25,15 +25,15 @@ const ViewAllModal = ({ title, items, onClose }) => (
 
       <div className="space-y-3 p-5">
         {items.length === 0 ? (
-          <p className="text-sm text-gray-500">Nothing to show.</p>
+          <p className="text-surface-600 text-sm">Nothing to show.</p>
         ) : (
           items.map((item) => (
             <div
               key={item._id}
               className="flex items-center justify-between text-sm"
             >
-              <span className="text-gray-300">{item.name}</span>
-              <span className="font-medium text-red-400">
+              <span className="text-surface-600">{item.name}</span>
+              <span className="font-medium text-rose-600">
                 {item.currentStock} {item.unit} left
               </span>
             </div>
@@ -57,16 +57,16 @@ const LowStockAlertsCard = ({ refreshKey }) => {
 
   return (
     <>
-      <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
+      <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-200">
-            <FiAlertTriangle className="text-red-400" size={14} />
+          <h3 className="text-surface-600 flex items-center gap-2 text-sm font-semibold">
+            <FiAlertTriangle className="text-rose-600" size={14} />
             Low Stock Alerts
           </h3>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="text-xs text-emerald-400 hover:underline"
+            className="text-primary-600 text-xs hover:underline"
           >
             View All
           </button>
@@ -74,7 +74,7 @@ const LowStockAlertsCard = ({ refreshKey }) => {
 
         <div className="space-y-2">
           {items.length === 0 ? (
-            <p className="text-xs text-gray-500">
+            <p className="text-surface-600 text-xs">
               All items are above minimum stock.
             </p>
           ) : (
@@ -83,8 +83,8 @@ const LowStockAlertsCard = ({ refreshKey }) => {
                 key={item._id}
                 className="flex items-center justify-between text-xs"
               >
-                <span className="text-gray-300">{item.name}</span>
-                <span className="font-medium text-red-400">
+                <span className="text-surface-600">{item.name}</span>
+                <span className="font-medium text-rose-600">
                   {item.currentStock} {item.unit} left
                 </span>
               </div>

@@ -1,5 +1,10 @@
+import {
+  Mail as FiMail,
+  MapPin as FiMapPin,
+  Phone as FiPhone,
+  User as FiUser,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { FiMail, FiMapPin, FiPhone, FiUser } from "react-icons/fi";
 import API_BASE_URL from "@/config/api.js";
 
 const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
@@ -43,11 +48,11 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <div className="rounded-xl border border-gray-800 bg-[#111111] p-5 lg:col-span-2">
+      <div className="border-surface-200 bg-background-100 rounded-xl border p-5 lg:col-span-2">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-2 block text-xs font-medium text-gray-300">
-              Supplier <span className="text-red-400">*</span>
+            <label className="text-surface-600 mb-2 block text-xs font-medium">
+              Supplier <span className="text-rose-600">*</span>
             </label>
 
             <select
@@ -55,7 +60,7 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
               value={formData.supplier}
               onChange={handleChange}
               disabled={loadingSuppliers}
-              className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white transition outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2.5 text-sm transition outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">
                 {loadingSuppliers ? "Loading suppliers..." : "Select supplier"}
@@ -71,8 +76,8 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-medium text-gray-300">
-              Expected Delivery Date <span className="text-red-400">*</span>
+            <label className="text-surface-600 mb-2 block text-xs font-medium">
+              Expected Delivery Date <span className="text-rose-600">*</span>
             </label>
 
             <div className="relative">
@@ -81,13 +86,13 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
                 name="expectedDeliveryDate"
                 value={formData.expectedDeliveryDate}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white transition outline-none"
+                className="border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2.5 text-sm transition outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-medium text-gray-300">
+            <label className="text-surface-600 mb-2 block text-xs font-medium">
               Order Notes
             </label>
 
@@ -97,35 +102,37 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
               value={formData.notes}
               onChange={handleChange}
               placeholder="Enter order notes"
-              className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white transition outline-none placeholder:text-gray-600"
+              className="border-surface-200 bg-background-50 text-brand-900 placeholder:text-surface-600 w-full rounded-lg border px-3 py-2.5 text-sm transition outline-none"
             />
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-[#111111] p-5">
-        <h3 className="mb-4 text-sm font-semibold text-white">Supplier Info</h3>
+      <div className="border-surface-200 bg-background-100 rounded-xl border p-5">
+        <h3 className="text-brand-900 mb-4 text-sm font-semibold">
+          Supplier Info
+        </h3>
 
         {!selectedSupplier ? (
           <div className="flex min-h-[150px] items-center justify-center text-center">
-            <p className="text-xs text-gray-500">
+            <p className="text-surface-600 text-xs">
               Select a supplier to view supplier information
             </p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400">
+              <div className="text-brand-700 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-500/20">
                 <FiUser size={20} />
               </div>
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="text-brand-900 truncate text-sm font-semibold">
                   {selectedSupplier.supplierName}
                 </p>
 
                 {selectedSupplier.companyName && (
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="text-surface-600 truncate text-xs">
                     {selectedSupplier.companyName}
                   </p>
                 )}
@@ -133,21 +140,21 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
             </div>
 
             {selectedSupplier.contactPerson && (
-              <div className="flex items-center gap-3 text-xs text-gray-400">
+              <div className="text-surface-600 flex items-center gap-3 text-xs">
                 <FiUser size={14} className="shrink-0" />
                 <span>{selectedSupplier.contactPerson}</span>
               </div>
             )}
 
             {selectedSupplier.phone && (
-              <div className="flex items-center gap-3 text-xs text-gray-400">
+              <div className="text-surface-600 flex items-center gap-3 text-xs">
                 <FiPhone size={14} className="shrink-0" />
                 <span>{selectedSupplier.phone}</span>
               </div>
             )}
 
             {selectedSupplier.email && (
-              <div className="flex items-center gap-3 text-xs text-gray-400">
+              <div className="text-surface-600 flex items-center gap-3 text-xs">
                 <FiMail size={14} className="shrink-0" />
                 <span className="truncate">{selectedSupplier.email}</span>
               </div>
@@ -156,7 +163,7 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
             {(selectedSupplier.address ||
               selectedSupplier.city ||
               selectedSupplier.state) && (
-              <div className="flex items-start gap-3 text-xs text-gray-400">
+              <div className="text-surface-600 flex items-start gap-3 text-xs">
                 <FiMapPin size={14} className="mt-0.5 shrink-0" />
 
                 <span>
@@ -176,15 +183,15 @@ const CreatePurchaseOrderHeader = ({ formData, setFormData }) => {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${
                   selectedSupplier.status === "ACTIVE"
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-red-500/10 text-red-400"
+                    ? "bg-primary-500/10 text-primary-600"
+                    : "bg-rose-600/10 text-rose-600"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     selectedSupplier.status === "ACTIVE"
-                      ? "bg-emerald-400"
-                      : "bg-red-400"
+                      ? "bg-primary-500"
+                      : "bg-rose-600"
                   }`}
                 />
 

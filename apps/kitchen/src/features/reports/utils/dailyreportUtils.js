@@ -100,7 +100,7 @@ export const STATUS_OPTIONS = [
 ];
 
 export const inputCls =
-  "w-full rounded-lg border border-gray-700 bg-[#151515] px-3 py-2 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]";
+  "w-full rounded-lg border border-surface-200 bg-white px-3 py-2 text-xs text-surface-600 outline-none placeholder:text-surface-600 focus:border-primary-400 disabled:cursor-not-allowed disabled:opacity-60 [color-scheme:dark]";
 export const fieldCls = inputCls.replace("w-full", "").trim();
 
 const csvCell = (value) => {

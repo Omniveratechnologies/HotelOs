@@ -1,6 +1,5 @@
+import { Monitor as FiMonitor } from "lucide-react";
 import { useState } from "react";
-import { FiMonitor } from "react-icons/fi";
-
 import { formatCount, percentText } from "../utils/monthlyReportUtils.js";
 
 const tone = (percent) =>
@@ -19,17 +18,17 @@ const MonthlyDeviceCard = ({ devices }) => {
   return (
     <section
       aria-label="Device wise attendance"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Device Wise Attendance
         </h2>
         {list.length > 5 && (
           <button
             type="button"
             onClick={() => setAll((v) => !v)}
-            className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+            className="text-primary-600 hover:text-primary-600 text-[11px] font-medium"
           >
             {all ? "Show less" : "View All →"}
           </button>
@@ -40,14 +39,14 @@ const MonthlyDeviceCard = ({ devices }) => {
         {shown.map((device) => (
           <li
             key={device._id || device.name}
-            className="flex items-center gap-2 text-[11px] text-gray-300"
+            className="text-surface-600 flex items-center gap-2 text-[11px]"
             title={`${formatCount(device.checkIns)} check-ins`}
           >
-            <FiMonitor size={13} className="shrink-0 text-gray-500" />
+            <FiMonitor size={13} className="text-surface-600 shrink-0" />
             <span className="w-28 shrink-0 truncate" title={device.name}>
               {device.name}
             </span>
-            <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[#1f1f1f]">
+            <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-white">
               <div
                 className="h-full rounded-full"
                 style={{
@@ -56,18 +55,20 @@ const MonthlyDeviceCard = ({ devices }) => {
                 }}
               />
             </div>
-            <span className="w-11 shrink-0 text-right font-medium text-gray-200">
+            <span className="text-surface-600 w-11 shrink-0 text-right font-medium">
               {percentText(device.onTimePercent)}
             </span>
           </li>
         ))}
         {devices && !devices.length && (
-          <li className="py-3 text-center text-xs text-gray-500">
+          <li className="text-surface-600 py-3 text-center text-xs">
             No device check-ins this month.
           </li>
         )}
         {!devices && (
-          <li className="py-3 text-center text-xs text-gray-500">Loading...</li>
+          <li className="text-surface-600 py-3 text-center text-xs">
+            Loading...
+          </li>
         )}
       </ul>
     </section>

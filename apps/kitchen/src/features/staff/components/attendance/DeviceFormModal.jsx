@@ -14,14 +14,14 @@ const EMPTY = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-emerald-500";
+  "w-full rounded-lg border border-surface-200 bg-background-50 px-3 py-2 text-sm text-brand-900 outline-none placeholder:text-surface-600 focus:border-emerald-500";
 
 const Field = ({ label, hint, children }) => (
-  <label className="block text-xs text-gray-400">
-    <span className="mb-1.5 block font-medium text-gray-300">{label}</span>
+  <label className="text-surface-600 block text-xs">
+    <span className="text-surface-600 mb-1.5 block font-medium">{label}</span>
     {children}
     {hint && (
-      <span className="mt-1 block text-[10px] text-gray-500">{hint}</span>
+      <span className="text-surface-600 mt-1 block text-[10px]">{hint}</span>
     )}
   </label>
 );
@@ -110,7 +110,7 @@ const DeviceFormModal = ({ open, device, onClose, onSubmit }) => {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-950/50 px-3 py-2 text-xs text-red-300"
+            className="rounded-lg border border-red-500/30 bg-rose-50/50 px-3 py-2 text-xs text-rose-600"
           >
             {error}
           </p>

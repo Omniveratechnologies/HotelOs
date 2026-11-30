@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import Actions from "@/utils/Actions.jsx";
+import Actions from "@/features/orders/utils/orderActions.js";
 
 const borderColors = {
   NEW: "border-l-yellow-600",
@@ -20,7 +20,7 @@ const OrderCard = ({ order, updateStatus }) => {
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.25 }}
       whileHover={{ scale: 1.01 }}
-      className={`border border-[#3a3a3a] bg-[#232323] ${borderColors[order.status]} flex h-[45vh] max-h-[500px] min-h-[320px] flex-col overflow-hidden rounded-md border-l-4 shadow-md`}
+      className={`border-surface-200 border bg-white ${borderColors[order.status]} flex h-[45vh] max-h-[500px] min-h-[320px] flex-col overflow-hidden rounded-md border-l-4 shadow-md`}
     >
       <div
         className="mb-4 h-px"
@@ -29,38 +29,38 @@ const OrderCard = ({ order, updateStatus }) => {
             "repeating-linear-gradient(to right, #555 0 6px, transparent 6px 14px)",
         }}
       ></div>
-      <div className="flex items-center justify-between border-b border-[#3a3a3a] px-3 py-2">
+      <div className="border-surface-200 flex items-center justify-between border-b px-3 py-2">
         <div>
-          <h2 className="text-lg font-bold tracking-wide text-white">
+          <h2 className="text-brand-900 text-lg font-bold tracking-wide">
             {order.locationLabel}
           </h2>
         </div>
 
         <div className="text-right">
-          <p className="text-xs text-gray-500">{order.age}</p>
+          <p className="text-surface-600 text-xs">{order.age}</p>
         </div>
       </div>
 
       <div className="flex-1 px-3 py-3">
-        <p className="mb-2 text-xs tracking-widest text-gray-500 uppercase">
+        <p className="text-surface-600 mb-2 text-xs tracking-widest uppercase">
           Items
         </p>
 
         <div className="space-y-1">
           {order.items.map((item) => (
-            <p key={item._id} className="truncate text-sm text-gray-200">
+            <p key={item._id} className="text-surface-600 truncate text-sm">
               • {item.name} × {item.quantity}
             </p>
           ))}
 
-          <p className="text-[11px] tracking-widest text-gray-500 uppercase">
+          <p className="text-surface-600 text-[11px] tracking-widest uppercase">
             Payment : {order.paymentMethod}
           </p>
         </div>
       </div>
 
       {(actions?.buttons?.length > 0 || order.status === "REJECTED") && (
-        <div className="border-t border-[#3a3a3a] p-2">
+        <div className="border-surface-200 border-t p-2">
           {actions?.buttons?.length > 0 && (
             <div
               className={`grid gap-2 ${
@@ -80,7 +80,7 @@ const OrderCard = ({ order, updateStatus }) => {
           )}
 
           {order.status === "REJECTED" && (
-            <div className="rounded bg-red-900 py-2 text-center text-sm font-bold text-red-300">
+            <div className="rounded bg-red-900 py-2 text-center text-sm font-bold text-rose-600">
               REJECTED
             </div>
           )}

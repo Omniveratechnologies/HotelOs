@@ -1,6 +1,10 @@
+import {
+  Pencil as FiEdit2,
+  MapPin as FiMapPin,
+  Save as FiSave,
+  X as FiX,
+} from "lucide-react";
 import { useRef, useState } from "react";
-import { FiEdit2, FiMapPin, FiSave, FiX } from "react-icons/fi";
-
 import { STATUS_COLORS } from "../../utils/deviceFormat.js";
 
 const W = 100;
@@ -137,17 +141,19 @@ const DeviceFloorMap = ({
   return (
     <section
       aria-label="Device locations"
-      className="rounded-xl border border-gray-800 bg-[#111111] p-4"
+      className="border-surface-200 bg-background-100 rounded-xl border p-4"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-white">Device Locations</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          Device Locations
+        </h2>
 
         {editing ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={stopEdit}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs"
             >
               <FiX size={13} /> Cancel
             </button>
@@ -155,7 +161,7 @@ const DeviceFloorMap = ({
               type="button"
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="bg-primary-500 hover:bg-primary-500 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
             >
               <FiSave size={13} /> {saving ? "Saving..." : "Save layout"}
             </button>
@@ -164,14 +170,14 @@ const DeviceFloorMap = ({
           <button
             type="button"
             onClick={startEdit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs"
           >
             <FiEdit2 size={13} /> Edit pins
           </button>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-gray-800 bg-[#0c0c0c]">
+      <div className="border-surface-200 bg-background-100 overflow-hidden rounded-lg border">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
@@ -230,7 +236,7 @@ const DeviceFloorMap = ({
         </svg>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-gray-400">
+      <div className="text-surface-600 mt-3 flex flex-wrap items-center gap-4 text-[11px]">
         {Object.entries({
           ONLINE: "Online",
           WARNING: "Warning",
@@ -245,21 +251,21 @@ const DeviceFloorMap = ({
           </span>
         ))}
         {!editing && (
-          <span className="ml-auto text-gray-500">
+          <span className="text-surface-600 ml-auto">
             {placed.length} of {devices.length} placed · click a pin for details
           </span>
         )}
       </div>
 
       {editing && (
-        <div className="mt-3 rounded-lg border border-gray-800 p-3">
-          <p className="mb-2 text-xs text-gray-400">
+        <div className="border-surface-200 mt-3 rounded-lg border p-3">
+          <p className="text-surface-600 mb-2 text-xs">
             Drag a pin to move it. To place a device, pick it below, then click
             the plan.
           </p>
 
           {waiting.length === 0 ? (
-            <p className="text-xs text-gray-500">Every device is placed.</p>
+            <p className="text-surface-600 text-xs">Every device is placed.</p>
           ) : (
             <div className="flex flex-wrap gap-2" aria-label="Not placed">
               {waiting.map((device) => (
@@ -272,8 +278,8 @@ const DeviceFloorMap = ({
                   aria-pressed={picked === device._id}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] transition ${
                     picked === device._id
-                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                      : "border-gray-700 text-gray-300 hover:bg-gray-800"
+                      ? "bg-primary-500/10 text-primary-600 border-emerald-500"
+                      : "border-surface-200 text-surface-600 hover:bg-background-100"
                   }`}
                 >
                   <FiMapPin size={11} /> {device.name}
@@ -284,13 +290,13 @@ const DeviceFloorMap = ({
 
           {placed.length > 0 && (
             <div
-              className="mt-3 flex flex-wrap gap-2 border-t border-gray-800 pt-3"
+              className="border-surface-200 mt-3 flex flex-wrap gap-2 border-t pt-3"
               aria-label="Placed"
             >
               {placed.map((device) => (
                 <span
                   key={device._id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-800 px-3 py-1 text-[11px] text-gray-400"
+                  className="border-surface-200 text-surface-600 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px]"
                 >
                   {device.name}
                   <button
@@ -302,7 +308,7 @@ const DeviceFloorMap = ({
                         [device._id]: null,
                       }))
                     }
-                    className="text-gray-500 hover:text-red-400"
+                    className="text-surface-600 hover:text-rose-600"
                   >
                     <FiX size={11} />
                   </button>
@@ -311,7 +317,7 @@ const DeviceFloorMap = ({
             </div>
           )}
           {dirty && (
-            <p className="mt-2 text-[11px] text-yellow-400">Unsaved changes</p>
+            <p className="text-primary-600 mt-2 text-[11px]">Unsaved changes</p>
           )}
         </div>
       )}

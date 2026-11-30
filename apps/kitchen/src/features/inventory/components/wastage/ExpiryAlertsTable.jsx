@@ -6,9 +6,9 @@ import { useAsyncData } from "@/hooks/useAsyncData.js";
 const URGENCY_STYLE = {
   EXPIRED: "text-red-500 font-semibold",
   TODAY: "text-orange-400 font-semibold",
-  "3_DAYS": "text-yellow-400",
-  "7_DAYS": "text-blue-400",
-  SAFE: "text-gray-400",
+  "3_DAYS": "text-primary-600",
+  "7_DAYS": "text-brand-700",
+  SAFE: "text-surface-600",
 };
 
 const URGENCY_LABEL = {
@@ -22,7 +22,10 @@ const URGENCY_LABEL = {
 const ExpiryAlertsTable = ({ refreshKey }) => {
   const { data: batches = [] } = useAsyncData(
     async (signal) => {
-      const res = await fetch(`${API_BASE_URL}/inventory/batches/expiring?days=7`, { signal });
+      const res = await fetch(
+        `${API_BASE_URL}/inventory/batches/expiring?days=7`,
+        { signal },
+      );
       const data = await res.json();
       return data.data || [];
     },
@@ -31,7 +34,10 @@ const ExpiryAlertsTable = ({ refreshKey }) => {
 
   const { data: summary } = useAsyncData(
     async (signal) => {
-      const res = await fetch(`${API_BASE_URL}/inventory/batches/expiry-summary`, { signal });
+      const res = await fetch(
+        `${API_BASE_URL}/inventory/batches/expiry-summary`,
+        { signal },
+      );
       const data = await res.json();
       return data.data;
     },
@@ -68,7 +74,7 @@ const ExpiryAlertsTable = ({ refreshKey }) => {
       label: "Status",
       render: (row) => (
         <span
-          className={`text-xs ${URGENCY_STYLE[row.urgency] || "text-gray-400"}`}
+          className={`text-xs ${URGENCY_STYLE[row.urgency] || "text-surface-600"}`}
         >
           {URGENCY_LABEL[row.urgency] || row.urgency}
         </span>
@@ -83,8 +89,8 @@ const ExpiryAlertsTable = ({ refreshKey }) => {
           <StatusCard
             title="Already Expired"
             value={summary.expiredCount}
-            iconColor="text-red-400"
-            iconBg="bg-red-950"
+            iconColor="text-rose-600"
+            iconBg="bg-rose-50"
           />
           <StatusCard
             title="Expiring Today"
@@ -95,14 +101,14 @@ const ExpiryAlertsTable = ({ refreshKey }) => {
           <StatusCard
             title="Expiring in 3 Days"
             value={summary.expiring3DaysCount}
-            iconColor="text-yellow-400"
-            iconBg="bg-yellow-950"
+            iconColor="text-primary-600"
+            iconBg="bg-primary-50"
           />
           <StatusCard
             title="Est. Value at Risk"
             value={`₹${Number(summary.estimatedValueAtRisk || 0).toLocaleString("en-IN")}`}
-            iconColor="text-purple-400"
-            iconBg="bg-purple-950"
+            iconColor="text-purple-600"
+            iconBg="bg-purple-50"
           />
         </div>
       )}

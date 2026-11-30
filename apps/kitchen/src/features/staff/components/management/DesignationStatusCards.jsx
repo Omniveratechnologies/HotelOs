@@ -1,10 +1,9 @@
 import {
-  FiBriefcase,
-  FiCheckCircle,
-  FiMinusCircle,
-  FiGrid,
-} from "react-icons/fi";
-
+  Briefcase as FiBriefcase,
+  CheckCircle2 as FiCheckCircle,
+  Minus as FiMinusCircle,
+  LayoutGrid as FiGrid,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard";
 
 const DesignationStatusCards = ({ stats }) => {
@@ -22,37 +21,37 @@ const DesignationStatusCards = ({ stats }) => {
       title: "Total Designations",
       value: show(total),
       icon: <FiBriefcase size={20} />,
-      iconColor: "text-purple-400",
+      iconColor: "text-purple-600",
       iconBg: "bg-purple-500/10",
       subtitle: "Across all departments",
-      subtitleColor: "text-purple-400",
+      subtitleColor: "text-purple-600",
     },
     {
       title: "Active Designations",
       value: show(active),
       icon: <FiCheckCircle size={20} />,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-500/10",
+      iconColor: "text-primary-600",
+      iconBg: "bg-primary-500/10",
       subtitle: `${percent(active)}% of total`,
-      subtitleColor: "text-emerald-400",
+      subtitleColor: "text-primary-600",
     },
     {
       title: "Inactive Designations",
       value: show(inactive),
       icon: <FiMinusCircle size={20} />,
-      iconColor: "text-red-400",
-      iconBg: "bg-red-500/10",
+      iconColor: "text-rose-600",
+      iconBg: "bg-rose-600/10",
       subtitle: `${percent(inactive)}% of total`,
-      subtitleColor: "text-red-400",
+      subtitleColor: "text-rose-600",
     },
     {
       title: "Departments",
       value: show(departments),
       icon: <FiGrid size={20} />,
-      iconColor: "text-blue-400",
+      iconColor: "text-brand-700",
       iconBg: "bg-blue-500/10",
       subtitle: "With designations",
-      subtitleColor: "text-blue-400",
+      subtitleColor: "text-brand-700",
     },
   ];
 

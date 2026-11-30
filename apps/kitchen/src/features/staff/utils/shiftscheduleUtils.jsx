@@ -1,7 +1,10 @@
+import { Eye as FiEye } from "lucide-react";
 import API_BASE_URL from "@/config/api.js";
 import Avatar from "@/components/ui/Avatar.jsx";
-import { FiEye } from "react-icons/fi";
-import { ShiftPill, StatusPill } from "../components/shiftschedule/ShiftBadges.jsx";
+import {
+  ShiftPill,
+  StatusPill,
+} from "../components/shiftschedule/ShiftBadges.jsx";
 
 // ------------------------------------------------------------------ API
 // path is relative to /api/v1, e.g. "/shiftSchedule/summary". Returns the whole JSON envelope.
@@ -90,10 +93,10 @@ export const scheduleColumns = ({ onView, offset = 0 } = {}) => [
       <div className="flex items-center justify-center gap-2.5">
         <Avatar src={row.staff.photoUrl} name={row.staff.name} size={32} />
         <div className="text-left leading-tight">
-          <p className="text-[13px] font-semibold text-white">
+          <p className="text-brand-900 text-[13px] font-semibold">
             {row.staff.name}
           </p>
-          <p className="text-[10px] text-gray-500">{row.staff.staffCode}</p>
+          <p className="text-surface-600 text-[10px]">{row.staff.staffCode}</p>
         </div>
       </div>
     ),
@@ -125,7 +128,7 @@ export const scheduleColumns = ({ onView, offset = 0 } = {}) => [
               type="button"
               onClick={() => onView(row)}
               aria-label={`View ${row.staff.name}'s schedule`}
-              className="rounded-md p-2 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+              className="text-surface-600 hover:text-brand-900 rounded-md p-2 transition hover:bg-white"
             >
               <FiEye size={15} />
             </button>
@@ -170,6 +173,6 @@ export const SHIFT_COLORS = [
 // ------------------------------------------------------------------ classes
 // inputCls carries "w-full", which beats "w-auto" in Tailwind's CSS order. Use fieldCls for inline controls.
 export const inputCls =
-  "w-full rounded-lg border border-gray-700 bg-[#151515] px-3 py-2 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-400 [color-scheme:dark]";
+  "w-full rounded-lg border border-surface-200 bg-white px-3 py-2 text-xs text-surface-600 outline-none placeholder:text-surface-600 focus:border-primary-400 [color-scheme:dark]";
 export const fieldCls = inputCls.replace("w-full", "").trim();
-export const labelCls = "text-[11px] font-medium text-gray-400";
+export const labelCls = "text-[11px] font-medium text-surface-600";

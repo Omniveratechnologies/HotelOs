@@ -1,4 +1,9 @@
-import { FiShoppingBag, FiClock, FiCheckCircle, FiTruck } from "react-icons/fi";
+import {
+  ShoppingBag as FiShoppingBag,
+  Clock as FiClock,
+  CheckCircle2 as FiCheckCircle,
+  Truck as FiTruck,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard";
 
 const DashboardStatus = ({ orders }) => {
@@ -24,27 +29,27 @@ const DashboardStatus = ({ orders }) => {
       value: orders.length,
       subtitle: `${orders.length} total`,
       icon: <FiShoppingBag size={20} />,
-      iconColor: "text-blue-400",
-      iconBg: "bg-blue-950",
-      subtitleColor: "text-emerald-400",
+      iconColor: "text-brand-700",
+      iconBg: "bg-brand-50",
+      subtitleColor: "text-primary-600",
     },
     {
       title: "Preparing",
       value: orders.filter((order) => order.status === "PREPARING").length,
       subtitle: "In progress",
       icon: <FiClock size={20} />,
-      iconColor: "text-yellow-400",
-      iconBg: "bg-yellow-950",
-      subtitleColor: "text-yellow-400",
+      iconColor: "text-primary-600",
+      iconBg: "bg-primary-50",
+      subtitleColor: "text-primary-600",
     },
     {
       title: "Ready",
       value: orders.filter((order) => order.status === "READY").length,
       subtitle: "Ready for pickup",
       icon: <FiCheckCircle size={20} />,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-950",
-      subtitleColor: "text-emerald-400",
+      iconColor: "text-primary-600",
+      iconBg: "bg-emerald-50",
+      subtitleColor: "text-primary-600",
     },
     {
       title: "Out for Delivery",
@@ -52,18 +57,18 @@ const DashboardStatus = ({ orders }) => {
         .length,
       subtitle: "On the way",
       icon: <FiTruck size={20} />,
-      iconColor: "text-blue-400",
-      iconBg: "bg-blue-950",
-      subtitleColor: "text-blue-400",
+      iconColor: "text-brand-700",
+      iconBg: "bg-brand-50",
+      subtitleColor: "text-brand-700",
     },
     {
       title: "Avg. Prep Time",
       value: `${averagePrepMinutes} min`,
       subtitle: "Across completed orders",
       icon: <FiClock size={20} />,
-      iconColor: "text-red-400",
-      iconBg: "bg-red-950",
-      subtitleColor: "text-red-400",
+      iconColor: "text-rose-600",
+      iconBg: "bg-rose-50",
+      subtitleColor: "text-rose-600",
     },
   ];
 

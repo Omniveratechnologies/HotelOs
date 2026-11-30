@@ -1,4 +1,3 @@
-
 import ActionButton from "./button/ActionButton.jsx";
 import Modal from "./Modal.jsx";
 
@@ -24,13 +23,17 @@ const ConfirmDialog = ({
           <ActionButton variant="outline" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </ActionButton>
-          <ActionButton variant={variant} onClick={onConfirm} disabled={loading}>
+          <ActionButton
+            variant={variant}
+            onClick={onConfirm}
+            disabled={loading}
+          >
             {loading ? "Please wait..." : confirmLabel}
           </ActionButton>
         </>
       }
     >
-      <p className="text-sm text-gray-400">{message}</p>
+      <p className="text-surface-600 text-sm">{message}</p>
     </Modal>
   );
 };

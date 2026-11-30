@@ -40,9 +40,10 @@ const HolidayDeleteDialog = ({ holiday, loading, onConfirm, onCancel }) => {
         </>
       }
     >
-      <p className="text-xs leading-relaxed text-gray-300">
-        Delete <span className="font-semibold text-white">{holiday.name}</span>{" "}
-        on {formatDate(holiday.date)}?
+      <p className="text-surface-600 text-xs leading-relaxed">
+        Delete{" "}
+        <span className="text-brand-900 font-semibold">{holiday.name}</span> on{" "}
+        {formatDate(holiday.date)}?
         {recurring
           ? " It repeats every year, so choose how much to remove."
           : ""}{" "}

@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
 import {
-  FiAlertTriangle,
-  FiBox,
-  FiCheckCircle,
-  FiDollarSign,
-  FiXCircle,
-} from "react-icons/fi";
-
+  AlertTriangle as FiAlertTriangle,
+  Box as FiBox,
+  CheckCircle2 as FiCheckCircle,
+  DollarSign as FiDollarSign,
+  X as FiXCircle,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import API_BASE_URL from "@/config/api.js";
 import StatusCard from "@/components/ui/StatusCard";
 
@@ -62,9 +61,9 @@ const StockOverviewCards = () => {
         title="Total Items"
         value={totalItems}
         subtitle="All inventory items"
-        iconColor="text-blue-400"
-        iconBg="bg-blue-950"
-        subtitleColor="text-gray-500"
+        iconColor="text-brand-700"
+        iconBg="bg-brand-50"
+        subtitleColor="text-surface-600"
       />
 
       <StatusCard
@@ -72,9 +71,9 @@ const StockOverviewCards = () => {
         title="In Stock"
         value={inStock}
         subtitle="Above minimum level"
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-950"
-        subtitleColor="text-emerald-400"
+        iconColor="text-primary-600"
+        iconBg="bg-emerald-50"
+        subtitleColor="text-primary-600"
       />
 
       <StatusCard
@@ -82,9 +81,9 @@ const StockOverviewCards = () => {
         title="Low Stock"
         value={lowStock}
         subtitle="Needs attention"
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
-        subtitleColor="text-yellow-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
+        subtitleColor="text-primary-600"
       />
 
       <StatusCard
@@ -92,9 +91,9 @@ const StockOverviewCards = () => {
         title="Out of Stock"
         value={outOfStock}
         subtitle="Reorder needed"
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
-        subtitleColor="text-red-400"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
+        subtitleColor="text-rose-600"
       />
 
       <StatusCard
@@ -104,9 +103,9 @@ const StockOverviewCards = () => {
           maximumFractionDigits: 2,
         })}`}
         subtitle="Current stock value"
-        iconColor="text-purple-400"
-        iconBg="bg-purple-950"
-        subtitleColor="text-purple-400"
+        iconColor="text-purple-600"
+        iconBg="bg-purple-50"
+        subtitleColor="text-purple-600"
       />
     </div>
   );

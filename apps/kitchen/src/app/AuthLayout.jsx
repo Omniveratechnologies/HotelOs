@@ -1,9 +1,5 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import {
-  isAuthenticated,
-  getStoredUser,
-  clearAuth,
-} from "@/features/auth/services/auth.service.js";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { isAuthenticated, getStoredUser, clearAuth } from "@hotelos/api";
 
 export default function AuthLayout() {
   const location = useLocation();

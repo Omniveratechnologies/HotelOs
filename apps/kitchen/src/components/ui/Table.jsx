@@ -10,11 +10,11 @@ const Table = ({
     <div className="w-full overflow-x-auto">
       <table className="w-full min-w-[800px] text-left">
         <thead>
-          <tr className="border-b border-gray-800 bg-[#0f0f0f]">
+          <tr className="border-surface-200 bg-background-50 border-b">
             {columns.map((column) => (
               <th
                 key={column.key}
-                className="px-4 py-3 text-center text-[15px] tracking-wide text-gray-500 uppercase"
+                className="text-surface-600 px-4 py-3 text-center text-[15px] tracking-wide uppercase"
               >
                 {column.label}
               </th>
@@ -28,14 +28,14 @@ const Table = ({
               <tr
                 key={row._id || row.id || rowIndex}
                 onClick={() => onRowClick?.(row)}
-                className={`border-b border-gray-800/70 text-center text-[13px] transition hover:bg-[#151515] ${
+                className={`border-surface-200/70 border-b text-center text-[13px] transition hover:bg-white ${
                   onRowClick ? "cursor-pointer" : ""
                 }`}
               >
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className="px-4 py-3 text-gray-300"
+                    className="text-surface-600 px-4 py-3"
 
                     onClick={
                       column.key === "actions"
@@ -54,7 +54,7 @@ const Table = ({
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-10 text-center text-xs text-gray-500"
+                className="text-surface-600 px-4 py-10 text-center text-xs"
               >
                 {emptyMessage}
               </td>

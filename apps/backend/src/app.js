@@ -55,6 +55,7 @@ import shiftScheduleRoutes from "#/modules/shift-schedule/index.js";
 import holidayRoutes from "#/modules/holiday/index.js";
 import staffReportsRoutes from "#/modules/staff-reports/index.js";
 import manageStaffDashboardRoutes from "./modules/managestaff-dashboard/index.js";
+import faceRecognitionRoutes from "#/modules/face-recognition/routes/faceRecogintion.routes.js";
 
 const app = express();
 
@@ -225,6 +226,7 @@ app.use("/api/v1/shiftSchedule", shiftScheduleRoutes);
 app.use("/api/v1/holidays", holidayRoutes);
 app.use("/api/v1/staffReports", staffReportsRoutes);
 app.use("/api/v1/manageStaffDashboard", manageStaffDashboardRoutes);
+app.use("/api/v1/faces", faceRecognitionRoutes);
 
 app.use((err, req, res, _next) => {
   logger.error(err, "Unhandled application error");

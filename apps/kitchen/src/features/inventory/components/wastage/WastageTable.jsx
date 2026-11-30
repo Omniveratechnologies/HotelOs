@@ -12,13 +12,13 @@ import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
 
 const REASON_BADGE_COLOR = {
-  EXPIRED: "text-red-400",
+  EXPIRED: "text-rose-600",
   SPOILED: "text-orange-400",
-  DAMAGED: "text-yellow-400",
-  OVERPRODUCTION: "text-blue-400",
-  BURNT: "text-purple-400",
-  DROPPED: "text-green-400",
-  UNKNOWN: "text-gray-400",
+  DAMAGED: "text-primary-600",
+  OVERPRODUCTION: "text-brand-700",
+  BURNT: "text-purple-600",
+  DROPPED: "text-primary-600",
+  UNKNOWN: "text-surface-600",
 };
 
 const REASON_FILTER_OPTIONS = [
@@ -86,15 +86,18 @@ const WastageTable = ({ onEdit, refreshKey, onDeleted }) => {
     };
   }, [searchTerm, filterValues, page]);
 
-  const { data: fetchResult, loading, refresh } = useAsyncData(fetchRecords, [
-    searchTerm,
-    filterValues,
-    page,
-    refreshKey,
-  ]);
+  const {
+    data: fetchResult,
+    loading,
+    refresh,
+  } = useAsyncData(fetchRecords, [searchTerm, filterValues, page, refreshKey]);
 
   const records = fetchResult?.records || [];
-  const pagination = fetchResult?.pagination || { page: 1, totalPages: 1, totalRecords: 0 };
+  const pagination = fetchResult?.pagination || {
+    page: 1,
+    totalPages: 1,
+    totalRecords: 0,
+  };
 
   // Reset page when filters/search change
   // oxlint-disable react/set-state-in-effect
@@ -154,7 +157,7 @@ const WastageTable = ({ onEdit, refreshKey, onDeleted }) => {
       label: "Reason",
       render: (row) => (
         <span
-          className={`text-xs font-medium ${REASON_BADGE_COLOR[row.reason] || "text-gray-400"}`}
+          className={`text-xs font-medium ${REASON_BADGE_COLOR[row.reason] || "text-surface-600"}`}
         >
           {row.reason}
         </span>
@@ -180,7 +183,7 @@ const WastageTable = ({ onEdit, refreshKey, onDeleted }) => {
   ];
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
       <div className="mb-4">
         <Tabs
           tabs={TAB_OPTIONS}
@@ -192,7 +195,7 @@ const WastageTable = ({ onEdit, refreshKey, onDeleted }) => {
       {activeTab === "history" && (
         <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-brand-900 text-base font-semibold">
               Wastage History
             </h2>
 
@@ -225,10 +228,10 @@ const WastageTable = ({ onEdit, refreshKey, onDeleted }) => {
           />
 
           <div className="mt-2 flex items-center justify-between">
-            <p className="px-2 text-xs text-gray-500">
-              Showing {records.length === 0 ? 0 : (pagination.page - 1) * 5 + 1}-
-              {(pagination.page - 1) * 5 + records.length} of {pagination.totalRecords}{" "}
-              records
+            <p className="text-surface-600 px-2 text-xs">
+              Showing {records.length === 0 ? 0 : (pagination.page - 1) * 5 + 1}
+              -{(pagination.page - 1) * 5 + records.length} of{" "}
+              {pagination.totalRecords} records
             </p>
 
             <Pagination

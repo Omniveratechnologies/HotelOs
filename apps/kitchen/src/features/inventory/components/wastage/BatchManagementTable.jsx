@@ -4,11 +4,11 @@ import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
 
 const URGENCY_DOT = {
-  EXPIRED: "bg-red-500",
+  EXPIRED: "bg-rose-600",
   TODAY: "bg-orange-400",
-  "3_DAYS": "bg-yellow-400",
+  "3_DAYS": "bg-primary-500",
   "7_DAYS": "bg-blue-400",
-  SAFE: "bg-emerald-500",
+  SAFE: "bg-primary-500",
 };
 
 const BatchManagementTable = ({ refreshKey }) => {
@@ -22,7 +22,10 @@ const BatchManagementTable = ({ refreshKey }) => {
         groupByItem: "true",
       });
 
-      const res = await fetch(`${API_BASE_URL}/inventory/batches?${params.toString()}`, { signal });
+      const res = await fetch(
+        `${API_BASE_URL}/inventory/batches?${params.toString()}`,
+        { signal },
+      );
       const data = await res.json();
       return data.data?.items || [];
     },
@@ -40,7 +43,7 @@ const BatchManagementTable = ({ refreshKey }) => {
       </div>
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-gray-500">
+        <p className="text-surface-600 py-10 text-center text-sm">
           No batches found
         </p>
       ) : (
@@ -51,7 +54,7 @@ const BatchManagementTable = ({ refreshKey }) => {
             return (
               <div
                 key={group.itemName}
-                className="rounded-lg border border-gray-800"
+                className="border-surface-200 rounded-lg border"
               >
                 <button
                   type="button"
@@ -61,23 +64,23 @@ const BatchManagementTable = ({ refreshKey }) => {
                   className="flex w-full items-center justify-between px-4 py-3 text-left"
                 >
                   <div>
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-brand-900 text-sm font-medium">
                       {group.itemName}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-surface-600 text-xs">
                       {group.batchCount} batch
                       {group.batchCount !== 1 ? "es" : ""} ·{" "}
                       {group.totalQuantity} total units
                     </p>
                   </div>
-                  <span className="text-gray-500">{isOpen ? "−" : "+"}</span>
+                  <span className="text-surface-600">{isOpen ? "−" : "+"}</span>
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-gray-800 px-4 py-3">
+                  <div className="border-surface-200 border-t px-4 py-3">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="text-gray-500">
+                        <tr className="text-surface-600">
                           <th className="pb-2">Batch No.</th>
                           <th className="pb-2">Supplier</th>
                           <th className="pb-2">Qty</th>
@@ -90,7 +93,7 @@ const BatchManagementTable = ({ refreshKey }) => {
                         {group.batches.map((b) => (
                           <tr
                             key={b._id}
-                            className="border-t border-gray-800/60 text-gray-300"
+                            className="border-surface-200/60 text-surface-600 border-t"
                           >
                             <td className="py-2">{b.batchNumber || "-"}</td>
                             <td className="py-2">{b.supplierName}</td>

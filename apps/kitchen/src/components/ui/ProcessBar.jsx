@@ -11,11 +11,13 @@ const ProcessBar = ({ items = EMPTY_ARRAY }) => {
     totalItems > 0 ? Math.round((receivedItems / totalItems) * 100) : 0;
 
   return (
-    <div className="bg-slate mt-5 rounded-lg border border-gray-800/70 p-4">
+    <div className="bg-slate border-surface-200/70 mt-5 rounded-lg border p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">Receiving Progress</h3>
+        <h3 className="text-brand-900 text-sm font-semibold">
+          Receiving Progress
+        </h3>
 
-        <span className="text-xs text-gray-500">
+        <span className="text-surface-600 text-xs">
           {receivedItems} of {totalItems} items received
         </span>
       </div>
@@ -29,12 +31,12 @@ const ProcessBar = ({ items = EMPTY_ARRAY }) => {
         aria-valuenow={progress}
       >
         <div
-          className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+          className="bg-primary-500 h-full rounded-full transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-xs text-gray-600">
+      <div className="text-surface-600 mt-3 flex items-center justify-between text-xs">
         <span>
           {receivedItems} of {totalItems} items received
         </span>

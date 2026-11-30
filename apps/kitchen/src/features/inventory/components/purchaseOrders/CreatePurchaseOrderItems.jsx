@@ -1,5 +1,5 @@
+import { Plus as FiPlus, Trash2 as FiTrash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { FiPlus, FiTrash2 } from "react-icons/fi";
 import API_BASE_URL from "@/config/api.js";
 import { createRowKey } from "@/utils/rowKey.js";
 
@@ -132,11 +132,11 @@ const CreatePurchaseOrderItems = ({
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-4">
-      <div className="overflow-hidden rounded-xl border border-gray-800 bg-[#111111] xl:col-span-3">
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+      <div className="border-surface-200 bg-background-100 overflow-hidden rounded-xl border xl:col-span-3">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-sm font-semibold text-white">Items</h2>
-            <p className="mt-1 text-[11px] text-gray-500">
+            <h2 className="text-brand-900 text-sm font-semibold">Items</h2>
+            <p className="text-surface-600 mt-1 text-[11px]">
               Add the items and quantities required for this purchase order.
             </p>
           </div>
@@ -144,7 +144,7 @@ const CreatePurchaseOrderItems = ({
           <button
             type="button"
             onClick={handleAddItem}
-            className="hover:bg-white-500/10 flex items-center gap-2 rounded-lg border border-gray-700 px-3 py-2 text-xs font-medium text-gray-300 transition hover:border-emerald-500 hover:text-emerald-400"
+            className="hover:bg-white-500/10 border-surface-200 text-surface-600 hover:text-primary-600 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition hover:border-emerald-500"
           >
             <FiPlus size={14} />
             Add Item
@@ -154,36 +154,36 @@ const CreatePurchaseOrderItems = ({
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
             <thead>
-              <tr className="border-b border-gray-800 bg-[#0f0f0f]">
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+              <tr className="border-surface-200 bg-background-50 border-b">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   #
                 </th>
 
-                <th className="px-4 py-3 text-left text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-left text-[11px] tracking-wide uppercase">
                   Item
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Current Stock
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Quantity
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Unit
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Unit Price (₹)
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Total (₹)
                 </th>
 
-                <th className="px-4 py-3 text-center text-[11px] tracking-wide text-gray-500 uppercase">
+                <th className="text-surface-600 px-4 py-3 text-center text-[11px] tracking-wide uppercase">
                   Action
                 </th>
               </tr>
@@ -194,15 +194,18 @@ const CreatePurchaseOrderItems = ({
                 <tr>
                   <td
                     colSpan="8"
-                    className="px-4 py-12 text-center text-xs text-gray-500"
+                    className="text-surface-600 px-4 py-12 text-center text-xs"
                   >
                     No items added. Click "Add Item" to add an item.
                   </td>
                 </tr>
               ) : (
                 items.map((item, index) => (
-                  <tr key={item.clientKey || index} className="border-b border-gray-800/70">
-                    <td className="px-4 py-3 text-center text-xs text-gray-500">
+                  <tr
+                    key={item.clientKey || index}
+                    className="border-surface-200/70 border-b"
+                  >
+                    <td className="text-surface-600 px-4 py-3 text-center text-xs">
                       {index + 1}
                     </td>
 
@@ -213,7 +216,7 @@ const CreatePurchaseOrderItems = ({
                           handleItemChange(index, e.target.value)
                         }
                         disabled={loadingItems}
-                        className="w-44 rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-xs text-white outline-none focus:border-emerald-500"
+                        className="border-surface-200 bg-background-50 text-brand-900 w-44 rounded-lg border px-3 py-2 text-xs outline-none focus:border-emerald-500"
                       >
                         <option value="">
                           {loadingItems ? "Loading..." : "Select item"}
@@ -230,7 +233,7 @@ const CreatePurchaseOrderItems = ({
                       </select>
                     </td>
 
-                    <td className="px-4 py-3 text-center text-xs text-gray-400">
+                    <td className="text-surface-600 px-4 py-3 text-center text-xs">
                       {item.inventoryItem
                         ? `${item.currentStock} ${item.unit}`
                         : "-"}
@@ -245,11 +248,11 @@ const CreatePurchaseOrderItems = ({
                         onChange={(e) =>
                           handleQuantityChange(index, e.target.value)
                         }
-                        className="w-24 rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-center text-xs text-white outline-none focus:border-emerald-500"
+                        className="border-surface-200 bg-background-50 text-brand-900 w-24 rounded-lg border px-3 py-2 text-center text-xs outline-none focus:border-emerald-500"
                       />
                     </td>
 
-                    <td className="px-4 py-3 text-center text-xs text-gray-400">
+                    <td className="text-surface-600 px-4 py-3 text-center text-xs">
                       {item.unit || "-"}
                     </td>
 
@@ -262,11 +265,11 @@ const CreatePurchaseOrderItems = ({
                         onChange={(e) =>
                           handleUnitCostChange(index, e.target.value)
                         }
-                        className="w-28 rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-center text-xs text-white outline-none focus:border-emerald-500"
+                        className="border-surface-200 bg-background-50 text-brand-900 w-28 rounded-lg border px-3 py-2 text-center text-xs outline-none focus:border-emerald-500"
                       />
                     </td>
 
-                    <td className="px-4 py-3 text-center text-xs font-medium text-white">
+                    <td className="text-brand-900 px-4 py-3 text-center text-xs font-medium">
                       ₹
                       {Number(item.totalCost || 0).toLocaleString("en-IN", {
                         minimumFractionDigits: 2,
@@ -278,7 +281,7 @@ const CreatePurchaseOrderItems = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveItem(index)}
-                        className="rounded-md p-2 text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-md p-2 text-rose-600 transition hover:bg-rose-600/10 hover:text-rose-600"
                         title="Remove item"
                       >
                         <FiTrash2 size={15} />
@@ -292,14 +295,14 @@ const CreatePurchaseOrderItems = ({
         </div>
       </div>
 
-      <div className="h-fit rounded-xl border border-gray-800 bg-[#111111] p-5">
-        <h2 className="text-sm font-semibold text-white">Order Summary</h2>
+      <div className="border-surface-200 bg-background-100 h-fit rounded-xl border p-5">
+        <h2 className="text-brand-900 text-sm font-semibold">Order Summary</h2>
 
         <div className="mt-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">Subtotal</span>
+            <span className="text-surface-600 text-xs">Subtotal</span>
 
-            <span className="text-sm font-medium text-gray-300">
+            <span className="text-surface-600 text-sm font-medium">
               ₹
               {subtotal.toLocaleString("en-IN", {
                 minimumFractionDigits: 2,
@@ -309,7 +312,7 @@ const CreatePurchaseOrderItems = ({
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-gray-500">Tax</span>
+            <span className="text-surface-600 text-xs">Tax</span>
 
             <div className="flex items-center gap-2">
               <input
@@ -318,12 +321,12 @@ const CreatePurchaseOrderItems = ({
                 step="0.01"
                 value={taxPercentage}
                 onChange={(e) => setTaxPercentage(Number(e.target.value))}
-                className="w-16 rounded-md border border-gray-700 bg-[#0f0f0f] px-2 py-1.5 text-right text-xs text-white outline-none focus:border-emerald-500"
+                className="border-surface-200 bg-background-50 text-brand-900 w-16 rounded-md border px-2 py-1.5 text-right text-xs outline-none focus:border-emerald-500"
               />
 
-              <span className="text-xs text-gray-500">%</span>
+              <span className="text-surface-600 text-xs">%</span>
 
-              <span className="w-24 text-right text-xs text-gray-400">
+              <span className="text-surface-600 w-24 text-right text-xs">
                 ₹
                 {taxAmount.toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
@@ -333,15 +336,15 @@ const CreatePurchaseOrderItems = ({
             </div>
           </div>
 
-          <div className="border-t border-gray-800" />
+          <div className="border-surface-200 border-t" />
 
-          <div className="rounded-lg bg-emerald-500/10 px-4 py-3">
+          <div className="bg-primary-500/10 rounded-lg px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-300">
+              <span className="text-surface-600 text-xs font-semibold">
                 Total Amount
               </span>
 
-              <span className="text-lg font-bold text-emerald-400">
+              <span className="text-primary-600 text-lg font-bold">
                 ₹
                 {totalAmount.toLocaleString("en-IN", {
                   minimumFractionDigits: 2,

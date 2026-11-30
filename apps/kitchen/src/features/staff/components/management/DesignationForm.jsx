@@ -1,6 +1,5 @@
+import { Plus as FiPlus, Save as FiSave } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiPlus, FiSave } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
@@ -20,7 +19,7 @@ const suggestDesignationCode = (name = "") => {
 };
 
 const inputClass =
-  "w-full rounded-lg border bg-[#0f0f0f] px-3 py-2.5 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-600 disabled:opacity-50";
+  "w-full rounded-lg border bg-background-50 px-3 py-2.5 text-xs text-surface-600 outline-none placeholder:text-surface-600 focus:border-emerald-600 disabled:opacity-50";
 
 const validate = (values) => {
   const errors = {};
@@ -100,14 +99,14 @@ const DesignationForm = ({
   };
 
   const border = (key) =>
-    errors[key] ? "border-red-500/60" : "border-gray-700";
+    errors[key] ? "border-red-500/60" : "border-surface-200";
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {formError && (
         <p
           role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300"
+          className="rounded-lg border border-red-500/30 bg-rose-600/10 p-2.5 text-xs text-rose-600"
         >
           {formError}
         </p>
@@ -116,9 +115,9 @@ const DesignationForm = ({
       <div>
         <label
           htmlFor="desig-name"
-          className="mb-1.5 block text-xs font-medium text-gray-300"
+          className="text-surface-600 mb-1.5 block text-xs font-medium"
         >
-          Designation Name <span className="text-red-400">*</span>
+          Designation Name <span className="text-rose-600">*</span>
         </label>
         <input
           id="desig-name"
@@ -131,9 +130,9 @@ const DesignationForm = ({
           className={`${inputClass} ${border("name")}`}
         />
         {errors.name ? (
-          <p className="mt-1 text-[11px] text-red-400">{errors.name}</p>
+          <p className="mt-1 text-[11px] text-rose-600">{errors.name}</p>
         ) : (
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="text-surface-600 mt-1 text-[11px]">
             e.g. Receptionist, Chef, Housekeeping Supervisor
           </p>
         )}
@@ -142,9 +141,9 @@ const DesignationForm = ({
       <div>
         <label
           htmlFor="desig-department"
-          className="mb-1.5 block text-xs font-medium text-gray-300"
+          className="text-surface-600 mb-1.5 block text-xs font-medium"
         >
-          Department <span className="text-red-400">*</span>
+          Department <span className="text-rose-600">*</span>
         </label>
         <select
           id="desig-department"
@@ -161,16 +160,18 @@ const DesignationForm = ({
           ))}
         </select>
         {errors.departmentId && (
-          <p className="mt-1 text-[11px] text-red-400">{errors.departmentId}</p>
+          <p className="mt-1 text-[11px] text-rose-600">
+            {errors.departmentId}
+          </p>
         )}
       </div>
 
       <div>
         <label
           htmlFor="desig-code"
-          className="mb-1.5 block text-xs font-medium text-gray-300"
+          className="text-surface-600 mb-1.5 block text-xs font-medium"
         >
-          Designation Code <span className="text-red-400">*</span>
+          Designation Code <span className="text-rose-600">*</span>
         </label>
         <input
           id="desig-code"
@@ -185,9 +186,9 @@ const DesignationForm = ({
           className={`${inputClass} ${border("code")}`}
         />
         {errors.code ? (
-          <p className="mt-1 text-[11px] text-red-400">{errors.code}</p>
+          <p className="mt-1 text-[11px] text-rose-600">{errors.code}</p>
         ) : (
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="text-surface-600 mt-1 text-[11px]">
             Short code used for identification
           </p>
         )}
@@ -196,9 +197,9 @@ const DesignationForm = ({
       <div>
         <label
           htmlFor="desig-description"
-          className="mb-1.5 block text-xs font-medium text-gray-300"
+          className="text-surface-600 mb-1.5 block text-xs font-medium"
         >
-          Description <span className="text-gray-500">(Optional)</span>
+          Description <span className="text-surface-600">(Optional)</span>
         </label>
         <textarea
           id="desig-description"
@@ -209,14 +210,14 @@ const DesignationForm = ({
           maxLength={300}
           className={`${inputClass} resize-none ${border("description")}`}
         />
-        <p className="mt-1 text-right text-[11px] text-gray-500">
+        <p className="text-surface-600 mt-1 text-right text-[11px]">
           {values.description.length}/300
         </p>
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-xs font-medium text-gray-300">
-          Status <span className="text-red-400">*</span>
+        <legend className="text-surface-600 mb-1.5 text-xs font-medium">
+          Status <span className="text-rose-600">*</span>
         </legend>
         <div className="flex gap-6">
           {[
@@ -225,7 +226,7 @@ const DesignationForm = ({
           ].map(([value, label]) => (
             <label
               key={value}
-              className="flex cursor-pointer items-center gap-2 text-xs text-gray-300"
+              className="text-surface-600 flex cursor-pointer items-center gap-2 text-xs"
             >
               <input
                 type="radio"

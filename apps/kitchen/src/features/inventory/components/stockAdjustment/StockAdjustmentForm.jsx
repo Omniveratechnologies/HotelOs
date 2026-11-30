@@ -1,5 +1,5 @@
 import { useState } from "react";
-import FormField from "@/components/ui/FormField.jsx";
+import FormField from "@/components/FormField.jsx";
 import StockAdjustmentDifference from "./StockAdjustmentDifference.jsx";
 
 const getToday = () => {
@@ -80,8 +80,8 @@ const StockAdjustmentForm = ({ inventoryItems = EMPTY_ARRAY, onSubmit }) => {
       className="space-y-6"
     >
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <section className="rounded-xl border border-gray-800 bg-[#171717] p-5">
-          <h2 className="mb-5 text-base font-semibold text-white">
+        <section className="border-surface-200 bg-background-100 rounded-xl border p-5">
+          <h2 className="text-brand-900 mb-5 text-base font-semibold">
             Item Details
           </h2>
 
@@ -101,14 +101,14 @@ const StockAdjustmentForm = ({ inventoryItems = EMPTY_ARRAY, onSubmit }) => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-gray-300">
+                <label className="text-surface-600 mb-1.5 block text-xs font-medium">
                   Current System Stock
                 </label>
 
-                <div className="flex min-h-11 items-center justify-between rounded-lg border border-gray-700 bg-gray-800/70 px-3 py-2.5 text-sm text-gray-300">
+                <div className="border-surface-200 bg-background-100/70 text-surface-600 flex min-h-11 items-center justify-between rounded-lg border px-3 py-2.5 text-sm">
                   <span>{selectedItem ? currentStock : "—"}</span>
 
-                  <span className="text-gray-400">
+                  <span className="text-surface-600">
                     {selectedItem?.unit ?? ""}
                   </span>
                 </div>
@@ -133,7 +133,7 @@ const StockAdjustmentForm = ({ inventoryItems = EMPTY_ARRAY, onSubmit }) => {
 
             {form.physicalStock !== "" &&
               Number(form.physicalStock) < currentStock && (
-                <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300">
+                <div className="rounded-lg border border-red-500/20 bg-rose-600/10 p-3 text-sm text-rose-600">
                   Physical stock is lower than system stock. Please verify the
                   quantity before confirming.
                 </div>
@@ -141,8 +141,8 @@ const StockAdjustmentForm = ({ inventoryItems = EMPTY_ARRAY, onSubmit }) => {
           </div>
         </section>
 
-        <section className="rounded-xl border border-gray-800 bg-[#171717] p-5">
-          <h2 className="mb-5 text-base font-semibold text-white">
+        <section className="border-surface-200 bg-background-100 rounded-xl border p-5">
+          <h2 className="text-brand-900 mb-5 text-base font-semibold">
             Adjustment Details
           </h2>
 

@@ -56,7 +56,7 @@ const StaffPhoto = ({ file, setFile, initialPhotoUrl = "" }) => {
       icon={Camera}
     >
       <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-700 bg-[#0f0f0f]">
+        <div className="border-surface-200 bg-background-50 flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed">
           {preview ? (
             <img
               src={preview}
@@ -64,13 +64,13 @@ const StaffPhoto = ({ file, setFile, initialPhotoUrl = "" }) => {
               className="h-full w-full object-cover"
             />
           ) : (
-            <ImagePlus size={30} className="text-gray-600" />
+            <ImagePlus size={30} className="text-surface-600" />
           )}
         </div>
 
         <div className="space-y-2 text-center sm:text-left">
-          <p className="text-sm text-gray-200">Profile photo</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-surface-600 text-sm">Profile photo</p>
+          <p className="text-surface-600 text-xs">
             JPG, PNG, or WEBP · Maximum 2 MB
           </p>
 
@@ -96,7 +96,7 @@ const StaffPhoto = ({ file, setFile, initialPhotoUrl = "" }) => {
           />
 
           {error && (
-            <p role="alert" className="text-xs text-red-400">
+            <p role="alert" className="text-xs text-rose-600">
               {error}
             </p>
           )}

@@ -1,5 +1,5 @@
+import { Eye as FiEye, ShoppingCart as FiShoppingCart } from "lucide-react";
 import Table from "@/components/ui/Table.jsx";
-import { FiEye, FiShoppingCart } from "react-icons/fi";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
 const LowStockTable = ({
@@ -40,7 +40,7 @@ const LowStockTable = ({
       key: "currentStock",
       label: "Current Stock",
       render: (row) => (
-        <span className="font-medium text-white">
+        <span className="text-brand-900 font-medium">
           {row.currentStock} {row.unit}
         </span>
       ),
@@ -76,7 +76,7 @@ const LowStockTable = ({
           <button
             type="button"
             onClick={() => onReorder(row)}
-            className="rounded-md border p-2 text-gray-400 transition hover:bg-gray-500/20"
+            className="text-surface-600 rounded-md border p-2 transition hover:bg-gray-500/20"
             title="Reorder"
           >
             <FiShoppingCart size={15} />
@@ -85,7 +85,7 @@ const LowStockTable = ({
           <button
             type="button"
             onClick={() => onView(row)}
-            className="rounded-md border p-2 text-gray-400 transition hover:bg-gray-700 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md border p-2 transition"
             title="View Details"
           >
             <FiEye size={15} />

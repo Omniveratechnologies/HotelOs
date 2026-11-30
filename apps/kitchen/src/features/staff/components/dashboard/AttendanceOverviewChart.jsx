@@ -35,10 +35,10 @@ const AttendanceOverviewChart = ({ overview, range, onRangeChange }) => {
   return (
     <section
       aria-label="Attendance overview"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Attendance Overview
         </h2>
         <select
@@ -53,7 +53,7 @@ const AttendanceOverviewChart = ({ overview, range, onRangeChange }) => {
       </div>
 
       {!overview ? (
-        <p className="py-16 text-center text-xs text-gray-500">Loading...</p>
+        <p className="text-surface-600 py-16 text-center text-xs">Loading...</p>
       ) : (
         <div className="relative">
           <svg
@@ -149,12 +149,12 @@ const AttendanceOverviewChart = ({ overview, range, onRangeChange }) => {
           {hovered && (
             <div
               role="status"
-              className="pointer-events-none absolute top-0 z-10 w-32 -translate-x-1/2 rounded-lg border border-gray-700 bg-[#151515] p-2 text-[10px] text-gray-300 shadow-lg"
+              className="border-surface-200 text-surface-600 pointer-events-none absolute top-0 z-10 w-32 -translate-x-1/2 rounded-lg border bg-white p-2 text-[10px] shadow-lg"
               style={{
                 left: `${Math.min(Math.max((x(hover) / W) * 100, 14), 86)}%`,
               }}
             >
-              <p className="mb-1 font-semibold text-white">
+              <p className="text-brand-900 mb-1 font-semibold">
                 {dayLabel(hovered.date).short}
               </p>
               {OVERVIEW_PARTS.map(([key, label]) => (
@@ -167,7 +167,7 @@ const AttendanceOverviewChart = ({ overview, range, onRangeChange }) => {
         </div>
       )}
 
-      <ul className="mt-2 flex flex-wrap items-center justify-center gap-4 text-[10px] text-gray-400">
+      <ul className="text-surface-600 mt-2 flex flex-wrap items-center justify-center gap-4 text-[10px]">
         {OVERVIEW_PARTS.map(([key, label, color]) => (
           <li key={key} className="inline-flex items-center gap-1.5">
             <span

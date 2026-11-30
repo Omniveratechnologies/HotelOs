@@ -16,7 +16,7 @@ const Avatar = ({ src, name, size = 36 }) => {
     return (
       <span
         style={style}
-        className="inline-flex items-center justify-center rounded-full bg-gray-800 text-[11px] font-semibold text-gray-300"
+        className="bg-background-100 text-surface-600 inline-flex items-center justify-center rounded-full text-[11px] font-semibold"
       >
         {getInitials(name) || "?"}
       </span>

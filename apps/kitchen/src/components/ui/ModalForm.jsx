@@ -1,6 +1,6 @@
+import { X as FiX } from "lucide-react";
 import { useState } from "react";
-import { FiX } from "react-icons/fi";
-import FormField from "./FormField";
+import FormField from "@/components/FormField.jsx";
 
 const ModalFormContent = ({
   onClose,
@@ -38,26 +38,26 @@ const ModalFormContent = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4"
+      className="bg-background-100/30 fixed inset-0 z-[100] flex items-center justify-center px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-gray-800 bg-[#111111] shadow-2xl"
+        className="border-surface-200 bg-background-100 w-full max-w-lg rounded-xl border shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">{title}</h2>
+            <h2 className="text-brand-900 text-base font-semibold">{title}</h2>
 
             {subtitle && (
-              <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
+              <p className="text-surface-600 mt-1 text-xs">{subtitle}</p>
             )}
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 flex h-8 w-8 items-center justify-center rounded-lg transition"
           >
             <FiX size={18} />
           </button>
@@ -84,7 +84,7 @@ const ModalFormContent = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-gray-700 px-4 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+                className="border-surface-200 text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-lg border px-4 py-2 text-xs font-medium transition"
               >
                 Cancel
               </button>
@@ -92,7 +92,7 @@ const ModalFormContent = ({
 
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-700"
+              className="bg-primary-500 text-brand-900 hover:bg-primary-500 rounded-lg px-4 py-2 text-xs font-medium transition"
             >
               {submitText}
             </button>

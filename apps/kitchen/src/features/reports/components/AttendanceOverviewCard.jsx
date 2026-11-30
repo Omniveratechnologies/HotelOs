@@ -33,9 +33,9 @@ const AttendanceOverviewCard = ({ overview }) => {
   return (
     <section
       aria-label="Attendance overview"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         Attendance Overview
       </h2>
 
@@ -91,7 +91,7 @@ const AttendanceOverviewCard = ({ overview }) => {
           {(overview?.series || []).map((slice) => (
             <li
               key={slice.status}
-              className="flex items-center gap-2 text-gray-300"
+              className="text-surface-600 flex items-center gap-2"
             >
               <span
                 className="h-2 w-2 rounded-full"
@@ -102,12 +102,12 @@ const AttendanceOverviewCard = ({ overview }) => {
               <span className="flex-1">
                 {STATUS_LABEL[slice.status] || slice.status}
               </span>
-              <span className="text-gray-400">
+              <span className="text-surface-600">
                 {slice.count} ({percentText(slice.percent)})
               </span>
             </li>
           ))}
-          {!overview && <li className="text-gray-500">Loading...</li>}
+          {!overview && <li className="text-surface-600">Loading...</li>}
         </ul>
       </div>
     </section>

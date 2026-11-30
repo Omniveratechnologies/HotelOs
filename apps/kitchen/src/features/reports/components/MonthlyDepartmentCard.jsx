@@ -23,17 +23,17 @@ const MonthlyDepartmentCard = ({ departments }) => {
   return (
     <section
       aria-label="Department wise attendance"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Department Wise Attendance
         </h2>
         {list.length > 8 && (
           <button
             type="button"
             onClick={() => setAll((v) => !v)}
-            className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+            className="text-primary-600 hover:text-primary-600 text-[11px] font-medium"
           >
             {all ? "Show less" : "View All →"}
           </button>
@@ -44,13 +44,13 @@ const MonthlyDepartmentCard = ({ departments }) => {
         {shown.map((dept) => (
           <li
             key={dept._id || dept.name}
-            className="flex items-center gap-2 text-[11px] text-gray-300"
+            className="text-surface-600 flex items-center gap-2 text-[11px]"
           >
             <span className="w-24 shrink-0 truncate" title={dept.name}>
               {dept.name}
             </span>
             <div
-              className="flex h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#1f1f1f]"
+              className="flex h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white"
               title={PARTS.map(
                 ([key, label]) => `${label}: ${formatCount(dept[key])}`,
               ).join(" · ")}
@@ -67,22 +67,24 @@ const MonthlyDepartmentCard = ({ departments }) => {
                 ) : null,
               )}
             </div>
-            <span className="w-11 shrink-0 text-right font-medium text-gray-200">
+            <span className="text-surface-600 w-11 shrink-0 text-right font-medium">
               {percentText(dept.attendancePercent)}
             </span>
           </li>
         ))}
         {departments && !departments.length && (
-          <li className="py-3 text-center text-xs text-gray-500">
+          <li className="text-surface-600 py-3 text-center text-xs">
             No attendance for this month.
           </li>
         )}
         {!departments && (
-          <li className="py-3 text-center text-xs text-gray-500">Loading...</li>
+          <li className="text-surface-600 py-3 text-center text-xs">
+            Loading...
+          </li>
         )}
       </ul>
 
-      <div className="mt-3 flex flex-wrap gap-3 text-[10px] text-gray-500">
+      <div className="text-surface-600 mt-3 flex flex-wrap gap-3 text-[10px]">
         {PARTS.filter(([key]) => key !== "holiday").map(
           ([key, label, color]) => (
             <span key={key} className="inline-flex items-center gap-1">

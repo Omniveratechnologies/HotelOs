@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  createKitchenOrder,
   getAllOrders,
   updateOrderStatus,
   getOrderById,
@@ -8,6 +9,7 @@ import {
 } from "../controllers/order.controller.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
+  createKitchenOrderBodySchema,
   orderIdParamsSchema,
   updateOrderBodySchema,
   updateOrderStatusBodySchema,
@@ -17,6 +19,11 @@ import {
 const router = express.Router();
 
 router.get("/", getAllOrders);
+router.post(
+  "/",
+  validate({ body: createKitchenOrderBodySchema }),
+  createKitchenOrder,
+);
 router.get("/:id", validate({ params: orderIdParamsSchema }), getOrderById);
 router.patch(
   "/:id",

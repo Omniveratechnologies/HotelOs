@@ -1,5 +1,7 @@
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
+import {
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+} from "lucide-react";
 import { TypeDot } from "./HolidayBadges.jsx";
 import {
   WEEKDAYS,
@@ -25,34 +27,36 @@ const HolidayCalendarCard = ({ calendar, month, onMonthChange, loading }) => {
     <section
       aria-label="Holiday calendar"
       aria-busy={loading}
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-white">Holiday Calendar</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          Holiday Calendar
+        </h2>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onMonthChange(shiftMonth(month, -1))}
             aria-label="Previous month"
-            className="rounded-md p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 transition hover:bg-white"
           >
             <FiChevronLeft size={14} />
           </button>
-          <span className="min-w-[104px] text-center text-xs font-medium text-gray-200">
+          <span className="text-surface-600 min-w-[104px] text-center text-xs font-medium">
             {monthLabel(month)}
           </span>
           <button
             type="button"
             onClick={() => onMonthChange(shiftMonth(month, 1))}
             aria-label="Next month"
-            className="rounded-md p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 transition hover:bg-white"
           >
             <FiChevronRight size={14} />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 text-center text-[10px] font-medium text-gray-500">
+      <div className="text-surface-600 grid grid-cols-7 text-center text-[10px] font-medium">
         {WEEKDAYS.map((name) => (
           <span key={name} className="py-1">
             {name}
@@ -87,10 +91,10 @@ const HolidayCalendarCard = ({ calendar, month, onMonthChange, loading }) => {
               <span
                 className={`flex h-5 w-5 items-center justify-center text-[11px] font-medium ${
                   day.isToday
-                    ? "rounded-full bg-emerald-600 text-white"
+                    ? "bg-primary-500 rounded-full text-white"
                     : holidays.length
-                      ? "text-white"
-                      : "text-gray-300"
+                      ? "text-brand-900"
+                      : "text-surface-600"
                 }`}
               >
                 {dayNumber(date)}
@@ -106,15 +110,15 @@ const HolidayCalendarCard = ({ calendar, month, onMonthChange, loading }) => {
           );
         })}
         {!calendar && (
-          <p className="col-span-7 py-10 text-center text-xs text-gray-500">
+          <p className="text-surface-600 col-span-7 py-10 text-center text-xs">
             {loading ? "Loading calendar..." : "Calendar unavailable."}
           </p>
         )}
       </div>
 
-      <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-gray-400">
+      <ul className="text-surface-600 mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px]">
         <li className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="bg-primary-500 h-2 w-2 rounded-full" />
           Today
         </li>
         <li className="flex items-center gap-1.5">

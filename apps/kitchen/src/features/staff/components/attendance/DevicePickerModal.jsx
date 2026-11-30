@@ -15,7 +15,7 @@ const DevicePickerModal = ({
   // Key changes when modal opens/closes or device list changes, triggering remount
   const formKey = open ? devices.map((d) => d._id).join(",") : "closed";
 
-  const [id, setId] = useState(() => open ? devices[0]?._id || "" : "");
+  const [id, setId] = useState(() => (open ? devices[0]?._id || "" : ""));
 
   return (
     <Modal
@@ -39,16 +39,18 @@ const DevicePickerModal = ({
       }
     >
       {devices.length === 0 ? (
-        <p className="text-sm text-gray-400">
+        <p className="text-surface-600 text-sm">
           No device is available for this action.
         </p>
       ) : (
-        <label className="block text-xs text-gray-400">
-          <span className="mb-1.5 block font-medium text-gray-300">Device</span>
+        <label className="text-surface-600 block text-xs">
+          <span className="text-surface-600 mb-1.5 block font-medium">
+            Device
+          </span>
           <select
             value={id}
             onChange={(event) => setId(event.target.value)}
-            className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
+            className="border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-emerald-500"
           >
             {devices.map((device) => (
               <option key={device._id} value={device._id}>

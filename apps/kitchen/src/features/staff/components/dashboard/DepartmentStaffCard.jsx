@@ -28,9 +28,9 @@ const DepartmentStaffCard = ({ departmentStaff }) => {
   return (
     <section
       aria-label="Department wise staff"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         Department-wise Staff
       </h2>
 
@@ -91,7 +91,7 @@ const DepartmentStaffCard = ({ departmentStaff }) => {
           {slices.map((slice) => (
             <li
               key={slice.key}
-              className="flex items-center gap-2 text-gray-300"
+              className="text-surface-600 flex items-center gap-2"
             >
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
@@ -100,13 +100,15 @@ const DepartmentStaffCard = ({ departmentStaff }) => {
               <span className="flex-1 truncate" title={slice.name}>
                 {slice.name}
               </span>
-              <span className="text-gray-400">{formatNumber(slice.count)}</span>
+              <span className="text-surface-600">
+                {formatNumber(slice.count)}
+              </span>
             </li>
           ))}
           {departmentStaff && !slices.length && (
-            <li className="text-gray-500">No active staff.</li>
+            <li className="text-surface-600">No active staff.</li>
           )}
-          {!departmentStaff && <li className="text-gray-500">Loading...</li>}
+          {!departmentStaff && <li className="text-surface-600">Loading...</li>}
         </ul>
       </div>
     </section>

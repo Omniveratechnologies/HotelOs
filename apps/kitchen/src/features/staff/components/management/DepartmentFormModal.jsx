@@ -1,6 +1,5 @@
+import { Plus as FiPlus, Save as FiSave } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FiPlus, FiSave } from "react-icons/fi";
-
 import Modal from "@/components/ui/Modal.jsx";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import DepartmentIcon from "./DepartmentIcon.jsx";
@@ -22,7 +21,7 @@ const EMPTY = {
 };
 
 const inputClass =
-  "w-full rounded-lg border bg-[#0f0f0f] px-3 py-2.5 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-600";
+  "w-full rounded-lg border bg-background-50 px-3 py-2.5 text-xs text-surface-600 outline-none placeholder:text-surface-600 focus:border-emerald-600";
 
 const validate = (values) => {
   const errors = {};
@@ -48,7 +47,11 @@ const DepartmentFormModal = ({
   const isEdit = mode === "edit";
 
   // Key changes when modal opens/closes or department changes, triggering remount
-  const formKey = open ? (isEdit && department ? department._id : "new") : "closed";
+  const formKey = open
+    ? isEdit && department
+      ? department._id
+      : "new"
+    : "closed";
 
   const initialValues = useMemo(
     () =>
@@ -108,7 +111,7 @@ const DepartmentFormModal = ({
   };
 
   const fieldBorder = (key) =>
-    errors[key] ? "border-red-500/60" : "border-gray-700";
+    errors[key] ? "border-red-500/60" : "border-surface-200";
 
   return (
     <Modal
@@ -122,7 +125,7 @@ const DepartmentFormModal = ({
         {formError && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300"
+            className="rounded-lg border border-red-500/30 bg-rose-600/10 p-2.5 text-xs text-rose-600"
           >
             {formError}
           </p>
@@ -132,9 +135,9 @@ const DepartmentFormModal = ({
           <div>
             <label
               htmlFor="dept-name"
-              className="mb-1.5 block text-xs font-medium text-gray-300"
+              className="text-surface-600 mb-1.5 block text-xs font-medium"
             >
-              Department Name <span className="text-red-400">*</span>
+              Department Name <span className="text-rose-600">*</span>
             </label>
             <input
               id="dept-name"
@@ -146,16 +149,16 @@ const DepartmentFormModal = ({
               className={`${inputClass} ${fieldBorder("name")}`}
             />
             {errors.name && (
-              <p className="mt-1 text-[11px] text-red-400">{errors.name}</p>
+              <p className="mt-1 text-[11px] text-rose-600">{errors.name}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="dept-code"
-              className="mb-1.5 block text-xs font-medium text-gray-300"
+              className="text-surface-600 mb-1.5 block text-xs font-medium"
             >
-              Department Code <span className="text-red-400">*</span>
+              Department Code <span className="text-rose-600">*</span>
             </label>
             <input
               id="dept-code"
@@ -170,9 +173,9 @@ const DepartmentFormModal = ({
               className={`${inputClass} ${fieldBorder("code")}`}
             />
             {errors.code ? (
-              <p className="mt-1 text-[11px] text-red-400">{errors.code}</p>
+              <p className="mt-1 text-[11px] text-rose-600">{errors.code}</p>
             ) : (
-              <p className="mt-1 text-[11px] text-gray-500">
+              <p className="text-surface-600 mt-1 text-[11px]">
                 Must be unique in your hotel.
               </p>
             )}
@@ -182,9 +185,9 @@ const DepartmentFormModal = ({
         <div>
           <label
             htmlFor="dept-description"
-            className="mb-1.5 block text-xs font-medium text-gray-300"
+            className="text-surface-600 mb-1.5 block text-xs font-medium"
           >
-            Description <span className="text-gray-500">(Optional)</span>
+            Description <span className="text-surface-600">(Optional)</span>
           </label>
           <textarea
             id="dept-description"
@@ -195,14 +198,14 @@ const DepartmentFormModal = ({
             maxLength={300}
             className={`${inputClass} resize-none ${fieldBorder("description")}`}
           />
-          <p className="mt-1 text-right text-[11px] text-gray-500">
+          <p className="text-surface-600 mt-1 text-right text-[11px]">
             {values.description.length}/300
           </p>
         </div>
 
         <fieldset>
-          <legend className="mb-1.5 text-xs font-medium text-gray-300">
-            Status <span className="text-red-400">*</span>
+          <legend className="text-surface-600 mb-1.5 text-xs font-medium">
+            Status <span className="text-rose-600">*</span>
           </legend>
           <div className="flex gap-6">
             {[
@@ -211,7 +214,7 @@ const DepartmentFormModal = ({
             ].map(([value, label]) => (
               <label
                 key={value}
-                className="flex cursor-pointer items-center gap-2 text-xs text-gray-300"
+                className="text-surface-600 flex cursor-pointer items-center gap-2 text-xs"
               >
                 <input
                   type="radio"
@@ -228,7 +231,7 @@ const DepartmentFormModal = ({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1.5 text-xs font-medium text-gray-300">
+          <legend className="text-surface-600 mb-1.5 text-xs font-medium">
             Icon
           </legend>
           <div
@@ -247,8 +250,8 @@ const DepartmentFormModal = ({
                 onClick={() => change("icon", key)}
                 className={`rounded-lg border p-1 transition ${
                   values.icon === key
-                    ? "border-emerald-500 bg-emerald-500/10"
-                    : "border-gray-700 hover:bg-gray-800"
+                    ? "bg-primary-500/10 border-emerald-500"
+                    : "border-surface-200 hover:bg-background-100"
                 }`}
               >
                 <DepartmentIcon
@@ -263,7 +266,7 @@ const DepartmentFormModal = ({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1.5 text-xs font-medium text-gray-300">
+          <legend className="text-surface-600 mb-1.5 text-xs font-medium">
             Colour
           </legend>
           <div
@@ -290,7 +293,7 @@ const DepartmentFormModal = ({
           </div>
         </fieldset>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-800 pt-4">
+        <div className="border-surface-200 flex items-center justify-end gap-2 border-t pt-4">
           <ActionButton variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </ActionButton>

@@ -1,11 +1,10 @@
-import { useMemo } from "react";
 import {
-  FiChevronLeft,
-  FiChevronRight,
-  FiEye,
-  FiMoreVertical,
-} from "react-icons/fi";
-
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+  Eye as FiEye,
+  MoreVertical as FiMoreVertical,
+} from "lucide-react";
+import { useMemo } from "react";
 import Table from "@/components/ui/Table.jsx";
 import {
   EmployeeCell,
@@ -87,7 +86,7 @@ const LeaveManagementTable = ({
               type="button"
               onClick={() => onView(row._id)}
               aria-label="View leave request"
-              className="rounded-md p-2 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+              className="text-surface-600 hover:text-brand-900 rounded-md p-2 transition hover:bg-white"
             >
               <FiEye size={15} />
             </button>
@@ -95,7 +94,7 @@ const LeaveManagementTable = ({
               type="button"
               onClick={(e) => onOpenMenu(e, row)}
               aria-label="More actions"
-              className="rounded-md p-2 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+              className="text-surface-600 hover:text-brand-900 rounded-md p-2 transition hover:bg-white"
             >
               <FiMoreVertical size={15} />
             </button>
@@ -107,13 +106,13 @@ const LeaveManagementTable = ({
   );
 
   return (
-    <section className="rounded-lg border border-gray-800">
+    <section className="border-surface-200 rounded-lg border">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Leave Requests ({pagination.total})
         </h2>
 
-        <div className="flex items-center gap-3 text-xs text-gray-400">
+        <div className="text-surface-600 flex items-center gap-3 text-xs">
           <label className="flex items-center gap-2">
             Show
             <select
@@ -138,7 +137,7 @@ const LeaveManagementTable = ({
             onClick={() => onPageChange(Math.max(page - 1, 1))}
             disabled={page <= 1}
             aria-label="Previous page"
-            className="rounded-md border border-gray-700 p-1.5 transition hover:bg-[#1a1a1a] disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-surface-200 rounded-md border p-1.5 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FiChevronLeft size={14} />
           </button>
@@ -149,7 +148,7 @@ const LeaveManagementTable = ({
             }
             disabled={page >= pagination.totalPages}
             aria-label="Next page"
-            className="rounded-md border border-gray-700 p-1.5 transition hover:bg-[#1a1a1a] disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-surface-200 rounded-md border p-1.5 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FiChevronRight size={14} />
           </button>

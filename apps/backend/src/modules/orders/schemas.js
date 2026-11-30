@@ -132,6 +132,17 @@ export const updateHotelOrderStatusBodySchema = z.object({
 });
 
 // =====================================================
+// KITCHEN ORDER CREATION (public "+ New Order" form)
+// =====================================================
+
+export const createKitchenOrderBodySchema = z.object({
+  guestName: z.string().min(1, "Guest name is required"),
+  locationLabel: z.string().min(1, "Room number is required"),
+  foodItem: z.string().min(1, "Food item is required"),
+  quantity: z.coerce.number().int().positive().max(100).default(1),
+});
+
+// =====================================================
 // KITCHEN ORDER UPDATE
 // =====================================================
 

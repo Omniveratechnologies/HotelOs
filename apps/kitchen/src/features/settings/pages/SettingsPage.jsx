@@ -10,7 +10,7 @@ export default function SettingsPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <div className="relative h-screen overflow-hidden bg-[#0f0f0f] text-white">
+    <div className="bg-background-50 text-brand-900 relative h-screen overflow-hidden">
       <Sidebar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
 
       <div
@@ -28,15 +28,17 @@ export default function SettingsPage() {
         <main className="mx-auto max-w-4xl px-4 py-8">
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-bold text-white">Account Security</h2>
+              <h2 className="text-brand-900 text-xl font-bold">
+                Account Security
+              </h2>
               <p className="mt-1 text-sm text-neutral-400">
                 Enhance your kitchen terminal security with two-factor
                 authentication.
               </p>
             </div>
 
-            <TwoFactorSecurityCard theme="dark" />
-            <ChangePasswordCard theme="dark" />
+            <TwoFactorSecurityCard />
+            <ChangePasswordCard />
           </div>
         </main>
       </div>

@@ -22,20 +22,17 @@ const showValue = (field, value) => {
 
 const Item = ({ label, children }) => (
   <div>
-    <dt className="text-[11px] text-gray-500">{label}</dt>
-    <dd className="mt-0.5 text-xs text-gray-200">{children}</dd>
+    <dt className="text-surface-600 text-[11px]">{label}</dt>
+    <dd className="text-surface-600 mt-0.5 text-xs">{children}</dd>
   </div>
 );
 
 const AttendanceCorrectionModal = ({ open, record, onClose, onCorrect }) => {
-  const { data: detail, error } = useAsyncData(
-    async () => {
-      if (!open || !record) throw new Error("Not open");
-      const res = await fetchAttendanceDetail(record._id);
-      return res;
-    },
-    [open, record],
-  );
+  const { data: detail, error } = useAsyncData(async () => {
+    if (!open || !record) throw new Error("Not open");
+    const res = await fetchAttendanceDetail(record._id);
+    return res;
+  }, [open, record]);
 
   if (!record) return null;
 
@@ -61,8 +58,10 @@ const AttendanceCorrectionModal = ({ open, record, onClose, onCorrect }) => {
       <div className="flex items-center gap-3">
         <Avatar src={row.staff.photoUrl} name={row.staff.name} size={44} />
         <div>
-          <p className="text-sm font-semibold text-white">{row.staff.name}</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-brand-900 text-sm font-semibold">
+            {row.staff.name}
+          </p>
+          <p className="text-surface-600 text-xs">
             {row.staff.staffCode} ·{" "}
             {[row.department?.name, row.designation?.name]
               .filter(Boolean)
@@ -97,18 +96,18 @@ const AttendanceCorrectionModal = ({ open, record, onClose, onCorrect }) => {
         {row.remarks && <Item label="Remarks">{row.remarks}</Item>}
       </dl>
 
-      <h3 className="mt-6 text-xs font-semibold text-white">
+      <h3 className="text-brand-900 mt-6 text-xs font-semibold">
         Correction history
       </h3>
 
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-red-400">
+        <p role="alert" className="mt-2 text-xs text-rose-600">
           {error}
         </p>
       ) : !detail ? (
-        <p className="mt-2 text-xs text-gray-500">Loading...</p>
+        <p className="text-surface-600 mt-2 text-xs">Loading...</p>
       ) : detail.history.length === 0 ? (
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="text-surface-600 mt-2 text-xs">
           This record was never changed by hand.
         </p>
       ) : (
@@ -116,20 +115,20 @@ const AttendanceCorrectionModal = ({ open, record, onClose, onCorrect }) => {
           {detail.history.map((entry) => (
             <li
               key={entry._id}
-              className="rounded-lg border border-gray-800 p-3 text-xs"
+              className="border-surface-200 rounded-lg border p-3 text-xs"
             >
-              <p className="text-gray-300">
+              <p className="text-surface-600">
                 <span className="font-medium">
                   {entry.action === "CREATE" ? "Added manually" : "Corrected"}
                 </span>
                 {entry.changedByName ? ` by ${entry.changedByName}` : ""} ·{" "}
-                <span className="text-gray-500">
+                <span className="text-surface-600">
                   {formatDate(String(entry.createdAt).slice(0, 10))}{" "}
                   {formatTime(entry.createdAt)}
                 </span>
               </p>
-              <p className="mt-1 text-gray-400">Reason: {entry.reason}</p>
-              <ul className="mt-1 space-y-0.5 text-gray-500">
+              <p className="text-surface-600 mt-1">Reason: {entry.reason}</p>
+              <ul className="text-surface-600 mt-1 space-y-0.5">
                 {entry.changes.map((change) => (
                   <li key={change.field}>
                     {FIELD_LABELS[change.field] || change.field}:{" "}

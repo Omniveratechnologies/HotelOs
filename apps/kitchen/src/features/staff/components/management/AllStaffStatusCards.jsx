@@ -1,5 +1,9 @@
-import { FiUsers, FiUserCheck, FiUserPlus, FiUserX } from "react-icons/fi";
-
+import {
+  Users as FiUsers,
+  UserCheck as FiUserCheck,
+  UserPlus as FiUserPlus,
+  UserX as FiUserX,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard";
 
 const AllStaffStatusCards = ({ stats }) => {
@@ -17,19 +21,19 @@ const AllStaffStatusCards = ({ stats }) => {
       title: "Total Staff",
       value: show(total),
       icon: <FiUsers size={20} />,
-      iconColor: "text-blue-400",
+      iconColor: "text-brand-700",
       iconBg: "bg-blue-500/10",
       subtitle: "All registered staff",
-      subtitleColor: "text-blue-400",
+      subtitleColor: "text-brand-700",
     },
     {
       title: "Active Staff",
       value: show(active),
       icon: <FiUserCheck size={20} />,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-500/10",
+      iconColor: "text-primary-600",
+      iconBg: "bg-primary-500/10",
       subtitle: `${percent(active)}% of total staff`,
-      subtitleColor: "text-emerald-400",
+      subtitleColor: "text-primary-600",
     },
     {
       title: "New This Month",
@@ -44,10 +48,10 @@ const AllStaffStatusCards = ({ stats }) => {
       title: "Inactive Staff",
       value: show(inactive),
       icon: <FiUserX size={20} />,
-      iconColor: "text-red-400",
-      iconBg: "bg-red-500/10",
+      iconColor: "text-rose-600",
+      iconBg: "bg-rose-600/10",
       subtitle: `${percent(inactive)}% of total staff`,
-      subtitleColor: "text-red-400",
+      subtitleColor: "text-rose-600",
     },
   ];
 

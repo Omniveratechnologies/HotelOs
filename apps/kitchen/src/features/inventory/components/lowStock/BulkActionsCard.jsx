@@ -1,9 +1,9 @@
 import {
-  FiCheckSquare,
-  FiShoppingCart,
-  FiFileText,
-  FiPrinter,
-} from "react-icons/fi";
+  Check as FiCheckSquare,
+  ShoppingCart as FiShoppingCart,
+  FileText as FiFileText,
+  Printer as FiPrinter,
+} from "lucide-react";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
 const BulkActionsCard = ({
@@ -18,14 +18,16 @@ const BulkActionsCard = ({
     items.length > 0 && items.every((item) => selectedIds.includes(item._id));
 
   return (
-    <div className="rounded-lg border border-gray-800 bg-[#111111] p-3">
-      <h3 className="mb-2 text-xs font-semibold text-white">Bulk Actions</h3>
+    <div className="border-surface-200 bg-background-100 rounded-lg border p-3">
+      <h3 className="text-brand-900 mb-2 text-xs font-semibold">
+        Bulk Actions
+      </h3>
 
       <div className="space-y-1">
         <button
           type="button"
           onClick={() => onSelectAll(items)}
-          className="bg-slate flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium text-white transition hover:bg-gray-400"
+          className="bg-slate text-brand-900 flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium transition hover:bg-gray-400"
         >
           <FiCheckSquare size={13} />
 
@@ -36,7 +38,7 @@ const BulkActionsCard = ({
           type="button"
           onClick={() => onCreatePurchaseOrder(selectedIds)}
           disabled={selectedIds.length === 0}
-          className="bg-slate flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium text-white transition hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-slate text-brand-900 flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium transition hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <FiShoppingCart size={13} />
 
@@ -46,7 +48,7 @@ const BulkActionsCard = ({
         <button
           type="button"
           onClick={() => onExportExcel(items)}
-          className="bg-slate flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium text-white transition hover:bg-gray-400"
+          className="bg-slate text-brand-900 flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium transition hover:bg-gray-400"
         >
           <FiFileText size={13} />
 
@@ -56,7 +58,7 @@ const BulkActionsCard = ({
         <button
           type="button"
           onClick={() => onPrintList(items)}
-          className="bg-slate flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium text-white transition hover:bg-gray-400"
+          className="bg-slate text-brand-900 flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[10px] font-medium transition hover:bg-gray-400"
         >
           <FiPrinter size={13} />
 

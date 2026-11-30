@@ -3,6 +3,7 @@ import { route } from "#/utils/http.js";
 import Coupon from "../models/Coupon.js";
 import { couponDTO } from "../dto/billing.dto.js";
 import {
+  createBill,
   saveBill,
   listBills,
   getBill,
@@ -247,6 +248,7 @@ router.get("/resources/:type", listBillingEntities);
 router.post("/resources/:type", createBillingEntity);
 router.patch("/resources/:type/:id", updateBillingEntity);
 
+router.post("/bills", createBill);
 router.patch("/bills/:id/save", saveBill);
 router.get("/bills", listBills);
 router.get("/bills/:id", getBill);

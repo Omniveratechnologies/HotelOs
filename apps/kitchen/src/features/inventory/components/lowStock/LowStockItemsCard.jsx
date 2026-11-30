@@ -1,7 +1,9 @@
-import { FiAlertCircle, FiShoppingCart, FiPackage } from "react-icons/fi";
-
-import { FaRupeeSign } from "react-icons/fa";
-
+import {
+  AlertCircle as FiAlertCircle,
+  ShoppingCart as FiShoppingCart,
+  Package as FiPackage,
+  Circle as FaRupeeSign,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
@@ -28,9 +30,9 @@ const LowStockItemsCard = ({ items = EMPTY_ARRAY }) => {
         title="Low Stock Items"
         value={lowStockCount}
         subtitle="Items at or below minimum"
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
-        subtitleColor="text-red-400"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
+        subtitleColor="text-rose-600"
       />
 
       <StatusCard
@@ -38,17 +40,17 @@ const LowStockItemsCard = ({ items = EMPTY_ARRAY }) => {
         title="Critical Items"
         value={criticalCount}
         subtitle="Stock ≤ 25% minimum"
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
-        subtitleColor="text-yellow-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
+        subtitleColor="text-primary-600"
       />
 
       <StatusCard
         icon={<FiShoppingCart size={18} />}
         title="Items Need Reorder"
         value={reorderCount}
-        iconColor="text-blue-400"
-        iconBg="bg-blue-950"
+        iconColor="text-brand-700"
+        iconBg="bg-brand-50"
       />
 
       <StatusCard
@@ -56,9 +58,9 @@ const LowStockItemsCard = ({ items = EMPTY_ARRAY }) => {
         title="Estimated Purchase Value"
         value={`₹${estimatedPurchaseValue.toLocaleString("en-IN")}`}
         subtitle="Based on current price"
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-950"
-        subtitleColor="text-emerald-400"
+        iconColor="text-primary-600"
+        iconBg="bg-emerald-50"
+        subtitleColor="text-primary-600"
       />
     </div>
   );

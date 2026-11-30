@@ -1,4 +1,4 @@
-import { FiClock, FiDownload } from "react-icons/fi";
+import { Clock as FiClock, Download as FiDownload } from "lucide-react";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import Pagination from "@/components/ui/Pagination.jsx";
 import StatusBadge from "@/components/ui/StatusBadge.jsx";
@@ -25,10 +25,10 @@ const RecentExportedReports = ({
   const colSpan = renderActions ? 11 : 10;
 
   return (
-    <section className="rounded-xl border border-gray-800 bg-[#0b1117] p-4">
+    <section className="border-surface-200 bg-background-50 rounded-xl border p-4">
       <div className="mb-4 flex items-center gap-2">
-        <FiClock size={15} className="text-gray-400" />
-        <h3 className="text-sm font-semibold text-white">
+        <FiClock size={15} className="text-surface-600" />
+        <h3 className="text-brand-900 text-sm font-semibold">
           Recent Exported Reports
         </h3>
       </div>
@@ -36,7 +36,7 @@ const RecentExportedReports = ({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[960px] text-left text-xs">
           <thead>
-            <tr className="border-b border-gray-800 text-gray-500">
+            <tr className="border-surface-200 text-surface-600 border-b">
               <th className="px-2 py-2 font-medium">#</th>
               <th className="px-2 py-2 font-medium">Report Name</th>
               <th className="px-2 py-2 font-medium">Type</th>
@@ -58,7 +58,7 @@ const RecentExportedReports = ({
               <tr>
                 <td
                   colSpan={colSpan}
-                  className="py-8 text-center text-gray-500"
+                  className="text-surface-600 py-8 text-center"
                 >
                   Loading exports...
                 </td>
@@ -67,7 +67,7 @@ const RecentExportedReports = ({
               <tr>
                 <td
                   colSpan={colSpan}
-                  className="py-8 text-center text-gray-500"
+                  className="text-surface-600 py-8 text-center"
                 >
                   No exported reports yet.
                 </td>
@@ -83,12 +83,12 @@ const RecentExportedReports = ({
                 return (
                   <tr
                     key={row.id}
-                    className="border-b border-gray-800/60 text-gray-300"
+                    className="border-surface-200/60 text-surface-600 border-b"
                   >
-                    <td className="px-2 py-3 text-gray-500">
+                    <td className="text-surface-600 px-2 py-3">
                       {(page - 1) * limit + index + 1}
                     </td>
-                    <td className="px-2 py-3 font-medium whitespace-nowrap text-white">
+                    <td className="text-brand-900 px-2 py-3 font-medium whitespace-nowrap">
                       {row.name}
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap">

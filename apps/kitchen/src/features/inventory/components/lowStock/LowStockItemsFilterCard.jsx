@@ -1,5 +1,5 @@
+import { Check as FiCheck, ChevronDown as FiChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FiCheck, FiChevronDown } from "react-icons/fi";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
 const LowStockItemsFilterCard = ({
@@ -82,10 +82,12 @@ const LowStockItemsFilterCard = ({
   };
 
   return (
-    <div className="w-full rounded-xl border border-gray-800 bg-[#111111] p-4 shadow-xl">
+    <div className="border-surface-200 bg-background-100 w-full rounded-xl border p-4 shadow-xl">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white">Filter & Sort</h3>
+          <h3 className="text-brand-900 text-sm font-semibold">
+            Filter & Sort
+          </h3>
         </div>
 
         <button
@@ -98,7 +100,7 @@ const LowStockItemsFilterCard = ({
       </div>
 
       <div>
-        <p className="mb-2 text-[11px] font-medium text-gray-400">Status</p>
+        <p className="text-surface-600 mb-2 text-[11px] font-medium">Status</p>
 
         <div className="space-y-2">
           <label className="flex cursor-pointer items-center gap-2">
@@ -112,15 +114,15 @@ const LowStockItemsFilterCard = ({
             <span
               className={`flex h-4 w-4 items-center justify-center rounded border ${
                 localFilters.statuses.critical
-                  ? "border-emerald-400 bg-emerald-400 text-black"
-                  : "border-gray-600 bg-transparent"
+                  ? "bg-primary-500 border-emerald-400 text-white"
+                  : "border-surface-200 bg-transparent"
               }`}
             >
               {localFilters.statuses.critical && <FiCheck size={11} />}
             </span>
 
-            <span className="text-xs text-gray-300">
-              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-red-400" />
+            <span className="text-surface-600 text-xs">
+              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-rose-600" />
               Critical ({statusCounts.critical})
             </span>
           </label>
@@ -136,15 +138,15 @@ const LowStockItemsFilterCard = ({
             <span
               className={`flex h-4 w-4 items-center justify-center rounded border ${
                 localFilters.statuses.low
-                  ? "border-emerald-400 bg-emerald-400 text-black"
-                  : "border-gray-600 bg-transparent"
+                  ? "bg-primary-500 border-emerald-400 text-white"
+                  : "border-surface-200 bg-transparent"
               }`}
             >
               {localFilters.statuses.low && <FiCheck size={11} />}
             </span>
 
-            <span className="text-xs text-gray-300">
-              <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-yellow-400" />
+            <span className="text-surface-600 text-xs">
+              <span className="bg-primary-500 mr-1 inline-block h-1.5 w-1.5 rounded-full" />
               Low Stock ({statusCounts.low})
             </span>
           </label>
@@ -160,14 +162,14 @@ const LowStockItemsFilterCard = ({
             <span
               className={`flex h-4 w-4 items-center justify-center rounded border ${
                 localFilters.statuses.outOfStock
-                  ? "border-emerald-400 bg-emerald-400 text-black"
-                  : "border-gray-600 bg-transparent"
+                  ? "bg-primary-500 border-emerald-400 text-white"
+                  : "border-surface-200 bg-transparent"
               }`}
             >
               {localFilters.statuses.outOfStock && <FiCheck size={11} />}
             </span>
 
-            <span className="text-xs text-gray-300">
+            <span className="text-surface-600 text-xs">
               <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-gray-400" />
               Out of Stock ({statusCounts.outOfStock})
             </span>
@@ -176,7 +178,7 @@ const LowStockItemsFilterCard = ({
       </div>
 
       <div className="mt-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-gray-400">
+        <label className="text-surface-600 mb-1.5 block text-[11px] font-medium">
           Category
         </label>
 
@@ -184,7 +186,7 @@ const LowStockItemsFilterCard = ({
           <select
             value={localFilters.category}
             onChange={(e) => handleChange("category", e.target.value)}
-            className="w-full appearance-none rounded-md border border-gray-800 bg-[#151515] px-3 py-2 pr-8 text-xs text-gray-300 outline-none"
+            className="border-surface-200 text-surface-600 w-full appearance-none rounded-md border bg-white px-3 py-2 pr-8 text-xs outline-none"
           >
             <option value="all">All Categories</option>
 
@@ -197,13 +199,13 @@ const LowStockItemsFilterCard = ({
 
           <FiChevronDown
             size={14}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-500"
+            className="text-surface-600 pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
           />
         </div>
       </div>
 
       <div className="mt-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-gray-400">
+        <label className="text-surface-600 mb-1.5 block text-[11px] font-medium">
           Supplier
         </label>
 
@@ -211,7 +213,7 @@ const LowStockItemsFilterCard = ({
           <select
             value={localFilters.supplier}
             onChange={(e) => handleChange("supplier", e.target.value)}
-            className="w-full appearance-none rounded-md border border-gray-800 bg-[#151515] px-3 py-2 pr-8 text-xs text-gray-300 outline-none"
+            className="border-surface-200 text-surface-600 w-full appearance-none rounded-md border bg-white px-3 py-2 pr-8 text-xs outline-none"
           >
             <option value="all">All Suppliers</option>
 
@@ -224,13 +226,13 @@ const LowStockItemsFilterCard = ({
 
           <FiChevronDown
             size={14}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-500"
+            className="text-surface-600 pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
           />
         </div>
       </div>
 
       <div className="mt-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-gray-400">
+        <label className="text-surface-600 mb-1.5 block text-[11px] font-medium">
           Sort By
         </label>
 
@@ -238,7 +240,7 @@ const LowStockItemsFilterCard = ({
           <select
             value={localFilters.sortBy}
             onChange={(e) => handleChange("sortBy", e.target.value)}
-            className="w-full appearance-none rounded-md border border-gray-800 bg-[#151515] px-3 py-2 pr-8 text-xs text-gray-300 outline-none"
+            className="border-surface-200 text-surface-600 w-full appearance-none rounded-md border bg-white px-3 py-2 pr-8 text-xs outline-none"
           >
             <option value="currentStockAsc">Current Stock (Low to High)</option>
 
@@ -257,7 +259,7 @@ const LowStockItemsFilterCard = ({
 
           <FiChevronDown
             size={14}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-500"
+            className="text-surface-600 pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
           />
         </div>
       </div>
@@ -265,7 +267,7 @@ const LowStockItemsFilterCard = ({
       <button
         type="button"
         onClick={handleApply}
-        className="hover:bg-white-300 mt-4 flex w-full items-center justify-center gap-2 rounded-md bg-emerald-400 px-3 py-2 text-xs font-semibold text-black transition"
+        className="hover:bg-white-300 bg-primary-500 mt-4 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-white transition"
       >
         <FiCheck size={14} />
         Apply Filters

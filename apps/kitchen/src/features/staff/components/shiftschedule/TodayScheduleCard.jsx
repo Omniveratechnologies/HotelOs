@@ -1,7 +1,10 @@
 import { useMemo } from "react";
 
 import Table from "@/components/ui/Table.jsx";
-import { formatLong, scheduleColumns } from "../../utils/shiftscheduleUtils.jsx";
+import {
+  formatLong,
+  scheduleColumns,
+} from "../../utils/shiftscheduleUtils.jsx";
 
 const TodayScheduleCard = ({
   date,
@@ -17,17 +20,17 @@ const TodayScheduleCard = ({
   return (
     <section
       aria-label="Today's schedule"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           {isToday ? "Today's Schedule" : "Schedule"}
           {date ? ` (${formatLong(date)})` : ""}
         </h2>
         <button
           type="button"
           onClick={onViewAll}
-          className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
+          className="text-primary-600 hover:text-primary-600 text-xs font-medium transition"
         >
           View All →
         </button>
@@ -49,7 +52,7 @@ const TodayScheduleCard = ({
         />
       </div>
       {total > rows.length && (
-        <p className="px-4 pb-3 text-[11px] text-gray-500">
+        <p className="text-surface-600 px-4 pb-3 text-[11px]">
           Showing {rows.length} of {total}
         </p>
       )}

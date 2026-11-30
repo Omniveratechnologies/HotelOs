@@ -1,6 +1,5 @@
+import { Pencil as FiEdit2, Trash2 as FiTrash2 } from "lucide-react";
 import { useMemo } from "react";
-import { FiEdit2, FiTrash2 } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 
 const StockOutUsageTable = ({ items, handleEdit, handleRemove }) => {
@@ -53,7 +52,7 @@ const StockOutUsageTable = ({ items, handleEdit, handleRemove }) => {
           <button
             type="button"
             onClick={() => handleEdit(row)}
-            className="rounded-md border border-gray-700 p-1.5 text-gray-400 transition"
+            className="border-surface-200 text-surface-600 rounded-md border p-1.5 transition"
           >
             <FiEdit2 size={14} />
           </button>
@@ -61,7 +60,7 @@ const StockOutUsageTable = ({ items, handleEdit, handleRemove }) => {
           <button
             type="button"
             onClick={() => handleRemove(row.id)}
-            className="rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:border-red-500 hover:text-red-400"
+            className="border-surface-200 text-surface-600 rounded-md border p-1.5 transition hover:border-red-500 hover:text-rose-600"
           >
             <FiTrash2 size={14} />
           </button>
@@ -80,28 +79,30 @@ const StockOutUsageTable = ({ items, handleEdit, handleRemove }) => {
   }, [items]);
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-[#081923] p-3">
+    <div className="border-surface-200 bg-background-100 rounded-xl border p-3">
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-white">Items to be Issued</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          Items to be Issued
+        </h2>
 
-        <span className="rounded-full bg-emerald-950 px-2.5 py-1 text-[10px] font-medium text-emerald-400">
+        <span className="text-primary-600 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-medium">
           {totalItems} items
         </span>
       </div>
 
       <Table columns={columns} data={items} />
 
-      <div className="mt-3 flex items-center justify-between rounded-lg border border-gray-800 bg-[#0b1d29] px-4 py-3 text-xs">
-        <span className="text-gray-400">
+      <div className="border-surface-200 bg-background-50 mt-3 flex items-center justify-between rounded-lg border px-4 py-3 text-xs">
+        <span className="text-surface-600">
           Total Items:
-          <span className="ml-1 font-semibold text-emerald-400">
+          <span className="text-primary-600 ml-1 font-semibold">
             {totalItems}
           </span>
         </span>
 
-        <span className="text-gray-400">
+        <span className="text-surface-600">
           Total Quantity:
-          <span className="ml-1 font-semibold text-emerald-400">
+          <span className="text-primary-600 ml-1 font-semibold">
             {totalQuantity}
           </span>
         </span>

@@ -29,14 +29,14 @@ const FaceDeleteDialog = ({ row, loading, onConfirm, onCancel }) => {
         </>
       }
     >
-      <p className="text-xs leading-relaxed text-gray-300">
+      <p className="text-surface-600 text-xs leading-relaxed">
         Delete the stored face photos and face data of{" "}
-        <span className="font-semibold text-white">{row.name}</span> (
+        <span className="text-brand-900 font-semibold">{row.name}</span> (
         {row.staffId})? Kiosks stop recognising them straight away and this
         can't be undone. They can register again later.
       </p>
       <label className="mt-3 block space-y-1.5">
-        <span className="text-[11px] font-medium text-gray-400">
+        <span className="text-surface-600 text-[11px] font-medium">
           Reason (optional)
         </span>
         <input

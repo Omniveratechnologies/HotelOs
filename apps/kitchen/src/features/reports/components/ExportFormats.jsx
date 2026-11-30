@@ -1,11 +1,11 @@
-import { useId, useState } from "react";
 import {
-  FiCheck,
-  FiChevronDown,
-  FiDownload,
-  FiPrinter,
-  FiSettings,
-} from "react-icons/fi";
+  Check as FiCheck,
+  ChevronDown as FiChevronDown,
+  Download as FiDownload,
+  Printer as FiPrinter,
+  Settings as FiSettings,
+} from "lucide-react";
+import { useId, useState } from "react";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import { EXPORT_FORMATS } from "../utils/exportReport.constants.js";
 
@@ -24,10 +24,10 @@ const ExportFormats = ({
   const isPrint = format === "PRINT";
 
   return (
-    <section className="rounded-xl border border-gray-800 bg-[#0b1117] p-4">
+    <section className="border-surface-200 bg-background-50 rounded-xl border p-4">
       <div className="mb-4 flex items-center gap-2">
-        <FiDownload size={15} className="text-gray-400" />
-        <h3 className="text-sm font-semibold text-white">Export Format</h3>
+        <FiDownload size={15} className="text-surface-600" />
+        <h3 className="text-brand-900 text-sm font-semibold">Export Format</h3>
       </div>
 
       <div
@@ -47,23 +47,25 @@ const ExportFormats = ({
               onClick={() => onFormatChange(value)}
               className={`relative flex flex-col items-center gap-1.5 rounded-lg border px-3 py-4 text-center transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ${
                 active
-                  ? "border-emerald-500 bg-emerald-950/30"
-                  : "border-gray-800 hover:border-gray-600 hover:bg-gray-900/40"
+                  ? "border-emerald-500 bg-emerald-50/30"
+                  : "border-surface-200 hover:border-surface-200 hover:bg-background-100/40"
               }`}
             >
               <span
                 className={`absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full border ${
                   active
-                    ? "border-emerald-500 bg-emerald-500 text-black"
-                    : "border-gray-600"
+                    ? "bg-primary-500 border-emerald-500 text-white"
+                    : "border-surface-200"
                 }`}
               >
                 {active && <FiCheck size={10} strokeWidth={3} />}
               </span>
 
               <Icon size={26} className={iconColor} />
-              <span className="text-xs font-semibold text-white">{label}</span>
-              <span className="text-[10px] text-gray-500">{hint}</span>
+              <span className="text-brand-900 text-xs font-semibold">
+                {label}
+              </span>
+              <span className="text-surface-600 text-[10px]">{hint}</span>
             </button>
           );
         })}
@@ -77,7 +79,7 @@ const ExportFormats = ({
           aria-label="Include staff photos in report"
           onClick={() => onIncludePhotosChange(!includePhotos)}
           className={`relative h-5 w-9 shrink-0 rounded-full transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ${
-            includePhotos ? "bg-emerald-500" : "bg-gray-700"
+            includePhotos ? "bg-primary-500" : "bg-background-100"
           }`}
         >
           <span
@@ -86,7 +88,7 @@ const ExportFormats = ({
             }`}
           />
         </button>
-        <span className="text-xs text-gray-300">
+        <span className="text-surface-600 text-xs">
           Include staff photos in report
         </span>
       </div>
@@ -97,7 +99,7 @@ const ExportFormats = ({
           aria-expanded={advancedOpen}
           aria-controls={panelId}
           onClick={() => setAdvancedOpen((open) => !open)}
-          className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-700 px-3 py-2.5 text-xs text-gray-300 transition hover:bg-gray-800 sm:max-w-60"
+          className="border-surface-200 text-surface-600 hover:bg-background-100 flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs transition sm:max-w-60"
         >
           <span className="flex items-center gap-2">
             <FiSettings size={14} />
@@ -126,7 +128,7 @@ const ExportFormats = ({
       {advancedOpen && (
         <div
           id={panelId}
-          className="mt-3 rounded-lg border border-gray-800 p-3 text-xs text-gray-400"
+          className="border-surface-200 text-surface-600 mt-3 rounded-lg border p-3 text-xs"
         >
           {advancedOptions || "No advanced options available yet."}
         </div>

@@ -24,6 +24,8 @@ export function bindSocketToQueryClient(queryClient, options = {}) {
     queryClient.invalidateQueries({ queryKey: queryKeys.orders.staff() });
     queryClient.invalidateQueries({ queryKey: queryKeys.requests.staff() });
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.stats() });
+    queryClient.invalidateQueries({ queryKey: queryKeys.kitchenOrders.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.kitchenDashboard.all });
 
     if (options.onConnect) {
       options.onConnect();
@@ -37,6 +39,10 @@ export function bindSocketToQueryClient(queryClient, options = {}) {
     });
     // Invalidate dashboard stats to keep badge / metrics fresh
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.stats() });
+    // Kitchen uses its own endpoint/DTO (create events emit a different shape),
+    // so invalidate rather than attempting a setQueryData upsert.
+    queryClient.invalidateQueries({ queryKey: queryKeys.kitchenOrders.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.kitchenDashboard.all });
 
     if (options.onOrder) {
       options.onOrder(normalized);

@@ -41,16 +41,18 @@ const AttendanceTrendChart = ({
   return (
     <section
       aria-label="Attendance trend"
-      className="rounded-xl border border-gray-800 bg-[#111111] p-4"
+      className="border-surface-200 bg-background-100 rounded-xl border p-4"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-white">Attendance Trend</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          Attendance Trend
+        </h2>
 
         <select
           value={days}
           onChange={(event) => onDaysChange?.(Number(event.target.value))}
           aria-label="Trend period"
-          className="rounded-md border border-gray-700 bg-[#0f0f0f] px-2 py-1.5 text-xs text-gray-300 outline-none"
+          className="border-surface-200 bg-background-50 text-surface-600 rounded-md border px-2 py-1.5 text-xs outline-none"
         >
           {[7, 30, 90].map((option) => (
             <option key={option} value={option}>
@@ -61,7 +63,7 @@ const AttendanceTrendChart = ({
       </div>
 
       {error ? (
-        <p role="alert" className="py-10 text-center text-xs text-red-400">
+        <p role="alert" className="py-10 text-center text-xs text-rose-600">
           {error}
         </p>
       ) : (
@@ -157,7 +159,7 @@ const AttendanceTrendChart = ({
             })}
           </svg>
 
-          <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-gray-400">
+          <ul className="text-surface-600 mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px]">
             {STATUS_SERIES.map((item) => (
               <li key={item.key} className="flex items-center gap-1.5">
                 <span

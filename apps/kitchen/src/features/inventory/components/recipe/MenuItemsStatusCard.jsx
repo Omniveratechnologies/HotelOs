@@ -8,9 +8,9 @@ const MenuItemStatusCard = ({ form, onChange }) => {
   };
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-200">
+        <h3 className="text-surface-600 text-sm font-semibold">
           Menu Item Status
         </h3>
 
@@ -18,7 +18,7 @@ const MenuItemStatusCard = ({ form, onChange }) => {
           type="button"
           onClick={toggleActive}
           className={`relative h-6 w-11 rounded-full transition ${
-            form.isActive ? "bg-emerald-500" : "bg-gray-700"
+            form.isActive ? "bg-primary-500" : "bg-background-100"
           }`}
         >
           <span
@@ -31,7 +31,7 @@ const MenuItemStatusCard = ({ form, onChange }) => {
 
       <div className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-300">
+          <label className="text-surface-600 mb-1.5 block text-xs font-medium">
             Selling Price (₹) <span className="text-red-500">*</span>
           </label>
           <input
@@ -39,14 +39,14 @@ const MenuItemStatusCard = ({ form, onChange }) => {
             name="sellingPrice"
             value={form.sellingPrice}
             onChange={handleTextChange}
-            className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white outline-none"
+            className="border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2.5 text-sm outline-none"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-gray-300">
+          <label className="text-surface-600 mb-1.5 flex items-center justify-between text-xs font-medium">
             Description
-            <span className="text-[10px] text-gray-600">
+            <span className="text-surface-600 text-[10px]">
               {(form.description || "").length}/500
             </span>
           </label>
@@ -56,7 +56,7 @@ const MenuItemStatusCard = ({ form, onChange }) => {
             onChange={handleTextChange}
             maxLength={500}
             rows={4}
-            className="w-full resize-none rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white outline-none"
+            className="border-surface-200 bg-background-50 text-brand-900 w-full resize-none rounded-lg border px-3 py-2.5 text-sm outline-none"
           />
         </div>
       </div>

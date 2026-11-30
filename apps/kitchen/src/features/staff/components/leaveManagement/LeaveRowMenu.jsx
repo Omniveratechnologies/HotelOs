@@ -32,7 +32,7 @@ const LeaveRowMenu = ({ menu, onClose, onApprove, onReject, onCancel }) => {
 
   return (
     <div
-      className="fixed z-[65] w-44 overflow-hidden rounded-lg border border-gray-700 bg-[#151515] py-1 shadow-xl"
+      className="border-surface-200 fixed z-[65] w-44 overflow-hidden rounded-lg border bg-white py-1 shadow-xl"
       style={{ top: menu.top, left: menu.left }}
     >
       {items.map((item) => (
@@ -40,15 +40,17 @@ const LeaveRowMenu = ({ menu, onClose, onApprove, onReject, onCancel }) => {
           key={item.label}
           type="button"
           onClick={item.onClick}
-          className={`block w-full px-4 py-2 text-left text-xs transition hover:bg-[#1f1f1f] ${
-            item.danger ? "text-red-400" : "text-gray-200"
+          className={`block w-full px-4 py-2 text-left text-xs transition hover:bg-white ${
+            item.danger ? "text-rose-600" : "text-surface-600"
           }`}
         >
           {item.label}
         </button>
       ))}
       {items.length === 0 && (
-        <p className="px-4 py-2 text-xs text-gray-500">No actions available</p>
+        <p className="text-surface-600 px-4 py-2 text-xs">
+          No actions available
+        </p>
       )}
     </div>
   );

@@ -1,15 +1,19 @@
+import {
+  Info as FiInfo,
+  CheckCircle2 as FiCheckCircle,
+  X as FiX,
+} from "lucide-react";
 import { useState } from "react";
-import { FiInfo, FiCheckCircle, FiX } from "react-icons/fi";
 import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
 
 const QuickInsightsCard = () => (
-  <div className="rounded-xl border border-red-900/50 bg-red-950/20 p-4">
+  <div className="rounded-xl border border-red-900/50 bg-rose-50/20 p-4">
     <div className="mb-2 flex items-center gap-2">
-      <FiInfo className="text-red-400" size={16} />
-      <h3 className="text-sm font-semibold text-red-400">Quick Insights</h3>
+      <FiInfo className="text-rose-600" size={16} />
+      <h3 className="text-sm font-semibold text-rose-600">Quick Insights</h3>
     </div>
-    <p className="text-xs text-gray-400">
+    <p className="text-surface-600 text-xs">
       Expired items account for 45% of total wastage. Consider better stock
       rotation (FEFO).
     </p>
@@ -17,8 +21,8 @@ const QuickInsightsCard = () => (
 );
 
 const TipsCard = () => (
-  <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
-    <h3 className="mb-3 text-sm font-semibold text-gray-200">
+  <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
+    <h3 className="text-surface-600 mb-3 text-sm font-semibold">
       Tips to Reduce Wastage
     </h3>
     <ul className="space-y-2">
@@ -28,9 +32,12 @@ const TipsCard = () => (
         "Order optimal quantities",
         "Store items at correct temperature",
       ].map((tip) => (
-        <li key={tip} className="flex items-start gap-2 text-xs text-gray-400">
+        <li
+          key={tip}
+          className="text-surface-600 flex items-start gap-2 text-xs"
+        >
           <FiCheckCircle
-            className="mt-0.5 shrink-0 text-emerald-500"
+            className="text-primary-600 mt-0.5 shrink-0"
             size={13}
           />
           {tip}
@@ -41,14 +48,14 @@ const TipsCard = () => (
 );
 
 const Modal = ({ title, onClose, children }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-    <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border border-gray-800 bg-[#0f0f0f] p-5">
+  <div className="bg-background-100/60 fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="border-surface-200 bg-background-50 max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-white">{title}</h2>
+        <h2 className="text-brand-900 text-base font-semibold">{title}</h2>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-white"
+          className="text-surface-600 hover:text-brand-900"
         >
           <FiX size={18} />
         </button>
@@ -79,37 +86,37 @@ const TopWastedItemsCard = ({ refreshKey }) => {
     <div className="space-y-3">
       {list.map((item) => (
         <div key={item.itemName} className="flex items-center gap-3">
-          <div className="w-20 shrink-0 text-xs text-gray-300">
+          <div className="text-surface-600 w-20 shrink-0 text-xs">
             {item.itemName}
           </div>
-          <div className="h-1.5 flex-1 rounded-full bg-gray-800">
+          <div className="bg-background-100 h-1.5 flex-1 rounded-full">
             <div
               className="h-1.5 rounded-full bg-orange-500"
               style={{ width: `${(item.quantity / maxQty) * 100}%` }}
             />
           </div>
-          <span className="w-14 shrink-0 text-right text-xs text-gray-400">
+          <span className="text-surface-600 w-14 shrink-0 text-right text-xs">
             {item.quantity} {item.unit}
           </span>
         </div>
       ))}
       {list.length === 0 && (
-        <p className="text-xs text-gray-500">No data for this period.</p>
+        <p className="text-surface-600 text-xs">No data for this period.</p>
       )}
     </div>
   );
 
   return (
     <>
-      <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
+      <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-200">
+          <h3 className="text-surface-600 text-sm font-semibold">
             Top Wasted Items
           </h3>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="text-xs text-emerald-400 hover:underline"
+            className="text-primary-600 text-xs hover:underline"
           >
             View All
           </button>
@@ -131,7 +138,10 @@ const MonthlyWastageTrendCard = ({ refreshKey }) => {
 
   const { data: trend = [] } = useAsyncData(
     async (signal) => {
-      const res = await fetch(`${API_BASE_URL}/inventory/wastage/trend?months=6`, { signal });
+      const res = await fetch(
+        `${API_BASE_URL}/inventory/wastage/trend?months=6`,
+        { signal },
+      );
       const data = await res.json();
       return data.data || [];
     },
@@ -146,12 +156,12 @@ const MonthlyWastageTrendCard = ({ refreshKey }) => {
         <div key={t.month} className="flex flex-1 flex-col items-center gap-1">
           <div className="flex h-full w-full items-end">
             <div
-              className="w-full rounded-t bg-emerald-500"
+              className="bg-primary-500 w-full rounded-t"
               style={{ height: `${Math.max((t.quantity / maxQty) * 100, 4)}%` }}
               title={`${t.quantity} kg`}
             />
           </div>
-          <span className="text-[10px] text-gray-500">{t.month}</span>
+          <span className="text-surface-600 text-[10px]">{t.month}</span>
         </div>
       ))}
     </div>
@@ -159,15 +169,15 @@ const MonthlyWastageTrendCard = ({ refreshKey }) => {
 
   return (
     <>
-      <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
+      <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-200">
+          <h3 className="text-surface-600 text-sm font-semibold">
             Monthly Wastage Trend
           </h3>
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="text-xs text-emerald-400 hover:underline"
+            className="text-primary-600 text-xs hover:underline"
           >
             View Report
           </button>
@@ -185,7 +195,7 @@ const MonthlyWastageTrendCard = ({ refreshKey }) => {
             {trend.map((t) => (
               <div
                 key={t.month}
-                className="flex justify-between text-xs text-gray-400"
+                className="text-surface-600 flex justify-between text-xs"
               >
                 <span>{t.month}</span>
                 <span>{t.quantity} kg</span>

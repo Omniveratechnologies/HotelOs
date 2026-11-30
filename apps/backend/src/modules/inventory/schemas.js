@@ -240,6 +240,48 @@ const wastageReasonSchema = z.enum([
   "OTHER",
 ]);
 
+// The kitchen UI filters with human-readable period labels ("This Month",
+// "All Time") while older callers use short enum values. Normalize both to the
+// labels understood by the wastage service before validation.
+const wastagePeriodLabels = {
+  today: "Today",
+  week: "This Week",
+  "this week": "This Week",
+  month: "This Month",
+  "this month": "This Month",
+  quarter: "This Month",
+  year: "All Time",
+  "all time": "All Time",
+  custom: "All Time",
+};
+
+const wastagePeriodSchema = z.preprocess(
+  (value) =>
+    typeof value === "string"
+      ? (wastagePeriodLabels[value.trim().toLowerCase()] ?? value.trim())
+      : value,
+  z.enum(["Today", "This Week", "This Month", "All Time"]).optional(),
+);
+
+// "ALL" is the UI's no-filter value; keep the older enum values accepted too.
+const wastageReasonFilterSchema = z
+  .enum([
+    "ALL",
+    "EXPIRED",
+    "SPOILED",
+    "DAMAGED",
+    "OVERPRODUCTION",
+    "BURNT",
+    "DROPPED",
+    "UNKNOWN",
+    "SPOILAGE",
+    "BREAKAGE",
+    "OVER_PRODUCTION",
+    "CONTAMINATION",
+    "OTHER",
+  ])
+  .optional();
+
 export const createWastageBodySchema = z.object({
   inventoryItem: mongoIdSchema,
   quantity: z.number().int().positive("Quantity must be positive"),
@@ -265,30 +307,29 @@ export const updateWastageBodySchema = z
 
 export const getWastageRecordsQuerySchema = z.object({
   search: z.string().optional(),
-  reason: wastageReasonSchema.optional(),
+  reason: wastageReasonFilterSchema,
   department: z.string().optional(),
-  period: z
-    .enum(["today", "week", "month", "quarter", "year", "custom"])
-    .optional(),
+  period: wastagePeriodSchema,
   startDate: flexibleDateOptionalSchema,
   endDate: flexibleDateOptionalSchema,
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  // The report/download button asks for every record in one page.
+  limit: z.coerce.number().int().positive().max(10000).default(20),
 });
 
 export const getWastageSummaryQuerySchema = z.object({
-  period: z
-    .enum(["today", "week", "month", "quarter", "year", "custom"])
-    .optional(),
+  period: wastagePeriodSchema,
   startDate: flexibleDateOptionalSchema,
   endDate: flexibleDateOptionalSchema,
 });
 
+export const getWastageReasonsQuerySchema = z.object({
+  period: wastagePeriodSchema,
+});
+
 export const getTopWastedItemsQuerySchema = z.object({
-  period: z
-    .enum(["today", "week", "month", "quarter", "year", "custom"])
-    .optional(),
-  limit: z.coerce.number().int().positive().max(100).default(10),
+  period: wastagePeriodSchema,
+  limit: z.coerce.number().int().positive().max(10000).default(10),
   startDate: flexibleDateOptionalSchema,
   endDate: flexibleDateOptionalSchema,
 });

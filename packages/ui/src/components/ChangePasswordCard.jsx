@@ -93,11 +93,8 @@ function DotIcon({ className = "h-3.5 w-3.5" }) {
  *
  * @param {object} props
  * @param {string} [props.className]
- * @param {'light'|'dark'} [props.theme='light']
  */
-export function ChangePasswordCard({ className = "", theme = "light" }) {
-  const isDark = theme === "dark";
-
+export function ChangePasswordCard({ className = "" }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -218,34 +215,19 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
   return (
     <div
       className={cn(
-        "rounded-2xl border p-5 shadow-xs transition sm:p-6",
-        isDark
-          ? "border-neutral-800 bg-neutral-900 text-white"
-          : "text-brand-900 border-gray-100 bg-white",
+        "text-brand-900 rounded-2xl border border-gray-100 bg-white p-5 shadow-xs transition sm:p-6",
         className,
       )}
     >
       <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-            isDark
-              ? "bg-primary-500/10 text-primary-400"
-              : "bg-primary-500/10 text-primary-600",
-          )}
-        >
+        <div className="bg-primary-500/10 text-primary-600 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
           <LockIcon className="h-5 w-5" />
         </div>
         <div>
           <h3 className="font-display text-base font-bold sm:text-lg">
             Change Password
           </h3>
-          <p
-            className={cn(
-              "mt-1 text-sm leading-relaxed",
-              isDark ? "text-neutral-400" : "text-brand-700/70",
-            )}
-          >
+          <p className="text-brand-700/70 mt-1 text-sm leading-relaxed">
             Update your password regularly to protect your account. Make sure to
             use a strong password with letters, numbers, and symbols.
           </p>
@@ -253,14 +235,14 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
       </div>
 
       {feedback && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
-          <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <CheckIcon className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>{feedback}</span>
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {error}
         </div>
       )}
@@ -270,10 +252,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
         <div className="space-y-1.5">
           <label
             htmlFor="currentPassword"
-            className={cn(
-              "block text-xs font-semibold tracking-wider uppercase",
-              isDark ? "text-neutral-300" : "text-brand-900",
-            )}
+            className="text-brand-900 block text-xs font-semibold tracking-wider uppercase"
           >
             Current Password <span className="text-rose-500">*</span>
           </label>
@@ -288,9 +267,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
               autoComplete="current-password"
               className={cn(
                 "w-full rounded-xl border px-3.5 py-2.5 pr-11 text-sm transition outline-none",
-                isDark
-                  ? "focus:border-primary-500 focus:ring-primary-500/20 border-neutral-700 bg-neutral-800/80 text-white placeholder:text-neutral-500 focus:ring-2"
-                  : "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
+                "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
                 loading && "cursor-not-allowed opacity-60",
               )}
             />
@@ -301,12 +278,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
               aria-label={
                 showCurrent ? "Hide current password" : "Show current password"
               }
-              className={cn(
-                "absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 transition",
-                isDark
-                  ? "text-neutral-400 hover:bg-neutral-700 hover:text-white"
-                  : "hover:text-brand-900 text-gray-400 hover:bg-gray-100",
-              )}
+              className="hover:text-brand-900 absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100"
             >
               {showCurrent ? <EyeOffIcon /> : <EyeIcon />}
             </button>
@@ -319,10 +291,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
           <div className="space-y-1.5">
             <label
               htmlFor="newPassword"
-              className={cn(
-                "block text-xs font-semibold tracking-wider uppercase",
-                isDark ? "text-neutral-300" : "text-brand-900",
-              )}
+              className="text-brand-900 block text-xs font-semibold tracking-wider uppercase"
             >
               New Password <span className="text-rose-500">*</span>
             </label>
@@ -337,9 +306,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
                 autoComplete="new-password"
                 className={cn(
                   "w-full rounded-xl border px-3.5 py-2.5 pr-11 text-sm transition outline-none",
-                  isDark
-                    ? "focus:border-primary-500 focus:ring-primary-500/20 border-neutral-700 bg-neutral-800/80 text-white placeholder:text-neutral-500 focus:ring-2"
-                    : "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
+                  "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
                   loading && "cursor-not-allowed opacity-60",
                 )}
               />
@@ -348,12 +315,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
                 onClick={() => setShowNew(!showNew)}
                 tabIndex={-1}
                 aria-label={showNew ? "Hide new password" : "Show new password"}
-                className={cn(
-                  "absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 transition",
-                  isDark
-                    ? "text-neutral-400 hover:bg-neutral-700 hover:text-white"
-                    : "hover:text-brand-900 text-gray-400 hover:bg-gray-100",
-                )}
+                className="hover:text-brand-900 absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100"
               >
                 {showNew ? <EyeOffIcon /> : <EyeIcon />}
               </button>
@@ -364,10 +326,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
           <div className="space-y-1.5">
             <label
               htmlFor="confirmPassword"
-              className={cn(
-                "block text-xs font-semibold tracking-wider uppercase",
-                isDark ? "text-neutral-300" : "text-brand-900",
-              )}
+              className="text-brand-900 block text-xs font-semibold tracking-wider uppercase"
             >
               Confirm New Password <span className="text-rose-500">*</span>
             </label>
@@ -382,9 +341,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
                 autoComplete="new-password"
                 className={cn(
                   "w-full rounded-xl border px-3.5 py-2.5 pr-11 text-sm transition outline-none",
-                  isDark
-                    ? "focus:border-primary-500 focus:ring-primary-500/20 border-neutral-700 bg-neutral-800/80 text-white placeholder:text-neutral-500 focus:ring-2"
-                    : "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
+                  "text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 border-gray-200 bg-white placeholder:text-gray-400 focus:ring-2",
                   loading && "cursor-not-allowed opacity-60",
                 )}
               />
@@ -397,12 +354,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
                     ? "Hide confirmed password"
                     : "Show confirmed password"
                 }
-                className={cn(
-                  "absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 transition",
-                  isDark
-                    ? "text-neutral-400 hover:bg-neutral-700 hover:text-white"
-                    : "hover:text-brand-900 text-gray-400 hover:bg-gray-100",
-                )}
+                className="hover:text-brand-900 absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100"
               >
                 {showConfirm ? <EyeOffIcon /> : <EyeIcon />}
               </button>
@@ -411,9 +363,7 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
               <p
                 className={cn(
                   "text-xs font-medium",
-                  passwordsMatch
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-rose-500 dark:text-rose-400",
+                  passwordsMatch ? "text-emerald-600" : "text-rose-500",
                 )}
               >
                 {passwordsMatch
@@ -426,45 +376,25 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
 
         {/* PASSWORD STRENGTH METER & CHECKLIST */}
         {newPassword.length > 0 && (
-          <div
-            className={cn(
-              "rounded-xl border p-3.5 transition",
-              isDark
-                ? "border-neutral-800 bg-neutral-800/40"
-                : "border-gray-100 bg-gray-50/70",
-            )}
-          >
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5 transition">
             {/* Strength Bar */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span
-                  className={cn(
-                    "font-medium",
-                    isDark ? "text-neutral-400" : "text-gray-500",
-                  )}
-                >
+                <span className="font-medium text-gray-500">
                   Password Strength:
                 </span>
                 <span
                   className={cn(
                     "font-semibold",
-                    strengthInfo.label === "Weak" &&
-                      "text-rose-600 dark:text-rose-400",
-                    strengthInfo.label === "Medium" &&
-                      "text-amber-600 dark:text-amber-400",
-                    strengthInfo.label === "Strong" &&
-                      "text-emerald-600 dark:text-emerald-400",
+                    strengthInfo.label === "Weak" && "text-rose-600",
+                    strengthInfo.label === "Medium" && "text-amber-600",
+                    strengthInfo.label === "Strong" && "text-emerald-600",
                   )}
                 >
                   {strengthInfo.label}
                 </span>
               </div>
-              <div
-                className={cn(
-                  "h-1.5 w-full overflow-hidden rounded-full",
-                  isDark ? "bg-neutral-700" : "bg-gray-200",
-                )}
-              >
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
                 <div
                   className={cn(
                     "h-full transition-all duration-300",
@@ -484,17 +414,13 @@ export function ChangePasswordCard({ className = "", theme = "light" }) {
                   key={item.id}
                   className={cn(
                     "flex items-center gap-2 transition-colors",
-                    item.met
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : isDark
-                        ? "text-neutral-400"
-                        : "text-gray-500",
+                    item.met ? "text-emerald-600" : "text-gray-500",
                   )}
                 >
                   {item.met ? (
-                    <CheckIcon className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckIcon className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                   ) : (
-                    <DotIcon className="h-3.5 w-3.5 shrink-0 text-gray-400 dark:text-neutral-500" />
+                    <DotIcon className="h-3.5 w-3.5 shrink-0 text-gray-400" />
                   )}
                   <span>{item.label}</span>
                 </div>

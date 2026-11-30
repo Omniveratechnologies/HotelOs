@@ -181,8 +181,6 @@ const AllOrdersSection = ({
         items: updatedItems,
       };
 
-      
-
       const response = await fetch(`${ORDERS_API}/${editingOrder.id}`, {
         method: "PATCH",
         headers: {
@@ -237,9 +235,9 @@ const AllOrdersSection = ({
 
   return (
     <>
-      <section className="rounded-lg border border-gray-800 bg-[#111111]">
-        <div className="flex items-center justify-between border-gray-800 px-4 py-2">
-          <h3 className="text-base font-semibold text-white">All Orders</h3>
+      <section className="border-surface-200 bg-background-100 rounded-lg border">
+        <div className="border-surface-200 flex items-center justify-between px-4 py-2">
+          <h3 className="text-brand-900 text-base font-semibold">All Orders</h3>
 
           <button
             type="button"
@@ -247,7 +245,7 @@ const AllOrdersSection = ({
               setEditingOrder(null);
               setIsModalOpen(true);
             }}
-            className="hover:bg-white-800 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition"
+            className="hover:bg-white-800 bg-primary-500 text-brand-900 rounded-lg px-4 py-2 text-xs font-medium transition"
           >
             + New Order
           </button>

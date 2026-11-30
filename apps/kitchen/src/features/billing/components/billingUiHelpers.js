@@ -1,8 +1,8 @@
 import { getBillingSettings } from "../services/billing.js";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export const css =
-  "w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none focus:border-emerald-400";
+  "w-full rounded-lg border border-surface-200 bg-white px-3 py-2.5 text-sm text-brand-900 outline-none focus:border-primary-400";
 export const money = (value) =>
   `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 export const dateText = (value) =>
@@ -15,14 +15,14 @@ export const dateText = (value) =>
 export const idOf = (value) => value?.id || value?._id || "";
 export const statusClass = (value) =>
   ({
-    paid: "text-emerald-400",
-    saved: "text-blue-400",
-    pending: "text-amber-400",
-    completed: "text-emerald-400",
-    cancelled: "text-red-400",
-    rejected: "text-red-400",
-    unpaid: "text-amber-400",
-  })[String(value).toLowerCase()] || "text-slate-400";
+    paid: "text-primary-600",
+    saved: "text-brand-700",
+    pending: "text-primary-600",
+    completed: "text-primary-600",
+    cancelled: "text-rose-600",
+    rejected: "text-rose-600",
+    unpaid: "text-primary-600",
+  })[String(value).toLowerCase()] || "text-surface-600";
 
 export function waLink(phone, text) {
   const clean = (phone || "").replace(/\D/g, "");
@@ -105,7 +105,7 @@ export async function printInvoice(bill) {
 }
 
 export function useLoad(loader, deps = []) {
-  const [state, setState] = useState({ key: null, data: null, error: "" });
+  const [state, setState] = useState({ key: null, data: [], error: "" });
   const [version, setVersion] = useState(0);
   const key = `${version}:${JSON.stringify(deps)}`;
 
@@ -123,7 +123,7 @@ export function useLoad(loader, deps = []) {
         if (active) setState({ key, data, error: "" });
       })
       .catch((err) => {
-        if (active) setState({ key, data: null, error: err.message });
+        if (active) setState({ key, data: [], error: err.message });
       });
 
     return () => {

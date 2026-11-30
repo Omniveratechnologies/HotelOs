@@ -1,6 +1,8 @@
+import {
+  Filter as FiFilter,
+  MoreVertical as FiMoreVertical,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiFilter, FiMoreVertical } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 import Pagination from "@/components/ui/Pagination";
 import SearchBar from "@/components/ui/SearchBar";
@@ -39,7 +41,7 @@ const RowMenu = ({ device, actions }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`More actions for ${device.name}`}
-        className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+        className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
       >
         <FiMoreVertical size={15} />
       </button>
@@ -47,7 +49,7 @@ const RowMenu = ({ device, actions }) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-lg border border-gray-700 bg-[#151515] text-left shadow-xl"
+          className="border-surface-200 absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-lg border bg-white text-left shadow-xl"
         >
           {actions.map((action) => {
             const disabled = action.needsLive && !live;
@@ -62,10 +64,10 @@ const RowMenu = ({ device, actions }) => {
                   setOpen(false);
                   action.onClick(device);
                 }}
-                className={`block w-full px-4 py-2.5 text-left text-xs transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`hover:bg-background-100 block w-full px-4 py-2.5 text-left text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   action.danger
-                    ? "text-red-400"
-                    : "text-gray-300 hover:text-white"
+                    ? "text-rose-600"
+                    : "text-surface-600 hover:text-brand-900"
                 }`}
               >
                 {action.label}
@@ -137,7 +139,7 @@ const DeviceTable = ({
         <button
           type="button"
           onClick={() => onView?.(device)}
-          className="text-left font-medium text-gray-200 hover:text-emerald-400"
+          className="text-surface-600 hover:text-primary-600 text-left font-medium"
         >
           {device.name}
         </button>
@@ -148,7 +150,7 @@ const DeviceTable = ({
       label: "Device ID",
       sortable: true,
       render: (device) => (
-        <span className="font-mono text-[11px] text-gray-400">
+        <span className="text-surface-600 font-mono text-[11px]">
           {device.deviceCode}
         </span>
       ),
@@ -196,7 +198,7 @@ const DeviceTable = ({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           All Devices ({formatNumber(total)})
         </h2>
 
@@ -207,16 +209,16 @@ const DeviceTable = ({
             placeholder="Search devices..."
           />
 
-          <label className="relative text-xs text-gray-400">
+          <label className="text-surface-600 relative text-xs">
             <FiFilter
               size={13}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+              className="text-surface-600 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
             />
             <select
               value={status}
               onChange={(event) => onStatusChange?.(event.target.value)}
               aria-label="Filter by status"
-              className="rounded-lg border border-gray-600 bg-[#0f0f0f] py-2 pr-3 pl-8 text-sm text-gray-300 outline-none focus:border-white"
+              className="border-surface-200 bg-background-50 text-surface-600 rounded-lg border py-2 pr-3 pl-8 text-sm outline-none focus:border-white"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -226,13 +228,13 @@ const DeviceTable = ({
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-xs text-gray-400">
+          <label className="text-surface-600 flex items-center gap-2 text-xs">
             Show
             <select
               value={limit}
               onChange={(event) => onLimitChange?.(Number(event.target.value))}
               aria-label="Rows per page"
-              className="rounded-md border border-gray-700 bg-[#0f0f0f] px-2 py-1.5 text-xs text-gray-300 outline-none"
+              className="border-surface-200 bg-background-50 text-surface-600 rounded-md border px-2 py-1.5 text-xs outline-none"
             >
               {[10, 25, 50].map((option) => (
                 <option key={option} value={option}>
@@ -257,21 +259,21 @@ const DeviceTable = ({
 
       {error ? (
         <div className="px-4 py-12 text-center">
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-rose-600">
             {error}
           </p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
             >
               Retry
             </button>
           )}
         </div>
       ) : loading && devices.length === 0 ? (
-        <div className="px-4 py-12 text-center text-sm text-gray-400">
+        <div className="text-surface-600 px-4 py-12 text-center text-sm">
           Loading devices...
         </div>
       ) : (
@@ -294,7 +296,7 @@ const DeviceTable = ({
         </div>
       )}
 
-      <div className="border-t border-gray-800 px-3 py-1">
+      <div className="border-surface-200 border-t px-3 py-1">
         <Pagination
           currentPage={page}
           totalPages={totalPages}

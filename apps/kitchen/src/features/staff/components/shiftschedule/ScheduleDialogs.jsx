@@ -121,7 +121,7 @@ export const ViewAllDialog = ({ date, shifts, onClose, onView }) => {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+            className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
           >
             {error}
           </p>
@@ -156,8 +156,8 @@ export const ViewAllDialog = ({ date, shifts, onClose, onView }) => {
 
 const Row = ({ label, children }) => (
   <div className="flex items-start justify-between gap-4 text-xs">
-    <span className="shrink-0 text-gray-500">{label}</span>
-    <span className="text-right text-gray-200">{children}</span>
+    <span className="text-surface-600 shrink-0">{label}</span>
+    <span className="text-surface-600 text-right">{children}</span>
   </div>
 );
 
@@ -180,8 +180,10 @@ export const ScheduleDetailModal = ({ row, onClose, onChange }) => (
       <div className="flex items-center gap-3">
         <Avatar src={row.staff.photoUrl} name={row.staff.name} size={44} />
         <div className="leading-tight">
-          <p className="text-sm font-semibold text-white">{row.staff.name}</p>
-          <p className="text-[11px] text-gray-500">{row.staff.staffCode}</p>
+          <p className="text-brand-900 text-sm font-semibold">
+            {row.staff.name}
+          </p>
+          <p className="text-surface-600 text-[11px]">{row.staff.staffCode}</p>
         </div>
       </div>
       <Row label="Date">{formatLong(row.date)}</Row>

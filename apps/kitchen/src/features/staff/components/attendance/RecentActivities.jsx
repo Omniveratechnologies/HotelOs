@@ -19,17 +19,17 @@ const RecentActivities = ({
 }) => (
   <section
     aria-label="Recent attendance activities"
-    className="rounded-xl border border-gray-800 bg-[#111111] p-4"
+    className="border-surface-200 bg-background-100 rounded-xl border p-4"
   >
     <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-sm font-semibold text-white">
+      <h2 className="text-brand-900 text-sm font-semibold">
         Recent Attendance Activities
       </h2>
       {onViewAll && (
         <button
           type="button"
           onClick={onViewAll}
-          className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+          className="text-primary-600 hover:text-primary-600 text-xs font-medium"
         >
           View All &rarr;
         </button>
@@ -37,13 +37,15 @@ const RecentActivities = ({
     </div>
 
     {error ? (
-      <p role="alert" className="py-6 text-center text-xs text-red-400">
+      <p role="alert" className="py-6 text-center text-xs text-rose-600">
         {error}
       </p>
     ) : loading && activities.length === 0 ? (
-      <p className="py-6 text-center text-xs text-gray-500">Loading...</p>
+      <p className="text-surface-600 py-6 text-center text-xs">Loading...</p>
     ) : activities.length === 0 ? (
-      <p className="py-6 text-center text-xs text-gray-500">No activity yet.</p>
+      <p className="text-surface-600 py-6 text-center text-xs">
+        No activity yet.
+      </p>
     ) : (
       <ul className="space-y-4">
         {activities.map((activity) => (
@@ -58,11 +60,11 @@ const RecentActivities = ({
             />
 
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-gray-200">
+              <p className="text-surface-600 text-xs">
                 <span className="font-medium">{activity.staff.name}</span>{" "}
                 {ACTIONS[activity.action] || activity.action}
               </p>
-              <p className="truncate text-[11px] text-gray-500">
+              <p className="text-surface-600 truncate text-[11px]">
                 {[activity.department?.name, activity.designation?.name]
                   .filter(Boolean)
                   .join(" · ") || "-"}
@@ -70,8 +72,10 @@ const RecentActivities = ({
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-xs text-gray-300">{formatTime(activity.at)}</p>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-surface-600 text-xs">
+                {formatTime(activity.at)}
+              </p>
+              <p className="text-surface-600 text-[10px]">
                 {formatDate(activity.date)}
               </p>
             </div>

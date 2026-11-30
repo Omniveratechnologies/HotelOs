@@ -73,13 +73,13 @@ const MenuForm = ({ onCancel = goBack }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-6">
       <div>
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+        <h3 className="text-base font-semibold text-slate-900">
           Basic Information
         </h3>
 
         <div className="mt-4 space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Item Name <span className="text-red-500">*</span>
             </label>
 
@@ -90,12 +90,12 @@ const MenuForm = ({ onCancel = goBack }) => {
               onChange={handleChange}
               placeholder="Enter item name"
               required
-              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Short Description
             </label>
 
@@ -105,12 +105,12 @@ const MenuForm = ({ onCancel = goBack }) => {
               value={formData.shortDescription}
               onChange={handleChange}
               placeholder="Enter short description"
-              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Detailed Description
             </label>
 
@@ -120,12 +120,12 @@ const MenuForm = ({ onCancel = goBack }) => {
               onChange={handleChange}
               rows={4}
               placeholder="Describe the menu item..."
-              className="focus:border-white-500 focus:ring-white-500/20 w-full resize-none rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full resize-none rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Category
             </label>
 
@@ -133,7 +133,7 @@ const MenuForm = ({ onCancel = goBack }) => {
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             >
               <option value="">Select category</option>
               <option value="Starters">Starters</option>
@@ -146,14 +146,14 @@ const MenuForm = ({ onCancel = goBack }) => {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="border-t border-slate-200 pt-6">
+        <h3 className="text-base font-semibold text-slate-900">
           Pricing & Stock
         </h3>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Price <span className="text-red-500">*</span>
             </label>
 
@@ -165,12 +165,12 @@ const MenuForm = ({ onCancel = goBack }) => {
               placeholder="₹ 0.00"
               min="0"
               required
-              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Stock
             </label>
 
@@ -181,19 +181,17 @@ const MenuForm = ({ onCancel = goBack }) => {
               onChange={handleChange}
               placeholder="Enter stock"
               min="0"
-              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+              className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm transition outline-none focus:ring-2"
             />
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-          Availability
-        </h3>
+      <div className="border-t border-slate-200 pt-6">
+        <h3 className="text-base font-semibold text-slate-900">Availability</h3>
 
         <div className="mt-4">
-          <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-2 block text-sm font-medium text-slate-700">
             Availability Schedule
           </label>
 
@@ -201,7 +199,7 @@ const MenuForm = ({ onCancel = goBack }) => {
             name="availability"
             value={formData.availability}
             onChange={handleChange}
-            className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:ring-2 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+            className="focus:border-white-500 focus:ring-white-500/20 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm transition outline-none focus:ring-2"
           >
             <option value="Always">Always</option>
             <option value="Breakfast Only">Breakfast Only</option>
@@ -212,8 +210,8 @@ const MenuForm = ({ onCancel = goBack }) => {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="border-t border-slate-200 pt-6">
+        <h3 className="text-base font-semibold text-slate-900">
           Item Type <span className="text-red-500">*</span>
         </h3>
 
@@ -227,8 +225,8 @@ const MenuForm = ({ onCancel = goBack }) => {
               className={`flex flex-1 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition ${
                 (formData.isVeg === true || formData.isVeg === "true") ===
                 (value === "true")
-                  ? "border-emerald-500 bg-emerald-500/10 text-white"
-                  : "border-slate-600 text-slate-300"
+                  ? "bg-primary-500/10 text-brand-900 border-emerald-500"
+                  : "border-surface-200 text-brand-700"
               }`}
             >
               <input
@@ -251,8 +249,8 @@ const MenuForm = ({ onCancel = goBack }) => {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="border-t border-slate-200 pt-6">
+        <h3 className="text-base font-semibold text-slate-900">
           Additional Options
         </h3>
 
@@ -280,10 +278,8 @@ const MenuForm = ({ onCancel = goBack }) => {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-          Item Image
-        </h3>
+      <div className="border-t border-slate-200 pt-6">
+        <h3 className="text-base font-semibold text-slate-900">Item Image</h3>
 
         <div className="mt-4">
           <input
@@ -291,12 +287,12 @@ const MenuForm = ({ onCancel = goBack }) => {
             name="image"
             accept="image/*"
             onChange={handleChange}
-            className="block w-full rounded-lg border border-slate-300 p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            className="block w-full rounded-lg border border-slate-300 p-2 text-sm"
           />
         </div>
       </div>
 
-      <div className="border-t border-slate-200 pt-6 dark:border-slate-700">
+      <div className="border-t border-slate-200 pt-6">
         <Checkbox
           name="isAvailable"
           checked={formData.isAvailable}
@@ -305,18 +301,18 @@ const MenuForm = ({ onCancel = goBack }) => {
         />
       </div>
 
-      <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-200 bg-white py-4 dark:border-slate-700 dark:bg-slate-900">
+      <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-200 bg-white py-4">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+          className=":bg-background-100 rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
         >
           Cancel
         </button>
 
         <button
           type="submit"
-          className="hover:bg-white-700 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition"
+          className="hover:bg-white-700 bg-primary-500 text-brand-900 rounded-lg px-5 py-2.5 text-sm font-medium transition"
         >
           Add Item
         </button>
@@ -333,12 +329,10 @@ const Checkbox = ({ name, checked, onChange, label }) => {
         name={name}
         checked={checked}
         onChange={onChange}
-        className="focus:ring-white-500 h-4 w-4 rounded border-slate-300 text-emerald-600"
+        className="focus:ring-white-500 text-primary-600 h-4 w-4 rounded border-slate-300"
       />
 
-      <span className="text-sm text-slate-700 dark:text-slate-300">
-        {label}
-      </span>
+      <span className="text-sm text-slate-700">{label}</span>
     </label>
   );
 };

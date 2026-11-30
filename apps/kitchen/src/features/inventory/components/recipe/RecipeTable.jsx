@@ -1,9 +1,9 @@
+import { Plus as FiPlus, X as FiX } from "lucide-react";
 import { useState } from "react";
-import { FiPlus, FiX } from "react-icons/fi";
 import Table from "@/components/ui/Table.jsx";
 import EditButton from "@/components/ui/button/EditButton.jsx";
 import DeleteButton from "@/components/ui/button/DeleteButton.jsx";
-import FormField from "@/components/ui/FormField.jsx";
+import FormField from "@/components/FormField.jsx";
 
 const UNIT_OPTIONS = [
   { value: "kg", label: "kg" },
@@ -113,22 +113,22 @@ const IngredientModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4"
+      className="bg-background-100/30 fixed inset-0 z-[100] flex items-center justify-center px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-gray-800 bg-[#111111] shadow-2xl"
+        className="border-surface-200 bg-background-100 w-full max-w-lg rounded-xl border shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
-          <h2 className="text-base font-semibold text-white">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
+          <h2 className="text-brand-900 text-base font-semibold">
             {initialData ? "Edit Ingredient" : "Add Ingredient"}
           </h2>
 
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 flex h-8 w-8 items-center justify-center rounded-lg transition"
           >
             <FiX size={18} />
           </button>
@@ -171,16 +171,16 @@ const IngredientModal = ({
           </div>
 
           {selectedItem && (
-            <div className="mt-4 rounded-lg border border-gray-800 bg-[#0a0a0a] p-3">
-              <p className="text-xs text-gray-500">Inventory unit</p>
+            <div className="border-surface-200 bg-background-100 mt-4 rounded-lg border p-3">
+              <p className="text-surface-600 text-xs">Inventory unit</p>
 
-              <p className="mt-1 text-sm font-medium text-white">
+              <p className="text-brand-900 mt-1 text-sm font-medium">
                 {selectedItem.name}
               </p>
 
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="text-surface-600 mt-1 text-xs">
                 Stock unit:{" "}
-                <span className="text-gray-300">{inventoryUnit || "-"}</span>
+                <span className="text-surface-600">{inventoryUnit || "-"}</span>
                 {" · "}
                 Stock cost: ₹{Number(selectedItem.costPerUnit || 0).toFixed(
                   2,
@@ -191,15 +191,15 @@ const IngredientModal = ({
           )}
 
           {selectedItem && unit && quantityPerServing && (
-            <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
-              <p className="text-xs text-emerald-400">Recipe usage</p>
+            <div className="bg-primary-500/5 mt-3 rounded-lg border border-emerald-500/20 p-3">
+              <p className="text-primary-600 text-xs">Recipe usage</p>
 
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="text-surface-600 mt-1 text-xs">
                 {quantityPerServing} {unit} per serving
               </p>
 
               {unit !== inventoryUnit && (
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="text-surface-600 mt-1 text-xs">
                   Inventory stock is measured in {inventoryUnit}.
                 </p>
               )}
@@ -210,14 +210,14 @@ const IngredientModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-700 px-4 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-lg border px-4 py-2 text-xs font-medium transition"
             >
               Cancel
             </button>
 
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-700"
+              className="bg-primary-500 text-brand-900 hover:bg-primary-500 rounded-lg px-4 py-2 text-xs font-medium transition"
             >
               {initialData ? "Update" : "Add"}
             </button>
@@ -371,11 +371,11 @@ const RecipeTable = ({
   ];
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+        <h2 className="text-brand-900 flex items-center gap-2 text-base font-semibold">
           Ingredients
-          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-400">
+          <span className="bg-primary-500/10 text-primary-600 rounded-full px-2 py-0.5 text-xs">
             {ingredients.length} ingredients
           </span>
         </h2>
@@ -383,7 +383,7 @@ const RecipeTable = ({
         <button
           type="button"
           onClick={openAddModal}
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+          className="bg-primary-500 hover:bg-primary-500 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white"
         >
           <FiPlus size={13} />
           Add Ingredient
@@ -399,7 +399,7 @@ const RecipeTable = ({
       <button
         type="button"
         onClick={openAddModal}
-        className="mt-3 flex items-center gap-2 text-xs text-emerald-400 hover:underline"
+        className="text-primary-600 mt-3 flex items-center gap-2 text-xs hover:underline"
       >
         <FiPlus size={13} />
         Add New Ingredient

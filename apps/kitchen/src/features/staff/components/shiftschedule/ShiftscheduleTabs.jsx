@@ -8,7 +8,7 @@ const ShiftscheduleTabs = ({ active, onChange }) => (
   <div
     role="tablist"
     aria-label="Shift & Schedule views"
-    className="flex gap-6 border-b border-gray-800"
+    className="border-surface-200 flex gap-6 border-b"
   >
     {TABS.map((tab) => {
       const selected = tab.key === active;
@@ -21,8 +21,8 @@ const ShiftscheduleTabs = ({ active, onChange }) => (
           onClick={() => onChange(tab.key)}
           className={`-mb-px border-b-2 px-1 pb-3 text-xs font-medium transition ${
             selected
-              ? "border-emerald-400 text-emerald-400"
-              : "border-transparent text-gray-500 hover:text-gray-300"
+              ? "text-primary-600 border-emerald-400"
+              : "text-surface-600 hover:text-surface-600 border-transparent"
           }`}
         >
           {tab.label}

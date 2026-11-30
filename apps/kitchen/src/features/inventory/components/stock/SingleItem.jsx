@@ -1,5 +1,9 @@
-import { FiCalendar, FiFileText, FiPlus } from "react-icons/fi";
-import FormField from "@/components/ui/FormField";
+import {
+  Calendar as FiCalendar,
+  FileText as FiFileText,
+  Plus as FiPlus,
+} from "lucide-react";
+import FormField from "@/components/FormField.jsx";
 
 const SingleItem = ({
   inventoryItems,
@@ -42,7 +46,7 @@ const SingleItem = ({
           />
 
           {selectedItem && (
-            <p className="mt-1.5 text-[11px] text-gray-500">
+            <p className="text-surface-600 mt-1.5 text-[11px]">
               Category: {selectedItem.category}
               <span className="mx-1">|</span>
               Unit: {selectedItem.unit}
@@ -62,9 +66,9 @@ const SingleItem = ({
           />
 
           {selectedItem && (
-            <p className="mt-1.5 text-[11px] text-gray-500">
+            <p className="text-surface-600 mt-1.5 text-[11px]">
               Available:{" "}
-              <span className="text-emerald-400">
+              <span className="text-primary-600">
                 {availableStock} {selectedItem.unit}
               </span>
             </p>
@@ -124,7 +128,7 @@ const SingleItem = ({
         />
 
         <div className="col-span-3">
-          <label className="mb-1.5 block text-xs font-medium text-gray-300">
+          <label className="text-surface-600 mb-1.5 block text-xs font-medium">
             Notes
           </label>
 
@@ -135,10 +139,10 @@ const SingleItem = ({
             maxLength={200}
             rows={2}
             placeholder="Add any additional notes (optional)..."
-            className="w-full resize-none rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-600"
+            className="border-surface-200 bg-background-50 text-brand-900 placeholder:text-surface-600 w-full resize-none rounded-lg border px-3 py-2.5 text-sm outline-none"
           />
 
-          <div className="mt-1 text-right text-[10px] text-gray-600">
+          <div className="text-surface-600 mt-1 text-right text-[10px]">
             {formData.notes.length}/200
           </div>
         </div>
@@ -148,14 +152,14 @@ const SingleItem = ({
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-lg border border-gray-700 px-5 py-2 text-xs font-medium text-gray-300 transition hover:border-gray-600 hover:text-white"
+          className="border-surface-200 text-surface-600 hover:border-surface-200 hover:text-brand-900 rounded-lg border px-5 py-2 text-xs font-medium transition"
         >
           Clear
         </button>
 
         <button
           type="submit"
-          className="hover:bg-white-300 flex items-center gap-2 rounded-lg bg-emerald-400 px-5 py-2 text-xs font-semibold text-black transition"
+          className="hover:bg-white-300 bg-primary-500 flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold text-white transition"
         >
           <FiPlus size={15} />
           {editingId ? "Update List" : "Add to List"}

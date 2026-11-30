@@ -40,23 +40,23 @@ const FaceRegistration = ({
           </p>
         </div>
 
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-gray-700 p-5">
+        <div className="border-surface-200 flex flex-col items-center gap-3 rounded-lg border border-dashed p-5">
           <ScanFace
             size={48}
             strokeWidth={1.25}
-            className={registered ? "text-emerald-400" : "text-gray-500"}
+            className={registered ? "text-primary-600" : "text-surface-600"}
             aria-hidden="true"
           />
 
           <p
             role="status"
             className={`flex items-center gap-2 text-xs ${
-              registered ? "text-emerald-400" : "text-gray-400"
+              registered ? "text-primary-600" : "text-surface-600"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                registered ? "bg-emerald-400" : "bg-gray-500"
+                registered ? "bg-primary-500" : "bg-gray-500"
               }`}
               aria-hidden="true"
             />
@@ -79,19 +79,19 @@ const FaceRegistration = ({
           </Button>
 
           {!isSaved && (
-            <p className="text-center text-[11px] text-gray-500">
+            <p className="text-surface-600 text-center text-[11px]">
               The staff details are saved first, then the camera opens.
             </p>
           )}
         </div>
 
-        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3">
-          <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-emerald-300">
+        <div className="bg-primary-500/10 rounded-lg border border-emerald-500/20 p-3">
+          <p className="text-primary-600 mb-2 flex items-center gap-2 text-xs font-semibold">
             <CircleCheck size={14} aria-hidden="true" />
             Instructions:
           </p>
 
-          <ul className="list-disc space-y-1 pl-6 text-xs text-gray-300">
+          <ul className="text-surface-600 list-disc space-y-1 pl-6 text-xs">
             {instructions.map((item) => (
               <li key={item}>{item}</li>
             ))}

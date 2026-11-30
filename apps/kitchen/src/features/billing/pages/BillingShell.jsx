@@ -29,9 +29,9 @@ export default function BillingShell({ section, children }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [title, subtitle] = titles[section] || titles.bills;
   return (
-    <div className="relative h-screen overflow-hidden bg-[#07131f] text-white">
+    <div className="bg-background-50 text-brand-900 relative h-screen overflow-hidden">
       <Sidebar isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
-      <div className="h-full overflow-y-auto transition-transform duration-300 lg:ml-64">
+      <div className="h-full overflow-y-auto transition-transform duration-300">
         <div className="px-4 lg:px-6">
           <Navbar
             title={title}

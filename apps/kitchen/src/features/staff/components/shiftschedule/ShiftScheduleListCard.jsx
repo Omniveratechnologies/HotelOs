@@ -1,6 +1,5 @@
+import { Plus as FiPlus } from "lucide-react";
 import { useMemo } from "react";
-import { FiPlus } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import DeleteButton from "@/components/ui/button/DeleteButton.jsx";
 import EditButton from "@/components/ui/button/EditButton.jsx";
@@ -22,7 +21,7 @@ const ShiftscheduleListCard = ({
         key: "name",
         label: "Shift Name",
         render: (row) => (
-          <span className="inline-flex items-center gap-2 font-medium text-white">
+          <span className="text-brand-900 inline-flex items-center gap-2 font-medium">
             <ShiftDot color={row.color} />
             {row.name}
           </span>
@@ -74,10 +73,10 @@ const ShiftscheduleListCard = ({
     <section
       ref={sectionRef}
       aria-label="Shift list"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Shift List ({shifts.length})
         </h2>
         <ActionButton

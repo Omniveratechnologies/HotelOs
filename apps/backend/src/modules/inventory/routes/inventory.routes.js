@@ -42,6 +42,7 @@ import {
   updateRecipeController,
   deleteRecipeController,
   duplicateRecipeController,
+  getInventoryItemCategories,
   getInventoryItemById,
   updateInventoryItem,
   deleteInventoryItem,
@@ -68,6 +69,7 @@ import {
   updateWastageBodySchema,
   getWastageRecordsQuerySchema,
   getWastageSummaryQuerySchema,
+  getWastageReasonsQuerySchema,
   getTopWastedItemsQuerySchema,
   getMonthlyWastageTrendQuerySchema,
   getExpiringBatchesQuerySchema,
@@ -230,7 +232,11 @@ inventoryRoutes.get(
   validate({ query: getWastageSummaryQuerySchema }),
   getWastageSummary,
 );
-inventoryRoutes.get("/wastage/reasons", getWastageReasonsBreakdown);
+inventoryRoutes.get(
+  "/wastage/reasons",
+  validate({ query: getWastageReasonsQuerySchema }),
+  getWastageReasonsBreakdown,
+);
 inventoryRoutes.get(
   "/wastage/top-items",
   validate({ query: getTopWastedItemsQuerySchema }),
@@ -309,6 +315,7 @@ inventoryRoutes.post(
   validate({ body: createInventoryItemBodySchema }),
   createInventoryItem,
 );
+inventoryRoutes.get("/items/categories", getInventoryItemCategories);
 inventoryRoutes.get(
   "/items/:id",
   validate({ params: inventoryItemIdParamsSchema }),

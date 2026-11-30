@@ -1,6 +1,9 @@
+import {
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+  Repeat as FiRepeat,
+} from "lucide-react";
 import { useMemo } from "react";
-import { FiChevronLeft, FiChevronRight, FiRepeat } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import DeleteButton from "@/components/ui/button/DeleteButton.jsx";
 import EditButton from "@/components/ui/button/EditButton.jsx";
@@ -9,7 +12,7 @@ import { StatusPill, TypePill } from "./HolidayBadges.jsx";
 import { fieldCls, formatDate } from "../../utils/holidayUtils.js";
 
 const arrow =
-  "rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-md border border-surface-200 p-1.5 text-surface-600 transition hover:bg-white hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40";
 
 const HolidayListCard = ({
   sectionRef,
@@ -37,12 +40,12 @@ const HolidayListCard = ({
         key: "name",
         label: "Holiday Name",
         render: (row) => (
-          <span className="inline-flex items-center gap-1.5 font-medium text-white">
+          <span className="text-brand-900 inline-flex items-center gap-1.5 font-medium">
             {row.name}
             {row.isRecurring && (
               <FiRepeat
                 size={11}
-                className="text-gray-500"
+                className="text-surface-600"
                 title="Repeats every year"
                 aria-label="Repeats every year"
               />
@@ -67,7 +70,7 @@ const HolidayListCard = ({
         label: "Description",
         render: (row) => (
           <span
-            className="block max-w-[200px] truncate text-left text-gray-400"
+            className="text-surface-600 block max-w-[200px] truncate text-left"
             title={row.description}
           >
             {row.description || "-"}
@@ -77,7 +80,7 @@ const HolidayListCard = ({
               </span>
             )}
             {row.holidayDuty && (
-              <span className="ml-1 text-[10px] text-yellow-300">(duty)</span>
+              <span className="text-primary-600 ml-1 text-[10px]">(duty)</span>
             )}
           </span>
         ),
@@ -103,14 +106,14 @@ const HolidayListCard = ({
     <section
       ref={sectionRef}
       aria-label="Holiday list"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Holiday List ({pagination.total})
         </h2>
 
-        <div className="flex items-center gap-3 text-xs text-gray-400">
+        <div className="text-surface-600 flex items-center gap-3 text-xs">
           <label className="flex items-center gap-2">
             Show
             <select
@@ -168,8 +171,8 @@ const HolidayListCard = ({
       </div>
 
       {noHolidaysAtAll && !loading && (
-        <div className="flex flex-col items-center gap-2 border-t border-gray-800 px-4 py-5 text-center">
-          <p className="text-xs text-gray-400">
+        <div className="border-surface-200 flex flex-col items-center gap-2 border-t px-4 py-5 text-center">
+          <p className="text-surface-600 text-xs">
             Nothing here yet. Start with the fixed-date national holidays, then
             add your own.
           </p>

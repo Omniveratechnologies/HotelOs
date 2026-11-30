@@ -1,5 +1,10 @@
+import {
+  Users as FiUsers,
+  UserCheck as FiUserCheck,
+  UserX as FiUserX,
+  ShoppingCart as FiShoppingCart,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { FiUsers, FiUserCheck, FiUserX, FiShoppingCart } from "react-icons/fi";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 import API_BASE_URL from "@/config/api.js";
 
@@ -39,32 +44,32 @@ const SuppliersCard = () => {
         icon={<FiUsers size={20} />}
         title="Total Suppliers"
         value={summary.totalSuppliers}
-        iconColor="text-blue-400"
-        iconBg="bg-blue-950"
+        iconColor="text-brand-700"
+        iconBg="bg-brand-50"
       />
 
       <StatusCard
         icon={<FiUserCheck size={20} />}
         title="Active Suppliers"
         value={summary.activeSuppliers}
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-950"
+        iconColor="text-primary-600"
+        iconBg="bg-emerald-50"
       />
 
       <StatusCard
         icon={<FiUserX size={20} />}
         title="Inactive Suppliers"
         value={summary.inactiveSuppliers}
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
       />
 
       <StatusCard
         icon={<FiShoppingCart size={20} />}
         title="Purchase Value This Month"
         value={`₹${summary.totalPurchaseValue.toLocaleString("en-IN")}`}
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
       />
     </div>
   );

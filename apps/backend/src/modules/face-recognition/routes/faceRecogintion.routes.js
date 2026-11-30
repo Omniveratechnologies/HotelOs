@@ -12,7 +12,7 @@ import {
   sampleImage,
   removeFace,
   requireFaceAdmin,
-} from "../controllers/face.controller.js";
+} from "../controllers/faceRecognition.controller.js";
 
 const faceRecognitionRoutes = Router();
 

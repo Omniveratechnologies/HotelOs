@@ -1,6 +1,5 @@
+import { Minus as FiMinus, Plus as FiPlus } from "lucide-react";
 import { useState } from "react";
-import { FiMinus, FiPlus } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import Modal from "@/components/ui/Modal.jsx";
 import {
@@ -19,7 +18,7 @@ const Field = ({ label, children, hint }) => (
   <label className="block space-y-1.5">
     <span className={labelCls}>{label}</span>
     {children}
-    {hint && <span className="block text-[10px] text-gray-500">{hint}</span>}
+    {hint && <span className="text-surface-600 block text-[10px]">{hint}</span>}
   </label>
 );
 
@@ -36,7 +35,10 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
     endTime: shift?.endTime ?? "17:00",
     split: Boolean(shift?.isSplit),
     segments: shift?.isSplit
-      ? shift.segments.map((s) => ({ ...s, clientKey: createRowKey("segment") }))
+      ? shift.segments.map((s) => ({
+          ...s,
+          clientKey: createRowKey("segment"),
+        }))
       : blankSegments(),
     breakMinutes: shift?.breakMinutes ?? 0,
     graceMinutes: shift?.graceMinutes ?? 10,
@@ -127,7 +129,7 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
           />
         </Field>
 
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
+        <label className="text-surface-600 flex cursor-pointer items-center gap-2 text-xs">
           <input
             type="checkbox"
             checked={form.split}
@@ -168,7 +170,10 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
         ) : (
           <div className="space-y-2">
             {form.segments.map((segment, index) => (
-              <div key={segment.clientKey || index} className="flex items-end gap-2">
+              <div
+                key={segment.clientKey || index}
+                className="flex items-end gap-2"
+              >
                 <Field label={`Block ${index + 1} start`}>
                   <input
                     aria-label={`Block ${index + 1} start`}
@@ -201,7 +206,7 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
                       segments: f.segments.filter((_, i) => i !== index),
                     }))
                   }
-                  className="mb-0.5 rounded-md border border-gray-700 p-2 text-gray-400 transition hover:bg-gray-800 disabled:opacity-30"
+                  className="border-surface-200 text-surface-600 hover:bg-background-100 mb-0.5 rounded-md border p-2 transition disabled:opacity-30"
                 >
                   <FiMinus size={14} />
                 </button>
@@ -215,11 +220,15 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
                     ...f,
                     segments: [
                       ...f.segments,
-                      { startTime: "21:00", endTime: "22:00", clientKey: createRowKey("segment") },
+                      {
+                        startTime: "21:00",
+                        endTime: "22:00",
+                        clientKey: createRowKey("segment"),
+                      },
                     ],
                   }))
                 }
-                className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300"
+                className="text-primary-600 hover:text-primary-600 inline-flex items-center gap-1 text-xs"
               >
                 <FiPlus size={12} /> Add block
               </button>
@@ -228,11 +237,13 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
         )}
 
         <p
-          className="rounded-lg border border-gray-800 bg-[#111111] px-3 py-2 text-xs text-gray-400"
+          className="border-surface-200 bg-background-100 text-surface-600 rounded-lg border px-3 py-2 text-xs"
           aria-label="Shift preview"
         >
           {range} ·{" "}
-          <span className="font-medium text-white">{hoursLabel(minutes)}</span>
+          <span className="text-brand-900 font-medium">
+            {hoursLabel(minutes)}
+          </span>
         </p>
 
         <div className="grid grid-cols-2 gap-3">
@@ -279,13 +290,13 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
               type="color"
               value={form.color}
               onChange={set("color")}
-              className="h-6 w-8 cursor-pointer rounded border border-gray-700 bg-transparent"
+              className="border-surface-200 h-6 w-8 cursor-pointer rounded border bg-transparent"
             />
           </div>
         </div>
 
         {editing && (
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
+          <label className="text-surface-600 flex cursor-pointer items-center gap-2 text-xs">
             <input
               type="checkbox"
               checked={form.isActive}
@@ -301,7 +312,7 @@ const ShiftFormModal = ({ shift, onClose, onSaved }) => {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+            className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
           >
             {error}
           </p>

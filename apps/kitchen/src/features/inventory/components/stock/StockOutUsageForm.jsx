@@ -16,10 +16,12 @@ const StockOutUsageForm = ({
   const [mode, setMode] = useState("single");
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-[#081923] p-4">
+    <div className="border-surface-200 bg-background-100 rounded-xl border p-4">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-white">Add Usage Item</h2>
+          <h2 className="text-brand-900 text-sm font-semibold">
+            Add Usage Item
+          </h2>
         </div>
 
         <Tabs

@@ -1,7 +1,7 @@
 /* oxlint-disable react/set-state-in-effect */
+import { Trash2 as FiTrash2 } from "lucide-react";
 import { useState, useEffect } from "react";
-import { FiTrash2 } from "react-icons/fi";
-import FormField from "@/components/ui/FormField.jsx";
+import FormField from "@/components/FormField.jsx";
 import API_BASE_URL from "@/config/api.js";
 
 const REASON_OPTIONS = [
@@ -119,8 +119,8 @@ const WastageForm = ({ editingRecord, onSaved, onCancelEdit }) => {
   }));
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
-      <h2 className="text-base font-semibold text-white">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
+      <h2 className="text-brand-900 text-base font-semibold">
         {isEditing ? "Edit Wastage Record" : "Record Wastage"}
       </h2>
 
@@ -198,7 +198,7 @@ const WastageForm = ({ editingRecord, onSaved, onCancelEdit }) => {
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-lg border border-gray-700 px-4 py-2.5 text-sm text-gray-300 hover:bg-gray-800"
+          className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-lg border px-4 py-2.5 text-sm"
         >
           {isEditing ? "Cancel" : "Clear"}
         </button>
@@ -207,7 +207,7 @@ const WastageForm = ({ editingRecord, onSaved, onCancelEdit }) => {
           type="button"
           onClick={handleSubmit}
           disabled={submitting}
-          className="flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition disabled:opacity-50"
+          className="bg-primary-500 text-brand-900 flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition disabled:opacity-50"
         >
           <FiTrash2 size={14} />
           {submitting

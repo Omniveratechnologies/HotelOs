@@ -1,6 +1,5 @@
+import { Pencil as FiEdit2, Users as FiUsers, X as FiX } from "lucide-react";
 import { useState } from "react";
-import { FiEdit2, FiUsers, FiX } from "react-icons/fi";
-
 import StatusBadge from "@/components/ui/StatusBadge";
 import DepartmentIcon from "./DepartmentIcon.jsx";
 
@@ -18,7 +17,7 @@ const PersonAvatar = ({ src, name }) => {
 
   if (!src || failed) {
     return (
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-400">
+      <span className="bg-primary-500/10 text-primary-600 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
         {getInitials(name)}
       </span>
     );
@@ -37,8 +36,8 @@ const PersonAvatar = ({ src, name }) => {
 
 const CountBox = ({ label, value, tone }) => (
   <div className={`rounded-lg border p-3 text-center ${tone}`}>
-    <p className="text-lg font-semibold text-white">{value}</p>
-    <p className="mt-0.5 text-[11px] text-gray-400">{label}</p>
+    <p className="text-brand-900 text-lg font-semibold">{value}</p>
+    <p className="text-surface-600 mt-0.5 text-[11px]">{label}</p>
   </div>
 );
 
@@ -46,10 +45,10 @@ const StaffRow = ({ member, right }) => (
   <li className="flex items-center gap-3 py-2.5">
     <PersonAvatar src={member.photoUrl} name={member.name} />
     <div className="min-w-0 flex-1">
-      <p className="truncate text-xs font-medium text-gray-200">
+      <p className="text-surface-600 truncate text-xs font-medium">
         {member.name}
       </p>
-      <p className="truncate text-[11px] text-gray-500">
+      <p className="text-surface-600 truncate text-[11px]">
         {member.designation || member.staffCode}
       </p>
     </div>
@@ -75,14 +74,14 @@ const DepartmentDetails = ({
   if (error) {
     return (
       <div className="p-5 text-center">
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-rose-600">
           {error}
         </p>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
           >
             Close
           </button>
@@ -93,7 +92,7 @@ const DepartmentDetails = ({
 
   if (loading || !summary) {
     return (
-      <p className="p-8 text-center text-sm text-gray-400">
+      <p className="text-surface-600 p-8 text-center text-sm">
         Loading department...
       </p>
     );
@@ -110,13 +109,15 @@ const DepartmentDetails = ({
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between px-5 pt-5">
-        <h2 className="text-sm font-semibold text-white">{department.name}</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          {department.name}
+        </h2>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="rounded-md p-1 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-1 transition"
           >
             <FiX size={16} />
           </button>
@@ -132,7 +133,7 @@ const DepartmentDetails = ({
             boxClass="h-12 w-12"
           />
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-brand-900 text-sm font-semibold">
               {department.name}
             </p>
             <div className="mt-1">
@@ -141,20 +142,20 @@ const DepartmentDetails = ({
           </div>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-gray-400">
+        <p className="text-surface-600 mt-3 text-xs leading-relaxed">
           {department.description || "No description added."}
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-gray-800 p-3">
-            <p className="text-[11px] text-gray-500">Department Code</p>
-            <p className="mt-0.5 text-sm font-semibold text-white">
+          <div className="border-surface-200 rounded-lg border p-3">
+            <p className="text-surface-600 text-[11px]">Department Code</p>
+            <p className="text-brand-900 mt-0.5 text-sm font-semibold">
               {department.code || "-"}
             </p>
           </div>
-          <div className="rounded-lg border border-gray-800 p-3">
-            <p className="text-[11px] text-gray-500">Total Staff</p>
-            <p className="mt-0.5 text-sm font-semibold text-white">
+          <div className="border-surface-200 rounded-lg border p-3">
+            <p className="text-surface-600 text-[11px]">Total Staff</p>
+            <p className="text-brand-900 mt-0.5 text-sm font-semibold">
               {counts.total}
             </p>
           </div>
@@ -164,7 +165,7 @@ const DepartmentDetails = ({
       <div
         role="tablist"
         aria-label="Department sections"
-        className="mt-4 flex border-b border-gray-800 px-5"
+        className="border-surface-200 mt-4 flex border-b px-5"
       >
         {TABS.map((key) => (
           <button
@@ -177,8 +178,8 @@ const DepartmentDetails = ({
             onClick={() => onTabChange?.(key)}
             className={`-mb-px border-b-2 px-3 py-2 text-[11px] transition ${
               tab === key
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-gray-500 hover:text-gray-300"
+                ? "text-primary-600 border-emerald-500"
+                : "text-surface-600 hover:text-surface-600 border-transparent"
             }`}
           >
             {tabLabel[key]}
@@ -198,7 +199,7 @@ const DepartmentDetails = ({
               <CountBox
                 label="Active Staff"
                 value={counts.active}
-                tone="border-emerald-500/30 bg-emerald-500/5"
+                tone="border-emerald-500/30 bg-primary-500/5"
               />
               <CountBox
                 label="On Leave"
@@ -208,25 +209,25 @@ const DepartmentDetails = ({
               <CountBox
                 label="Inactive Staff"
                 value={counts.inactive}
-                tone="border-red-500/30 bg-red-500/5"
+                tone="border-red-500/30 bg-rose-600/5"
               />
             </div>
 
             <div className="mt-5 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-white">
+              <h3 className="text-brand-900 text-xs font-semibold">
                 Recent Staff in this Department
               </h3>
               <button
                 type="button"
                 onClick={onViewAll}
-                className="text-[11px] text-emerald-400 hover:text-emerald-300"
+                className="text-primary-600 hover:text-primary-600 text-[11px]"
               >
                 View All →
               </button>
             </div>
 
             {recentStaff.length === 0 ? (
-              <p className="py-6 text-center text-xs text-gray-500">
+              <p className="text-surface-600 py-6 text-center text-xs">
                 No staff in this department yet.
               </p>
             ) : (
@@ -241,11 +242,11 @@ const DepartmentDetails = ({
 
         {tab === "designations" &&
           (designations?.loading ? (
-            <p className="py-6 text-center text-xs text-gray-400">
+            <p className="text-surface-600 py-6 text-center text-xs">
               Loading designations...
             </p>
           ) : designations?.error ? (
-            <p role="alert" className="py-6 text-center text-xs text-red-400">
+            <p role="alert" className="py-6 text-center text-xs text-rose-600">
               {designations.error}
             </p>
           ) : designations?.items?.length ? (
@@ -255,8 +256,8 @@ const DepartmentDetails = ({
                   key={item._id}
                   className="flex items-center justify-between py-2.5 text-xs"
                 >
-                  <span className="text-gray-200">{item.name}</span>
-                  <span className="flex items-center gap-1 text-gray-500">
+                  <span className="text-surface-600">{item.name}</span>
+                  <span className="text-surface-600 flex items-center gap-1">
                     <FiUsers size={12} />
                     {item.staffCount}
                   </span>
@@ -264,18 +265,18 @@ const DepartmentDetails = ({
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-center text-xs text-gray-500">
+            <p className="text-surface-600 py-6 text-center text-xs">
               No designations in this department.
             </p>
           ))}
 
         {tab === "staff" &&
           (staff?.loading ? (
-            <p className="py-6 text-center text-xs text-gray-400">
+            <p className="text-surface-600 py-6 text-center text-xs">
               Loading staff...
             </p>
           ) : staff?.error ? (
-            <p role="alert" className="py-6 text-center text-xs text-red-400">
+            <p role="alert" className="py-6 text-center text-xs text-rose-600">
               {staff.error}
             </p>
           ) : staff?.items?.length ? (
@@ -292,17 +293,17 @@ const DepartmentDetails = ({
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-center text-xs text-gray-500">
+            <p className="text-surface-600 py-6 text-center text-xs">
               No staff in this department yet.
             </p>
           ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 border-t border-gray-800 p-4">
+      <div className="border-surface-200 grid grid-cols-2 gap-3 border-t p-4">
         <button
           type="button"
           onClick={() => onEdit?.(department)}
-          className="flex items-center justify-center gap-2 rounded-lg border border-gray-700 px-3 py-2.5 text-xs text-gray-200 transition hover:bg-gray-800"
+          className="border-surface-200 text-surface-600 hover:bg-background-100 flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs transition"
         >
           <FiEdit2 size={13} />
           Edit Department
@@ -310,7 +311,7 @@ const DepartmentDetails = ({
         <button
           type="button"
           onClick={onManageStaff}
-          className="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-medium text-white transition hover:bg-emerald-500"
+          className="bg-primary-500 text-brand-900 hover:bg-primary-500 flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium transition"
         >
           <FiUsers size={13} />
           Manage Staff

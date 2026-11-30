@@ -1,6 +1,5 @@
+import { Search as FiSearch, RefreshCw as FiRefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FiSearch, FiRefreshCw } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 import Pagination from "@/components/ui/Pagination";
 import Filters from "@/components/ui/Filters";
@@ -28,7 +27,7 @@ const StaffPhoto = ({ src, name }) => {
 
   if (!src || failed) {
     return (
-      <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-400">
+      <div className="bg-primary-500/10 text-primary-600 mx-auto flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold">
         {getInitials(name)}
       </div>
     );
@@ -170,8 +169,8 @@ const AllStaffTable = ({
       sortable: true,
       render: (member) => (
         <div className="text-left">
-          <p className="font-medium text-gray-200">{member.name || "-"}</p>
-          <p className="mt-1 text-[10px] text-gray-500">
+          <p className="text-surface-600 font-medium">{member.name || "-"}</p>
+          <p className="text-surface-600 mt-1 text-[10px]">
             {member.email || "-"}
           </p>
         </div>
@@ -231,13 +230,13 @@ const AllStaffTable = ({
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-800 bg-[#111111]">
-      <div className="flex flex-col gap-3 border-b border-gray-800 p-4">
+    <div className="border-surface-200 bg-background-100 overflow-hidden rounded-xl border">
+      <div className="border-surface-200 flex flex-col gap-3 border-b p-4">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
             <FiSearch
               size={15}
-              className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+              className="text-surface-600 absolute top-1/2 left-3 -translate-y-1/2"
             />
 
             <input
@@ -245,7 +244,7 @@ const AllStaffTable = ({
               value={searchTerm}
               onChange={(event) => onSearchChange?.(event.target.value)}
               placeholder="Search by name, staff ID, phone, email..."
-              className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] py-2.5 pr-3 pl-9 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-600"
+              className="border-surface-200 bg-background-50 text-surface-600 placeholder:text-surface-600 w-full rounded-lg border py-2.5 pr-3 pl-9 text-xs outline-none focus:border-emerald-600"
             />
           </div>
 
@@ -264,7 +263,7 @@ const AllStaffTable = ({
           <button
             type="button"
             onClick={onReset}
-            className="flex items-center justify-center gap-2 rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 transition hover:bg-gray-800"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition"
           >
             <FiRefreshCw size={13} />
             Reset
@@ -274,23 +273,23 @@ const AllStaffTable = ({
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-white">
+          <h2 className="text-brand-900 text-sm font-semibold">
             All Staff ({total})
           </h2>
-          <p className="mt-1 text-[11px] text-gray-500">
+          <p className="text-surface-600 mt-1 text-[11px]">
             Staff directory and employment details
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-gray-400">
+          <label className="text-surface-600 flex items-center gap-2 text-xs">
             Show
             <select
               value={limit}
               onChange={(event) =>
                 onPageSizeChange?.(Number(event.target.value))
               }
-              className="rounded-md border border-gray-700 bg-[#0f0f0f] px-2 py-1.5 text-gray-200 outline-none focus:border-emerald-600"
+              className="border-surface-200 bg-background-50 text-surface-600 rounded-md border px-2 py-1.5 outline-none focus:border-emerald-600"
             >
               {PAGE_SIZE_OPTIONS.map((size) => (
                 <option key={size} value={size}>
@@ -300,7 +299,7 @@ const AllStaffTable = ({
             </select>
           </label>
 
-          <span className="text-xs text-gray-500">
+          <span className="text-surface-600 text-xs">
             {total === 0 ? "0 of 0" : `${from}–${to} of ${total}`}
           </span>
 
@@ -309,13 +308,13 @@ const AllStaffTable = ({
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => onPageChange?.(page - 1)}
-              className="rounded-md border border-gray-700 px-2.5 py-1.5 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-40"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-md border px-2.5 py-1.5 text-xs disabled:opacity-40"
               aria-label="Previous page"
             >
               ‹
             </button>
 
-            <span className="min-w-14 text-center text-xs text-gray-400">
+            <span className="text-surface-600 min-w-14 text-center text-xs">
               {page} / {totalPages}
             </span>
 
@@ -323,7 +322,7 @@ const AllStaffTable = ({
               type="button"
               disabled={page >= totalPages || loading}
               onClick={() => onPageChange?.(page + 1)}
-              className="rounded-md border border-gray-700 px-2.5 py-1.5 text-xs text-gray-300 hover:bg-gray-800 disabled:opacity-40"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-md border px-2.5 py-1.5 text-xs disabled:opacity-40"
               aria-label="Next page"
             >
               ›
@@ -334,19 +333,19 @@ const AllStaffTable = ({
 
       {error ? (
         <div className="px-4 py-12 text-center">
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-sm text-rose-600">{error}</p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
             >
               Retry
             </button>
           )}
         </div>
       ) : loading && staff.length === 0 ? (
-        <div className="px-4 py-12 text-center text-sm text-gray-400">
+        <div className="text-surface-600 px-4 py-12 text-center text-sm">
           Loading staff...
         </div>
       ) : (
@@ -371,8 +370,8 @@ const AllStaffTable = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-2 border-t border-gray-800 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="px-2 text-xs text-gray-500">
+      <div className="border-surface-200 flex flex-col gap-2 border-t px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-surface-600 px-2 text-xs">
           {total === 0
             ? "Showing 0 staff"
             : `Showing ${from} to ${to} of ${total} staff`}

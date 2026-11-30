@@ -5,7 +5,7 @@ const FilterByDate = ({ value, onChange, label = "Filter by date" }) => {
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] py-2 pr-3 pl-9 text-xs text-gray-300 outline-none focus:border-white"
+        className="border-surface-200 bg-background-50 text-surface-600 w-full rounded-lg border py-2 pr-3 pl-9 text-xs outline-none focus:border-white"
         aria-label={label}
       />
     </div>
