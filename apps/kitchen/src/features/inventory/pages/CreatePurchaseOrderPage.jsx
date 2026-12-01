@@ -25,7 +25,7 @@ const CreatePurchaseOrder = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const handleCancel = () => {
-    navigate("/purchase-orders");
+    navigate("/inventory/purchase-orders");
   };
   useEffect(() => {
     if (!id) return;

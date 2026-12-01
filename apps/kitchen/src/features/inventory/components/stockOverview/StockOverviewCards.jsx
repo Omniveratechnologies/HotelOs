@@ -55,7 +55,7 @@ const StockOverviewCards = () => {
   );
 
   return (
-    <div className="flex gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
       <StatusCard
         icon={<FiBox size={19} />}
         title="Total Items"

@@ -153,7 +153,7 @@ export function MiniBars({ values = EMPTY_VALUES }) {
 export function KpiSkeletonRow({ count = 4 }) {
   const slots = STATIC_SLOTS.slice(0, count);
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {slots.map((slotKey) => (
         <div
           key={slotKey}

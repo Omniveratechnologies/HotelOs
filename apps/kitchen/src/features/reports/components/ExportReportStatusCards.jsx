@@ -10,7 +10,7 @@ const ExportReportStatusCards = ({
     <div
       role="radiogroup"
       aria-label="Report type"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-5"
     >
       {reports.map(
         ({ value, label, description, icon: Icon, iconBg, iconColor }) => {
