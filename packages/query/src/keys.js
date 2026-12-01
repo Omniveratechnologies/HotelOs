@@ -180,6 +180,13 @@ export const queryKeys = {
     list: (filters) => [...queryKeys.kitchenOrders.lists(), filters || {}],
     details: () => [...queryKeys.kitchenOrders.all, "detail"],
     detail: (id) => [...queryKeys.kitchenOrders.details(), id],
+    history: (status, page = 1, limit = 10) => [
+      ...queryKeys.kitchenOrders.all,
+      "history",
+      status,
+      page,
+      limit,
+    ],
   },
   kitchenDashboard: {
     all: ["kitchen", "dashboard"],

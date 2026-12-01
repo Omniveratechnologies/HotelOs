@@ -135,6 +135,35 @@ const orderSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    // Where the order originated (explicit source + derived display label).
+    source: {
+      type: String,
+      enum: ["GUEST_APP", "TABLE_QR", "KITCHEN_MANUAL", "PHONE"],
+      default: "GUEST_APP",
+    },
+
+    // Reason captured from the kitchen user for every status change.
+    statusReason: {
+      type: String,
+      default: null,
+    },
+    statusChangedAt: {
+      type: Date,
+      default: null,
+    },
+    rejectedAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

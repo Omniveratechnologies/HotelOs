@@ -34,10 +34,15 @@ export const kitchenOrdersApi = {
       method: "PATCH",
       body: payload,
     }),
-  updateStatus: (id, status) =>
+  updateStatus: (id, status, reason) =>
     kitchenFetch(`/api/kitchen/orders/${id}/status`, {
       method: "PATCH",
-      body: { status },
+      body: { status, reason },
+    }),
+  history: ({ status, page = 1, limit = 10 } = {}) =>
+    apiFetch("/api/kitchen/orders/history", {
+      auth: true,
+      query: { status, page, limit },
     }),
   remove: (id) =>
     kitchenFetch(`/api/kitchen/orders/${id}`, { method: "DELETE" }),

@@ -2,6 +2,7 @@ import express from "express";
 import {
   createKitchenOrder,
   getAllOrders,
+  getKitchenOrderHistory,
   updateOrderStatus,
   getOrderById,
   deleteOrder,
@@ -10,6 +11,7 @@ import {
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
   createKitchenOrderBodySchema,
+  kitchenOrderHistoryQuerySchema,
   orderIdParamsSchema,
   updateOrderBodySchema,
   updateOrderStatusBodySchema,
@@ -19,6 +21,11 @@ import {
 const router = express.Router();
 
 router.get("/", getAllOrders);
+router.get(
+  "/history",
+  validate({ query: kitchenOrderHistoryQuerySchema }),
+  getKitchenOrderHistory,
+);
 router.post(
   "/",
   validate({ body: createKitchenOrderBodySchema }),
