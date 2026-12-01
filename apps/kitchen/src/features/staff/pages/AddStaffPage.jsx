@@ -136,6 +136,7 @@ const AddStaff = () => {
   const formRef = useRef(null);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
