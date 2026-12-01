@@ -1,12 +1,7 @@
 export type OrderType = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
 export type PaymentMode = "PAY_NOW" | "COD" | "PAY_LATER";
 export type OrderStatus =
-  | "NEW"
-  | "CONFIRMED"
-  | "PREPARING"
-  | "READY"
-  | "OUT_FOR_DELIVERY"
-  | "DELIVERED";
+  "NEW" | "CONFIRMED" | "PREPARING" | "READY" | "READY_TO_SERVE" | "SERVED";
 export type ServiceRequestType =
   | "CALL_WAITER"
   | "REQUEST_BILL"

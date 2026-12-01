@@ -29,8 +29,8 @@ const OrderStatusCards = ({ orders = EMPTY_ARRAY }) => {
       iconBg: "bg-primary-50",
     },
     {
-      title: "Delivered",
-      value: orders.filter((order) => order.status === "DELIVERED").length,
+      title: "Served",
+      value: orders.filter((order) => order.status === "SERVED").length,
       icon: <FiCheckCircle size={20} />,
       iconColor: "text-primary-600",
       iconBg: "bg-emerald-50",

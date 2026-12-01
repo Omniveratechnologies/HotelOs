@@ -17,7 +17,7 @@ const OrderBoard = ({ orders, updateStatus }) => {
         color: "bg-primary-500",
       },
       {
-        title: "OUT FOR DELIVERY",
+        title: "READY TO SERVE",
         color: "bg-blue-500",
       },
     ];

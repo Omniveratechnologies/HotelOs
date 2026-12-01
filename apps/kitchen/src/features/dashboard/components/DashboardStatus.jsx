@@ -25,9 +25,8 @@ const DashboardStatus = ({ orders = [] }) => {
 
   const dueCount = orders.filter(
     (order) =>
-      ["NEW", "PREPARING", "READY", "OUT FOR DELIVERY"].includes(
-        order.status,
-      ) && isDue(order),
+      ["NEW", "PREPARING", "READY", "READY TO SERVE"].includes(order.status) &&
+      isDue(order),
   ).length;
 
   const stats = [
@@ -56,8 +55,8 @@ const DashboardStatus = ({ orders = [] }) => {
       subtitleColor: "text-primary-600",
     },
     {
-      title: "Out for Delivery",
-      value: count("OUT FOR DELIVERY"),
+      title: "Ready to Serve",
+      value: count("READY TO SERVE"),
       subtitle: "On the way",
       icon: <Truck size={20} />,
       iconBg: "bg-brand-50",
@@ -72,9 +71,9 @@ const DashboardStatus = ({ orders = [] }) => {
       subtitleColor: "text-rose-600",
     },
     {
-      title: "Completed",
-      value: count("DELIVERED"),
-      subtitle: "Delivered",
+      title: "Served",
+      value: count("SERVED"),
+      subtitle: "Completed",
       icon: <CircleCheck size={20} />,
       iconBg: "bg-emerald-50",
       subtitleColor: "text-primary-600",

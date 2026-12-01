@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button, Modal } from "@hotelos/ui/components";
+import {
+  getDefaultReason,
+  getReasonSuggestions,
+} from "@/features/orders/utils/reasonSuggestions.js";
 import OrderDetails from "./OrderDetails.jsx";
 
 export default function OrderActionConfirmDialog({
@@ -12,7 +16,7 @@ export default function OrderActionConfirmDialog({
 
   useEffect(() => {
     if (pending) {
-      setReason("");
+      setReason(getDefaultReason(pending.action.nextStatus));
       setError("");
     }
   }, [pending]);
@@ -48,6 +52,25 @@ export default function OrderActionConfirmDialog({
           >
             Reason <span className="text-rose-600">*</span>
           </label>
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {getReasonSuggestions(action.nextStatus).map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => {
+                  setReason(suggestion);
+                  setError("");
+                }}
+                className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                  reason === suggestion
+                    ? "border-primary-500 bg-primary-50 text-primary-700"
+                    : "border-surface-200 text-surface-600 hover:border-primary-300 hover:text-brand-900 bg-white"
+                }`}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
           <textarea
             id="order-action-reason"
             rows={3}

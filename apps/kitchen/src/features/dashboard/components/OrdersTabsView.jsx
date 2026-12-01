@@ -23,10 +23,10 @@ const ACTIVE_TABS = [
   { id: "NEW", label: "New" },
   { id: "PREPARING", label: "Preparing" },
   { id: "READY", label: "Ready" },
-  { id: "OUT FOR DELIVERY", label: "Out for Delivery" },
+  { id: "READY TO SERVE", label: "Ready to Serve" },
 ];
 const HISTORY_TABS = [
-  { id: "DELIVERED", label: "Completed" },
+  { id: "SERVED", label: "Served" },
   { id: "REJECTED", label: "Rejected" },
   { id: "CANCELLED", label: "Cancelled" },
 ];
@@ -36,7 +36,7 @@ const HISTORY_LIMIT = 10;
 
 function historyTime(order) {
   const value =
-    order.deliveredAt ||
+    order.servedAt ||
     order.rejectedAt ||
     order.cancelledAt ||
     order.statusChangedAt;
@@ -192,23 +192,24 @@ export default function OrdersTabsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="border-surface-200 rounded-xl border bg-white p-1 shadow-2xs">
+      <div className="space-y-2">
+        <div className="flex justify-end">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={RefreshCw}
+            onClick={() => refetch()}
+          >
+            Refresh
+          </Button>
+        </div>
+        <div className="border-surface-200 w-full min-w-0 rounded-xl border bg-white px-2 shadow-2xs">
           <TabsWithCounts
-            className="px-2"
             tabs={TABS.map((tab) => ({ ...tab, count: counts[tab.id] || 0 }))}
             activeId={activeTab}
             onChange={handleTabChange}
           />
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={RefreshCw}
-          onClick={() => refetch()}
-        >
-          Refresh
-        </Button>
       </div>
 
       {notice && (

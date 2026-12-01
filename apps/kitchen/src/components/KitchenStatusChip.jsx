@@ -5,8 +5,8 @@ const STATUS_MAP = {
   NEW: { variant: "info", label: "New" },
   PREPARING: { variant: "pending", label: "Preparing" },
   READY: { variant: "confirmed", label: "Ready" },
-  "OUT FOR DELIVERY": { variant: "info", label: "Out for Delivery" },
-  DELIVERED: { variant: "successful", label: "Delivered" },
+  "READY TO SERVE": { variant: "info", label: "Ready to Serve" },
+  SERVED: { variant: "successful", label: "Served" },
   REJECTED: { variant: "rejected", label: "Rejected" },
   CANCELLED: { variant: "cancelled", label: "Cancelled" },
 

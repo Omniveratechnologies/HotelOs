@@ -5,13 +5,13 @@ const mongoIdSchema = z
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
 // Accept both the canonical enum and the kitchen display spelling.
 const orderStatusSchema = z.preprocess(
-  (value) => (value === "OUT FOR DELIVERY" ? "OUT_FOR_DELIVERY" : value),
+  (value) => (value === "READY TO SERVE" ? "READY_TO_SERVE" : value),
   z.enum([
     "NEW",
     "PREPARING",
     "READY",
-    "OUT_FOR_DELIVERY",
-    "DELIVERED",
+    "READY_TO_SERVE",
+    "SERVED",
     "REJECTED",
     "CANCELLED",
     "CONFIRMED",
@@ -189,7 +189,7 @@ export const updateOrderStatusBodySchema = z.object({
 });
 
 export const kitchenOrderHistoryQuerySchema = z.object({
-  status: z.enum(["DELIVERED", "REJECTED", "CANCELLED"]),
+  status: z.enum(["SERVED", "REJECTED", "CANCELLED"]),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
 });

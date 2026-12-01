@@ -108,8 +108,8 @@ const orderSchema = new mongoose.Schema(
         "NEW",
         "PREPARING",
         "READY",
-        "OUT_FOR_DELIVERY",
-        "DELIVERED",
+        "READY_TO_SERVE",
+        "SERVED",
         "REJECTED",
         "CANCELLED",
       ],
@@ -131,7 +131,7 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
 
-    outForDeliveryAt: {
+    readyToServeAt: {
       type: Date,
       default: null,
     },
@@ -160,7 +160,7 @@ const orderSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    deliveredAt: {
+    servedAt: {
       type: Date,
       default: null,
     },

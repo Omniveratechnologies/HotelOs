@@ -18,10 +18,10 @@ const borderColors = {
   NEW: "border-l-slate-400",
   PREPARING: "border-l-primary-500",
   READY: "border-l-emerald-600",
-  "OUT FOR DELIVERY": "border-l-blue-600",
+  "READY TO SERVE": "border-l-blue-600",
   REJECTED: "border-l-rose-600",
   CANCELLED: "border-l-rose-500",
-  DELIVERED: "border-l-emerald-700",
+  SERVED: "border-l-emerald-700",
 };
 
 const OrderCard = ({ order, onAction, onView }) => {

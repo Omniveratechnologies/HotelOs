@@ -13,10 +13,10 @@ function getStageLabel(status: string) {
     case "PREPARING":
       return "Preparing";
     case "READY":
+      return "Ready";
+    case "READY_TO_SERVE":
       return "Ready to Serve";
-    case "OUT_FOR_DELIVERY":
-      return "Serving";
-    case "DELIVERED":
+    case "SERVED":
       return "Served";
     default:
       return status;
@@ -32,8 +32,8 @@ function getStagePercent(status: string) {
     case "PREPARING":
       return 75;
     case "READY":
-    case "OUT_FOR_DELIVERY":
-    case "DELIVERED":
+    case "READY_TO_SERVE":
+    case "SERVED":
       return 100;
     default:
       return 20;

@@ -7,9 +7,7 @@ const statCards = (rooms, serviceRequests, foodOrders) => {
   const pending = serviceRequests.filter(
     (r) => r.status === "requested",
   ).length;
-  const activeOrders = foodOrders.filter(
-    (o) => o.status !== "delivered",
-  ).length;
+  const activeOrders = foodOrders.filter((o) => o.status !== "served").length;
   const todayRevenue = rooms
     .filter((r) => r.status === "occupied")
     .reduce((sum, r) => sum + r.rate, 0);

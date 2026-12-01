@@ -61,8 +61,8 @@ export interface Order {
     | "NEW"
     | "PREPARING"
     | "READY"
-    | "OUT_FOR_DELIVERY"
-    | "DELIVERED"
+    | "READY_TO_SERVE"
+    | "SERVED"
     | "REJECTED"
     | "CANCELLED";
   paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED";

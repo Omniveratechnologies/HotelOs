@@ -26,15 +26,15 @@ export default function FoodOrdersList({ foodOrders }) {
             </div>
             <span
               className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${
-                order.status === "delivered"
+                order.status === "served"
                   ? "bg-green-100 text-green-600"
-                  : order.status === "out-for-delivery"
+                  : order.status === "ready-to-serve"
                     ? "bg-blue-100 text-blue-600"
                     : "bg-amber-100 text-amber-600"
               }`}
             >
-              {order.status === "out-for-delivery"
-                ? "OUT FOR DELIVERY"
+              {order.status === "ready-to-serve"
+                ? "READY TO SERVE"
                 : order.status.toUpperCase()}
             </span>
           </div>

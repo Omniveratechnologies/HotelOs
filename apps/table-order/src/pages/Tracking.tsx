@@ -12,12 +12,12 @@ const stages = [
   ["NEW", "Order Placed"],
   ["CONFIRMED", "Confirmed"],
   ["PREPARING", "Preparing"],
-  ["READY", "Ready"],
-  ["DELIVERED", "Served"],
+  ["READY", "Ready to Serve"],
+  ["READY_TO_SERVE", "Ready to Serve"],
+  ["SERVED", "Served"],
 ] as const;
 
 function stageIndex(status: string) {
-  if (status === "OUT_FOR_DELIVERY") return 4;
   const index = stages.findIndex(([value]) => value === status);
   return index < 0 ? 0 : index;
 }

@@ -38,9 +38,7 @@ const Completed = () => {
     fetchOrders();
   }, [ORDERS_API]);
 
-  const completedOrders = orders.filter(
-    (order) => order.status === "DELIVERED",
-  );
+  const completedOrders = orders.filter((order) => order.status === "SERVED");
 
   return (
     <div className="bg-background-50 text-brand-900 relative h-screen overflow-hidden">
@@ -48,7 +46,7 @@ const Completed = () => {
 
       <div className="h-full overflow-y-auto transition-[margin] duration-300 ease-in-out">
         <Navbar
-          title="Completed Orders"
+          title="Served Orders"
           isMenuOpen={isMenuOpen}
           setIsMenuOpen={setIsMenuOpen}
           searchTerm={navbarSearchTerm}

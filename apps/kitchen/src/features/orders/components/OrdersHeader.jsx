@@ -20,8 +20,8 @@ const OrdersHeader = ({
         { value: "PREPARING", label: "Preparing" },
         { value: "READY", label: "Ready" },
         {
-          value: "OUT FOR DELIVERY",
-          label: "Out for Delivery",
+          value: "READY TO SERVE",
+          label: "Ready to Serve",
         },
         { value: "REJECTED", label: "Rejected" },
       ],

@@ -4,14 +4,14 @@ import { money, num } from "../../shared/utils/formatters";
 
 const STATUS_BADGE = {
   completed: "low",
-  out_for_delivery: "medium",
+  out_for_serving: "medium",
   preparing: "medium",
   pending: "medium",
   cancelled: "high",
 };
 const STATUS_LABEL = {
   completed: "Completed",
-  out_for_delivery: "Out for Delivery",
+  out_for_serving: "Ready to Serve",
   preparing: "Preparing",
   pending: "Pending",
   cancelled: "Cancelled",

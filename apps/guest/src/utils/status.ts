@@ -1,8 +1,8 @@
 export type StatusTone = "neutral" | "amber" | "blue" | "green" | "red";
 
 const AMBER_STATUSES = new Set(["PREPARING", "ACKNOWLEDGED", "IN_PROGRESS"]);
-const BLUE_STATUSES = new Set(["OUT_FOR_DELIVERY"]);
-const GREEN_STATUSES = new Set(["DELIVERED", "COMPLETED"]);
+const BLUE_STATUSES = new Set(["READY_TO_SERVE"]);
+const GREEN_STATUSES = new Set(["SERVED", "COMPLETED"]);
 const RED_STATUSES = new Set(["REJECTED", "CANCELLED"]);
 
 export function statusTone(status: string, failed?: boolean): StatusTone {

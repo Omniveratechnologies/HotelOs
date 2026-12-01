@@ -20,10 +20,10 @@ import { defaultHotelId } from "#/utils/defaultHotel.js";
 function normalizeStatus(value) {
   if (!value) return value;
   const map = {
-    "out for delivery": "OUT_FOR_DELIVERY",
-    "OUT FOR DELIVERY": "OUT_FOR_DELIVERY",
-    delivered: "DELIVERED",
-    Delivered: "DELIVERED",
+    "out for serving": "READY_TO_SERVE",
+    "READY TO SERVE": "READY_TO_SERVE",
+    served: "SERVED",
+    Served: "SERVED",
     new: "NEW",
     preparing: "PREPARING",
     ready: "READY",
@@ -73,10 +73,10 @@ function buildOrderedFrom(order, room, table) {
 }
 
 // Kitchen-friendly payload: denormalized roomNumber, computed age, status kept
-// in the display form the kitchen UI uses ("OUT FOR DELIVERY").
+// in the display form the kitchen UI uses ("READY TO SERVE").
 export function kitchenOrderDTO(order, room, table, foodImages = new Map()) {
   const statusDisplay =
-    order.status === "OUT_FOR_DELIVERY" ? "OUT FOR DELIVERY" : order.status;
+    order.status === "READY_TO_SERVE" ? "READY TO SERVE" : order.status;
 
   return {
     _id: order._id,
@@ -98,7 +98,7 @@ export function kitchenOrderDTO(order, room, table, foodImages = new Map()) {
     statusChangedAt: order.statusChangedAt || null,
     rejectedAt: order.rejectedAt || null,
     cancelledAt: order.cancelledAt || null,
-    deliveredAt: order.deliveredAt || null,
+    servedAt: order.servedAt || null,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     totalAmount: order.totalAmount,
@@ -1252,9 +1252,9 @@ export const updateOrder = async (req, res) => {
 const ALLOWED_TRANSITIONS = {
   NEW: ["PREPARING", "REJECTED", "CANCELLED"],
   PREPARING: ["READY", "CANCELLED"],
-  READY: ["OUT_FOR_DELIVERY", "CANCELLED"],
-  OUT_FOR_DELIVERY: ["DELIVERED", "CANCELLED"],
-  DELIVERED: [],
+  READY: ["READY_TO_SERVE", "CANCELLED"],
+  READY_TO_SERVE: ["SERVED", "CANCELLED"],
+  SERVED: [],
   REJECTED: [],
   CANCELLED: [],
 };
@@ -1300,11 +1300,11 @@ export const updateOrderStatus = async (req, res) => {
     if (normalized === "PREPARING" && !existingOrder.acceptedAt) {
       updateData.acceptedAt = now;
     }
-    if (normalized === "OUT_FOR_DELIVERY") {
-      updateData.outForDeliveryAt = now;
+    if (normalized === "READY_TO_SERVE") {
+      updateData.readyToServeAt = now;
     }
-    if (normalized === "DELIVERED") {
-      updateData.deliveredAt = now;
+    if (normalized === "SERVED") {
+      updateData.servedAt = now;
     }
     if (normalized === "REJECTED") {
       updateData.rejectedAt = now;

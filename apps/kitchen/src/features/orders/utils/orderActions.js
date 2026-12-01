@@ -40,7 +40,7 @@ const Actions = {
         nextStatus: "READY",
         variant: "primary",
         confirmTitle: "Mark this order ready?",
-        confirmMessage: "The order will move to READY for pickup/delivery.",
+        confirmMessage: "The order will move to READY for pickup/serving.",
       },
       {
         label: "Cancel order",
@@ -55,11 +55,11 @@ const Actions = {
   READY: {
     buttons: [
       {
-        label: "Send for delivery",
-        nextStatus: "OUT FOR DELIVERY",
+        label: "Send to Serve",
+        nextStatus: "READY TO SERVE",
         variant: "primary",
-        confirmTitle: "Send this order for delivery?",
-        confirmMessage: "The order will move to OUT FOR DELIVERY.",
+        confirmTitle: "Send this order for serving?",
+        confirmMessage: "The order will move to READY TO SERVE.",
       },
       {
         label: "Cancel order",
@@ -71,13 +71,13 @@ const Actions = {
       },
     ],
   },
-  "OUT FOR DELIVERY": {
+  "READY TO SERVE": {
     buttons: [
       {
-        label: "Mark delivered",
-        nextStatus: "DELIVERED",
+        label: "Mark Served",
+        nextStatus: "SERVED",
         variant: "primary",
-        confirmTitle: "Mark this order delivered?",
+        confirmTitle: "Mark this order served?",
         confirmMessage: "This completes the order. A reason is required.",
       },
       {
@@ -90,7 +90,7 @@ const Actions = {
       },
     ],
   },
-  DELIVERED: { buttons: [] },
+  SERVED: { buttons: [] },
   REJECTED: { buttons: [] },
   CANCELLED: { buttons: [] },
 };
@@ -103,7 +103,7 @@ export const getOrderActions = (status) =>
   ]?.buttons ?? [];
 
 export const isTerminalStatus = (status) =>
-  ["DELIVERED", "REJECTED", "CANCELLED"].includes(
+  ["SERVED", "REJECTED", "CANCELLED"].includes(
     String(status ?? "")
       .trim()
       .toUpperCase(),
