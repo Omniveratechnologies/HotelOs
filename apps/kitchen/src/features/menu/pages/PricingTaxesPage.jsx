@@ -108,7 +108,7 @@ export default function PricingTaxes() {
     );
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
-      <header className="mb-5">
+      <header className="hidden">
         <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
           Menu Management
         </p>

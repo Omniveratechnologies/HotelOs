@@ -38,7 +38,7 @@ export function DataTable({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs",
+        "max-w-full min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs",
         className,
       )}
     >
@@ -67,7 +67,7 @@ export function DataTable({
           <EmptyState title={emptyTitle} description={emptyDescription} />
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="scrollbar-thin overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/50 text-[11px] font-bold tracking-wider text-gray-500 uppercase">

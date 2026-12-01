@@ -254,7 +254,7 @@ export default function ReservationsPage() {
           </KpiTileRow>
 
           {/* Tabs */}
-          <div className="rounded-xl border border-gray-200 bg-white shadow-2xs">
+          <div className="max-w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xs">
             <TabsWithCounts
               className="px-3"
               tabs={SOURCE_TABS.map((t) =>

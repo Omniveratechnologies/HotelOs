@@ -2,18 +2,12 @@ import { X } from "lucide-react";
 import { EMPTY_OBJECT } from "@/constants/defaults.js";
 import { idOf } from "./billingUiHelpers.js";
 
-export function Page({ title, action, children }) {
+export function Page({ action, children }) {
   return (
     <main className="bg-background-50 text-brand-900 min-h-full space-y-5 p-4 md:p-6">
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-        <div>
-          <p className="text-primary-600 text-xs font-semibold tracking-[.22em] uppercase">
-            Billing
-          </p>
-          <h1 className="mt-1 text-2xl font-bold">{title}</h1>
-        </div>
-        {action}
-      </div>
+      {action && (
+        <div className="flex flex-wrap justify-end gap-2">{action}</div>
+      )}
       {children}
     </main>
   );
@@ -62,7 +56,7 @@ export function Panel({ title, children, onClose }) {
 }
 export function Table({ columns, rows, onRow, empty = "No records found." }) {
   return (
-    <div className="border-surface-200 bg-background-100/60 overflow-x-auto rounded-xl border">
+    <div className="border-surface-200 bg-background-100/60 max-w-full scrollbar-thin overflow-x-auto rounded-xl border">
       <table className="w-full min-w-[760px] text-left text-xs">
         <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
           <tr>

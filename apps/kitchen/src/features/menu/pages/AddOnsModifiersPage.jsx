@@ -66,8 +66,8 @@ export default function AddOnsModifiers() {
   };
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
-      <div className="mb-5 flex items-end justify-between">
-        <div>
+      <div className="mb-5 flex flex-wrap items-end justify-between">
+        <div className="hidden">
           <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
             Menu Management
           </p>

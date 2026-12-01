@@ -182,16 +182,7 @@ export default function Categories() {
 }
 function Header({ onAdd }) {
   return (
-    <div className="mb-5 flex items-end justify-between">
-      <div>
-        <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
-          Menu Management
-        </p>
-        <h1 className="text-2xl font-bold">Categories</h1>
-        <p className="text-surface-600 text-sm">
-          Organize your menu structure with categories and sub-categories.
-        </p>
-      </div>
+    <div className="mb-5 flex flex-wrap justify-end">
       <button
         onClick={onAdd}
         className="bg-primary-500 flex items-center gap-2 rounded-lg px-4 py-2.5 font-bold text-slate-950"

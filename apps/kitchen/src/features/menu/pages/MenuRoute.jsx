@@ -21,7 +21,7 @@ export default function MenuRoute() {
   const Page = SECTIONS[section] || ManageMenuPage;
 
   return (
-    <MenuWorkspace>
+    <MenuWorkspace section={section}>
       <Page />
     </MenuWorkspace>
   );

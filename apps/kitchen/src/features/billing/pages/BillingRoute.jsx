@@ -25,7 +25,7 @@ export default function BillingRoute() {
   const Page = SECTIONS[section] || AllBillsPage;
 
   return (
-    <BillingWorkspace>
+    <BillingWorkspace section={section}>
       <Page />
     </BillingWorkspace>
   );

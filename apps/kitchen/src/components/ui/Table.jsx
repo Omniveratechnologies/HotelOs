@@ -7,7 +7,7 @@ const Table = ({
   onRowClick,
 }) => {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full max-w-full scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[800px] text-left">
         <thead>
           <tr className="border-surface-200 bg-background-50 border-b">
