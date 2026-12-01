@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import { Router } from "express";
 import {
   listStaff,
@@ -58,6 +60,11 @@ import {
 } from "../schemas.js";
 
 const staffManagementRoutes = Router();
+
+staffManagementRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 staffManagementRoutes.get("/stats", stats);
 staffManagementRoutes.get("/next-code", nextCode);

@@ -14,8 +14,6 @@
     "start": "node src/server.js",
     "start:worker": "node src/workers/index.js",
     "seed": "node src/seed/superAdmin.seed.js",
-    "seed:guest": "node src/seed/testGuest.seed.js",
-    "seed:reservations": "node src/seed/reservations.seed.js",
     "test": "node --test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"

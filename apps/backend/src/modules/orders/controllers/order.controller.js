@@ -13,7 +13,6 @@ import logger from "#/utils/logger.js";
 import Table from "#/modules/tables/models/Table.js";
 import Bill from "#/modules/billing/models/Bill.js";
 import Coupon from "#/modules/billing/models/Coupon.js";
-import { defaultHotelId } from "#/utils/defaultHotel.js";
 
 // Normalize a kitchen-facing status value (spaces / display casing) into the
 // canonical Order enum stored on the model.
@@ -1066,7 +1065,7 @@ export const createKitchenOrder = async (req, res) => {
     const roomNumber = String(locationLabel)
       .replace(/^(room|table)\s*/i, "")
       .trim();
-    const hotelId = food.hotelId || defaultHotelId();
+    const hotelId = req.user?.hotelId || food.hotelId;
     const room = await Room.findOne({ roomNumber, hotelId }).select(
       "roomNumber",
     );

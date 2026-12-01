@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import { Router } from "express";
 import multer from "multer";
 import {
@@ -15,6 +17,11 @@ import {
 } from "../controllers/faceRecognition.controller.js";
 
 const faceRecognitionRoutes = Router();
+
+faceRecognitionRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 const upload = multer({
   storage: multer.memoryStorage(),

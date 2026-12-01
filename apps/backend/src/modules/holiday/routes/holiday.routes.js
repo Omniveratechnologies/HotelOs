@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import { Router } from "express";
 import {
   listHolidays,
@@ -25,6 +27,11 @@ import {
 } from "../schemas.js";
 
 const holidayRoutes = Router();
+
+holidayRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 holidayRoutes.get(
   "/",

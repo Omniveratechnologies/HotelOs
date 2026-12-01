@@ -25,22 +25,7 @@ import {
 import { StaffShift } from "../models/staffShift.js";
 import * as service from "../services/designation.service.js";
 
-const hotel = (req) => {
-  const id =
-    req.user?.hotelId ||
-    req.user?.hotel?._id ||
-    process.env.STAFF_DEFAULT_HOTEL_ID;
-
-  if (!id || !mongoose.isValidObjectId(id)) {
-    const e = new Error(
-      "Hotel context missing; auth middleware must set req.user.hotelId.",
-    );
-    e.status = 400;
-    throw e;
-  }
-
-  return new mongoose.Types.ObjectId(id);
-};
+const hotel = (req) => getHotelId(req);
 
 const fail = (res, e) => {
   if (!e.status || e.status >= 500) console.error("[staff]", e);

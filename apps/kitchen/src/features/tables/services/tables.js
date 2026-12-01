@@ -1,7 +1,6 @@
 import { apiFetch } from "@hotelos/api";
-import API_BASE_URL from "@/config/api.js";
 
-const tablesPath = `${API_BASE_URL}/v1/tables`;
+const tablesPath = "/api/v1/tables";
 
 const unwrap = async (request) => {
   const response = await request;
@@ -22,11 +21,8 @@ export const updateTable = (id, table) =>
 export const deleteTable = (id) =>
   apiFetch(`${tablesPath}/${id}`, { method: "DELETE", auth: true });
 
-export const downloadTableQr = async (id) => {
-  const token = localStorage.getItem("auth_token");
-  const response = await fetch(`${tablesPath}/${id}/qr`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+export const downloadTableQr = (id) =>
+  apiFetch(`${tablesPath}/${id}/qr`, {
+    auth: true,
+    responseType: "blob",
   });
-  if (!response.ok) throw new Error("Failed to generate QR code");
-  return response.blob();
-};

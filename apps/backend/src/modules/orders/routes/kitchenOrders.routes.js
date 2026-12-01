@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import express from "express";
 import {
   createKitchenOrder,
@@ -17,8 +19,12 @@ import {
   updateOrderStatusBodySchema,
 } from "../schemas.js";
 
-// Public kitchen-facing endpoints (no auth). Used by the Kitchen Dashboard.
 const router = express.Router();
+
+router.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 router.get("/", getAllOrders);
 router.get(

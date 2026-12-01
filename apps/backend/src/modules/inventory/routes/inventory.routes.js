@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import express from "express";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
@@ -89,6 +91,11 @@ import {
 } from "../schemas.js";
 
 const inventoryRoutes = express.Router();
+
+inventoryRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 // ------------------------------------------------------------
 // General inventory

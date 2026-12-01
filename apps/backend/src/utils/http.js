@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { defaultHotelId } from "./defaultHotel.js";
 
 export class ApiError extends Error {
   constructor(status, message, errors) {
@@ -15,12 +14,12 @@ export const isObjectId = (value) =>
 export const toObjectId = (value) => new mongoose.Types.ObjectId(String(value));
 
 export const getHotelId = (req) => {
-  const id = req.user?.hotelId || req.user?.hotel?._id || defaultHotelId();
+  const id = req.user?.hotelId || req.user?.hotel?._id;
 
   if (!isObjectId(id)) {
     throw new ApiError(
-      400,
-      "Hotel context missing; auth middleware must set req.user.hotelId.",
+      401,
+      "Hotel context missing; authenticate middleware must set req.user.hotelId.",
     );
   }
   return toObjectId(id);

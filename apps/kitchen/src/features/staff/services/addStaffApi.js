@@ -1,81 +1,45 @@
-import API_BASE_URL from "@/config/api.js";
+import { apiFetch } from "@hotelos/api";
 
-const base = API_BASE_URL.replace(/\/+$/, "");
+const STAFF_URL = "/api/v1/staffManagement";
 
-const STAFF_URL = base.endsWith("/api/v1")
-  ? `${base}/staffManagement`
-  : base.endsWith("/api")
-    ? `${base}/v1/staffManagement`
-    : `${base}/api/v1/staffManagement`;
+const request = (path = "", options = {}) =>
+  apiFetch(`${STAFF_URL}${path}`, { ...options, auth: true });
 
-async function request(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...(options.body instanceof FormData
-        ? {}
-        : { "Content-Type": "application/json" }),
-      ...options.headers,
-    },
-    credentials: "include",
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok || result.success === false) {
-    throw new Error(result.message || "Request failed.");
-  }
-
-  return result;
-}
+const json = (method, body) => ({
+  method,
+  body: JSON.stringify(body),
+});
 
 export const addStaffApi = {
-  getById: (staffId) => request(`${STAFF_URL}/${staffId}`),
+  getById: (staffId) => request(`/${staffId}`),
 
-  update: (staffId, payload) =>
-    request(`${STAFF_URL}/${staffId}`, {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    }),
+  update: (staffId, payload) => request(`/${staffId}`, json("PUT", payload)),
 
-  departments: () => request(`${STAFF_URL}/departments`),
+  departments: () => request("/departments"),
 
   designations: (departmentId) => {
-    if (!departmentId) {
-      return Promise.resolve({ success: true, data: [] });
-    }
+    if (!departmentId) return Promise.resolve({ success: true, data: [] });
 
     return request(
-      `${STAFF_URL}/designations?departmentId=${encodeURIComponent(departmentId)}`,
+      `/designations?departmentId=${encodeURIComponent(departmentId)}`,
     );
   },
 
-  shifts: () => request(`${STAFF_URL}/shifts`),
+  shifts: () => request("/shifts"),
 
-  nextCode: () => request(`${STAFF_URL}/next-code`),
+  nextCode: () => request("/next-code"),
 
   staffList: (search = "") =>
-    request(`${STAFF_URL}?limit=100&search=${encodeURIComponent(search)}`),
+    request(`?limit=100&search=${encodeURIComponent(search)}`),
 
-  create: (payload) =>
-    request(STAFF_URL, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+  create: (payload) => request("", json("POST", payload)),
 
   uploadPhoto: (staffId, file) => {
-    const formData = new FormData();
-    formData.append("photo", file);
-
-    return request(`${STAFF_URL}/${staffId}/photo`, {
-      method: "POST",
-      body: formData,
-    });
+    const body = new FormData();
+    body.append("photo", file);
+    return request(`/${staffId}/photo`, { method: "POST", body });
   },
 
   registerFace: (staffId, embeddingRef) =>
-    request(`${STAFF_URL}/${staffId}/face`, {
-      method: "POST",
-      body: JSON.stringify({ embeddingRef }),
-    }),
+    request(`/${staffId}/face`, json("POST", { embeddingRef })),
 };
