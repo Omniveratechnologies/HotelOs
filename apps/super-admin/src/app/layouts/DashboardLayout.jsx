@@ -60,37 +60,41 @@ const NAV_ITEMS = [
     ],
   },
   {
-    id: "finance",
-    label: "Finance",
+    label: "Plans & Limits",
+    path: "/plans",
+    icon: icon(<path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />),
+  },
+  {
+    label: "Offers & Promo Codes",
+    path: "/offers",
     icon: icon(
       <path
-        d="M2 7a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7zM2 11h20"
-        fill="none"
+        d="M20 12l-8 8-8-8V4h8l8 8zM7.5 7.5h.01"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />,
     ),
-    subMenu: [
-      {
-        label: "Subscriptions",
-        path: "/subscriptions",
-        icon: icon(
-          <path
-            d="M8 2v4M16 2v4M3 6h18M3 10h18M3 14h18M3 18h18"
-            strokeLinecap="round"
-          />,
-        ),
-      },
-      {
-        label: "Transactions",
-        path: "/transactions",
-        icon: icon(
-          <path
-            d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
-            strokeLinecap="round"
-          />,
-        ),
-      },
-    ],
+  },
+  {
+    label: "SaaS Invoices",
+    path: "/invoices",
+    icon: icon(
+      <path
+        d="M6 2h9l5 5v15H6zM15 2v5h5M9 12h8M9 16h8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
+  {
+    label: "Transactions",
+    path: "/transactions",
+    icon: icon(
+      <path
+        d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
+        strokeLinecap="round"
+      />,
+    ),
   },
   {
     label: "Service Requests",

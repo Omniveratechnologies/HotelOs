@@ -66,9 +66,10 @@ export const createOrderBodySchema = z.object({
 
 export const verifyPaymentBodySchema = z.object({
   orderId: mongoIdSchema,
-  razorpay_order_id: z.string().min(1),
-  razorpay_payment_id: z.string().min(1),
-  razorpay_signature: z.string().min(1),
+  gateway: z.enum(["CASHFREE", "RAZORPAY"]),
+  gatewayOrderId: z.string().min(1),
+  gatewayPaymentId: z.string().optional(),
+  gatewaySignature: z.string().optional(),
 });
 
 // =====================================================
@@ -94,12 +95,9 @@ export const createTableOrderBodySchema = z
     orderType: orderTypeSchema.default("DINE_IN"),
     couponCode: z.string().optional(),
     notes: z.string().optional(),
-    paymentMode: z.enum(["PAY_NOW", "PAY_LATER"]).default("PAY_LATER"),
+    paymentMode: z.enum(["PAY_NOW", "PAY_LATER", "COD"]).default("PAY_LATER"),
     idempotencyKey: z.string().optional(),
     tableId: mongoIdSchema.optional(),
-  })
-  .refine((data) => data.paymentMode !== "PAY_NOW" || true, {
-    message: "Payment mode PAY_NOW requires online payment setup",
   })
   .optional();
 
@@ -109,9 +107,10 @@ export const createTableOrderBodySchema = z
 
 export const verifyTableOrderPaymentBodySchema = z.object({
   orderId: mongoIdSchema,
-  razorpay_order_id: z.string().min(1),
-  razorpay_payment_id: z.string().min(1),
-  razorpay_signature: z.string().min(1),
+  gateway: z.enum(["CASHFREE", "RAZORPAY"]),
+  gatewayOrderId: z.string().min(1),
+  gatewayPaymentId: z.string().optional(),
+  gatewaySignature: z.string().optional(),
 });
 
 // =====================================================

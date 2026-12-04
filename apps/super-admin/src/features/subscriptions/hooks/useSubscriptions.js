@@ -6,17 +6,10 @@ import {
 } from "@hotelos/query";
 import { subscriptionsApi } from "@hotelos/api";
 
-/**
- * Hook to fetch subscriptions for all hotels.
- * @returns {object} Query result with subscriptions array, isLoading, and error.
- */
 export function useSubscriptions() {
   const query = useQuery({
     queryKey: queryKeys.subscriptions.list(),
-    queryFn: async () => {
-      const data = await subscriptionsApi.fetchSubscriptions();
-      return data || [];
-    },
+    queryFn: () => subscriptionsApi.fetchSubscriptions(),
   });
 
   return {
@@ -29,10 +22,6 @@ export function useSubscriptions() {
   };
 }
 
-/**
- * Mutation hook to save or update subscription for a hotel.
- * @returns {import('@tanstack/react-query').UseMutationResult}
- */
 export function useSaveSubscription() {
   const queryClient = useQueryClient();
 
@@ -44,4 +33,132 @@ export function useSaveSubscription() {
       queryClient.invalidateQueries({ queryKey: queryKeys.hotels.all });
     },
   });
+}
+
+export function useHotelSubscriptionInvoices(hotelId) {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.hotelInvoices(hotelId),
+    queryFn: () => subscriptionsApi.fetchHotelSubscriptionInvoices(hotelId),
+    enabled: Boolean(hotelId),
+  });
+
+  return { ...query, invoices: query.data || [] };
+}
+
+export function useCreateSubscriptionPaymentLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ hotelId, payload }) =>
+      subscriptionsApi.createSubscriptionPaymentLink(hotelId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+    },
+  });
+}
+
+export function useMarkSubscriptionPaid() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ hotelId, payload }) =>
+      subscriptionsApi.markSubscriptionPaid(hotelId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+    },
+  });
+}
+
+export function useFeatureCatalog() {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.featureCatalog(),
+    queryFn: () => subscriptionsApi.fetchFeatureCatalog(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return { ...query, catalog: query.data || [] };
+}
+
+export function usePlans() {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.plans(),
+    queryFn: () => subscriptionsApi.fetchAllPlans(),
+  });
+
+  return {
+    ...query,
+    plans: query.data || [],
+  };
+}
+
+export function usePlanMutations() {
+  const queryClient = useQueryClient();
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+
+  const createPlan = useMutation({
+    mutationFn: (payload) => subscriptionsApi.createPlan(payload),
+    onSuccess: invalidate,
+  });
+
+  const updatePlan = useMutation({
+    mutationFn: ({ planId, payload }) =>
+      subscriptionsApi.updatePlan(planId, payload),
+    onSuccess: invalidate,
+  });
+
+  const deletePlan = useMutation({
+    mutationFn: (planId) => subscriptionsApi.deletePlan(planId),
+    onSuccess: invalidate,
+  });
+
+  return { createPlan, updatePlan, deletePlan };
+}
+
+export function useOffers() {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.offers(),
+    queryFn: () => subscriptionsApi.fetchAllOffers(),
+  });
+
+  return {
+    ...query,
+    offers: query.data || [],
+  };
+}
+
+export function useOfferMutations() {
+  const queryClient = useQueryClient();
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.subscriptions.offers(),
+    });
+
+  const createOffer = useMutation({
+    mutationFn: (payload) => subscriptionsApi.createOffer(payload),
+    onSuccess: invalidate,
+  });
+
+  const updateOffer = useMutation({
+    mutationFn: ({ offerId, payload }) =>
+      subscriptionsApi.updateOffer(offerId, payload),
+    onSuccess: invalidate,
+  });
+
+  const deleteOffer = useMutation({
+    mutationFn: (offerId) => subscriptionsApi.deleteOffer(offerId),
+    onSuccess: invalidate,
+  });
+
+  return { createOffer, updateOffer, deleteOffer };
+}
+
+export function useAllSubscriptionInvoices() {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.invoices(),
+    queryFn: () => subscriptionsApi.fetchAllSubscriptionInvoices(),
+  });
+
+  return {
+    ...query,
+    invoices: query.data || [],
+  };
 }

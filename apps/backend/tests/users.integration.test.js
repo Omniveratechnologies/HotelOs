@@ -10,6 +10,8 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import User from "../src/modules/users/models/User.js";
 import Hotel from "../src/modules/hotels/models/Hotel.js";
+import HotelSubscription from "../src/modules/subscriptions/models/HotelSubscription.js";
+import SubscriptionPlan from "../src/modules/subscriptions/models/SubscriptionPlan.js";
 import { generateToken } from "../src/shared/utils/jwt.js";
 
 let mongoServer;
@@ -68,6 +70,8 @@ after(async () => {
 beforeEach(async () => {
   await User.deleteMany({});
   await Hotel.deleteMany({});
+  await HotelSubscription.deleteMany({});
+  await SubscriptionPlan.deleteMany({});
 
   testHotel = await Hotel.create({
     name: "Grand Plaza Hotel",
@@ -79,6 +83,26 @@ beforeEach(async () => {
     status: "ACTIVE",
   });
   hotelId = testHotel._id;
+
+  // Plan-gated routes require an active subscription; fixtures must seed one.
+  await SubscriptionPlan.create({
+    code: "TEST_PLAN",
+    name: "Test Plan",
+    family: "HOTELOS",
+    businessType: "HOTEL",
+    pricingModel: "FIXED",
+    monthlyPrice: 9999,
+    isActive: true,
+    features: ["pos_access", "advanced_reports"],
+    limits: { maxRooms: 100, maxOutlets: 10, maxUsers: 100, maxProperties: 10 },
+  });
+  await HotelSubscription.create({
+    hotelId,
+    pmsPlanCode: "TEST_PLAN",
+    status: "ACTIVE",
+    activationMode: "DIRECT_ADMIN",
+    startDate: new Date(),
+  });
 
   const superAdmin = await User.create({
     name: "Super Admin",

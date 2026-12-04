@@ -69,6 +69,11 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
 
   const [subscriptionStartDate, setSubscriptionStartDate] = useState("");
   const [subscriptionEndDate, setSubscriptionEndDate] = useState("");
+  const [pmsPlanCode, setPmsPlanCode] = useState("HOTELOS_PMS_STARTER");
+  const [posPlanCode, setPosPlanCode] = useState("");
+  const [posOutletCount, setPosOutletCount] = useState(1);
+  const [billingCycle, setBillingCycle] = useState("MONTHLY");
+  const [activationMode, setActivationMode] = useState("DIRECT_ADMIN");
 
   const [aiosellHotelCode, setAiosellHotelCode] = useState("");
 
@@ -116,6 +121,11 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
 
     setSubscriptionStartDate("");
     setSubscriptionEndDate("");
+    setPmsPlanCode("HOTELOS_PMS_STARTER");
+    setPosPlanCode("");
+    setPosOutletCount(1);
+    setBillingCycle("MONTHLY");
+    setActivationMode("DIRECT_ADMIN");
     setAiosellHotelCode("");
 
     setAdminName("");
@@ -248,6 +258,11 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
         wifiPassword: wifiPassword.trim(),
         subscriptionStartDate,
         subscriptionEndDate,
+        pmsPlanCode: pmsPlanCode || null,
+        posPlanCode: posPlanCode || null,
+        posOutletCount: posPlanCode ? Number(posOutletCount || 1) : 0,
+        billingCycle,
+        activationMode,
         aiosellHotelCode: aiosellHotelCode.trim() || undefined,
       });
 
@@ -552,6 +567,93 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
           </div>
 
           <div className="mt-3 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-brand-700 mb-1 block text-xs font-medium">
+                  PMS Plan (Hotel)
+                </label>
+                <select
+                  value={pmsPlanCode}
+                  onChange={(e) => setPmsPlanCode(e.target.value)}
+                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">None (POS Only)</option>
+                  <option value="HOTELOS_PMS_STARTER">
+                    HotelOS PMS – Starter (₹4,999/mo, ≤25 rooms)
+                  </option>
+                  <option value="HOTELOS_PMS_GROWTH">
+                    HotelOS PMS – Growth (₹7,999/mo, ≤100 rooms)
+                  </option>
+                  <option value="HOTELOS_PMS_ENTERPRISE">
+                    HotelOS PMS – Enterprise (₹14,999/mo, Unlimited)
+                  </option>
+                  <option value="NEXUS_PMS">
+                    Nexus PMS (Custom Quote + Devices)
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-brand-700 mb-1 block text-xs font-medium">
+                  POS Plan (Restaurant)
+                </label>
+                <select
+                  value={posPlanCode}
+                  onChange={(e) => setPosPlanCode(e.target.value)}
+                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">None (PMS Only)</option>
+                  <option value="HOTELOS_POS">
+                    HotelOS POS (₹2,999/outlet/mo)
+                  </option>
+                  <option value="NEXUS_POS">
+                    Nexus POS (Custom Quote + Devices)
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="text-brand-700 mb-1 block text-xs font-medium">
+                  Billing Cycle
+                </label>
+                <select
+                  value={billingCycle}
+                  onChange={(e) => setBillingCycle(e.target.value)}
+                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="MONTHLY">Monthly</option>
+                  <option value="ANNUAL">Annual (20% PMS Off)</option>
+                  <option value="CUSTOM">Custom (Nexus)</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-brand-700 mb-1 block text-xs font-medium">
+                  Activation Mode
+                </label>
+                <select
+                  value={activationMode}
+                  onChange={(e) => setActivationMode(e.target.value)}
+                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                >
+                  <option value="DIRECT_ADMIN">Activate Directly</option>
+                  <option value="CASHFREE_CHECKOUT">
+                    Sub-Admin Pays via Cashfree
+                  </option>
+                </select>
+              </div>
+              {posPlanCode && (
+                <Input
+                  label="POS Outlets"
+                  type="number"
+                  min={1}
+                  value={posOutletCount}
+                  onChange={(e) => setPosOutletCount(e.target.value)}
+                />
+              )}
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 label="Subscription Start"

@@ -15,6 +15,23 @@ const transporter = createTransport({
   },
 });
 
+/**
+ * Delivery must never break an auth/billing response. SMTP outages are logged;
+ * password-reset endpoints still return the same generic success response so
+ * account existence is not disclosed and tests don't depend on a live server.
+ */
+async function deliverMail(message) {
+  try {
+    return await transporter.sendMail(message);
+  } catch (err) {
+    logger.warn(
+      { err: err.message, to: message.to },
+      "Email delivery failed (non-blocking)",
+    );
+    return null;
+  }
+}
+
 export const sendInvitationEmail = async ({
   email,
   name,
@@ -79,7 +96,7 @@ export const sendInvitationEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -146,7 +163,7 @@ export const sendUsernameReminderEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -206,7 +223,7 @@ export const sendGuestCredentialsEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -288,7 +305,7 @@ export const sendCheckInEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject: `${subject} - ${hotelName}`,
@@ -364,7 +381,7 @@ export const sendPasswordResetEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -437,7 +454,7 @@ export const sendAccountSelectionEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -508,7 +525,7 @@ export const sendCheckInOtpEmail = async ({
     </div>
   `;
 
-  await transporter.sendMail({
+  await deliverMail({
     from: process.env.EMAIL_USER,
     to: email,
     subject,
@@ -585,7 +602,7 @@ export const sendFolioStatementEmail = async ({
   }
 
   try {
-    const info = await transporter.sendMail({
+    const info = await deliverMail({
       from: process.env.EMAIL_USER,
       to: email,
       subject,
@@ -595,6 +612,7 @@ export const sendFolioStatementEmail = async ({
       { email, folioNo, messageId: info?.messageId },
       "Folio statement email sent successfully",
     );
+    if (!info) return { success: false, error: "Email delivery failed" };
     return { success: true, messageId: info?.messageId };
   } catch (err) {
     logger.warn(
@@ -668,7 +686,7 @@ export const sendTaxInvoiceEmail = async ({
   }
 
   try {
-    const info = await transporter.sendMail({
+    const info = await deliverMail({
       from: process.env.EMAIL_USER,
       to: email,
       subject,
@@ -678,6 +696,7 @@ export const sendTaxInvoiceEmail = async ({
       { email, invoiceNo, messageId: info?.messageId },
       "Tax invoice email sent successfully",
     );
+    if (!info) return { success: false, error: "Email delivery failed" };
     return { success: true, messageId: info?.messageId };
   } catch (err) {
     logger.warn(

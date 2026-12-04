@@ -168,6 +168,14 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  getTableOrderPaymentConfig: (hotelId: string) =>
+    request<{
+      onlinePaymentEnabled: boolean;
+      gateway: "CASHFREE" | "RAZORPAY" | null;
+      environment?: "sandbox" | "production";
+      keyId?: string;
+    }>(`/orders/table-order/payment-config/${hotelId}`),
+
   getOrder: (orderId: string) =>
     request<Order>(`/orders/table-order/${orderId}`),
 

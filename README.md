@@ -76,7 +76,7 @@ navigation only and are never a security boundary.
 
 - **Monorepo tooling** — pnpm workspaces, Turborepo
 - **Backend** — Node.js, Express 5, MongoDB / Mongoose, JWT, bcryptjs, Multer,
-  Nodemailer, Pino (struct/log + HTTP request logging), Cloudflare R2, Razorpay,
+  Nodemailer, Pino (struct/log + HTTP request logging), Cloudflare R2, Cashfree PG (SaaS subscriptions) & per-hotel Cashfree/Razorpay,
   Aiosell Channel Manager (approvals, distribution, sync, webhooks)
 - **Frontend & Desktop** — React 19, Vite (`@tailwindcss/vite`), Tailwind CSS v4, React Router, Electron 45 (`receptionist` desktop app)
 - **Kiosk & Hardware** — React Native, Expo SDK 54+, Expo Modules (Kotlin native module), Android Device Owner + Lock Task Mode, react-native-webview

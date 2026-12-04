@@ -37,8 +37,10 @@ Capabilities exercised in this app:
 | `/hotels/:id`        | Hotel Details     | Hotel tabs: Staff & Members, Profile, Subscription, Kiosks & Hardware |
 | `/channel-manager`   | Channel Manager   | Aiosell Live Matrix (rates, inventory, restrictions, property sync)   |
 | `/channel-approvals` | Channel Approvals | Verify queued roomCode & ratePlanCode mappings across hotels          |
-| `/transactions`      | Transactions      | Food-transaction revenue per hotel (TanStack Query + mock data)       |
-| `/subscriptions`     | Subscriptions     | Per-hotel plan & subscription dates (from backend hotels)             |
+| `/plans`             | Plans & Limits    | Edit plan prices, discounts, limits and features                      |
+| `/offers`            | Offers            | Create and manage promo codes                                         |
+| `/invoices`          | SaaS Invoices     | Subscription GST invoice documents and PDF downloads                  |
+| `/transactions`      | Transactions      | Real subscription payment transactions across all hotels              |
 | `/service-requests`  | Service Requests  | Platform service request inbox (TanStack Query + mock data)           |
 | `/settings`          | Settings          | Admin profile & preferences                                           |
 | `/reset-password`    | ResetPassword     | Password reset                                                        |
@@ -57,7 +59,7 @@ Feature hooks under `src/features/<feature>/hooks/`:
 | `useKiosks`                    | Fleet management, pairing, remote commands  | `GET/POST/PATCH/DELETE /kiosks`, `/command`, etc. |
 | `useChannelManager`            | Channel config, live rates, inventory, sync | `/channel-manager/*` endpoints                    |
 | `useSuperAdminDashboard`       | Platform overview metrics & system health   | `GET /health`, `/dashboard/*`                     |
-| `useSuperAdminTransactions`    | Transaction summary metrics                 | `src/data/mockData.js` (Query hook wrapped)       |
+| `useTransactions`              | Subscription payment transactions           | `GET /subscriptions/invoices` (real backend data) |
 | `useSuperAdminServiceRequests` | Platform service requests inbox             | `src/data/mockData.js` (Query hook wrapped)       |
 
 Real-time cache invalidation is managed by `<RealtimeSubscriber />` via `@hotelos/socket`.
@@ -84,16 +86,17 @@ backend modules are implemented.
 }
 ```
 
-**Transaction summary row**
+**Subscription transaction row (real invoice)**
 
 ```json
 {
-  "id": "txn_1001",
-  "hotelId": "htl_001",
-  "hotelName": "The Grand Meridian",
-  "amount": 84250,
-  "transactions": 312,
-  "lastTransactionAt": "2026-08-14"
+  "invoiceNumber": "INV-SUB-2026-0001",
+  "hotelId": { "name": "The Grand Meridian", "hotelCode": "GRAND" },
+  "pmsPlanCode": "HOTELOS_PMS_GROWTH",
+  "totalAmount": 9437.64,
+  "gateway": "CASHFREE",
+  "status": "PAID",
+  "paidAt": "2026-12-04"
 }
 ```
 

@@ -19,6 +19,66 @@ import logger from "#/utils/logger.js";
 // SEND INVITATION
 // =====================================================
 
+export const listInvites = async (req, res) => {
+  try {
+    const query = {};
+    if (req.user.role === ROLES.SUB_ADMIN) {
+      query.hotelId = req.user.hotelId;
+    } else if (req.query.hotelId) {
+      query.hotelId = req.query.hotelId;
+    }
+    const invites = await UserInvite.find(query)
+      .populate("userId", "name username email role isActive")
+      .sort({ createdAt: -1 })
+      .lean();
+    return res.status(200).json({ success: true, data: invites });
+  } catch (error) {
+    logger.error(error, "List invites error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to fetch invitations" });
+  }
+};
+
+export const cancelInvite = async (req, res) => {
+  try {
+    const { inviteId } = req.params;
+    const filter = { _id: inviteId };
+    if (req.user.role === ROLES.SUB_ADMIN) {
+      filter.hotelId = req.user.hotelId;
+    }
+    const invite = await UserInvite.findOneAndUpdate(
+      filter,
+      { $set: { status: "CANCELLED" } },
+      { new: true },
+    );
+    if (!invite) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Invitation not found" });
+    }
+
+    // A cancelled invite must release its plan user slot. Pending users are
+    // never activated until the invite is accepted.
+    if (invite.userId) {
+      await User.deleteOne({
+        _id: invite.userId,
+        isActive: false,
+        mustChangePassword: true,
+      });
+    }
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Invitation cancelled", data: invite });
+  } catch (error) {
+    logger.error(error, "Cancel invite error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to cancel invitation" });
+  }
+};
+
 export const sendInvite = async (req, res) => {
   try {
     logger.info(

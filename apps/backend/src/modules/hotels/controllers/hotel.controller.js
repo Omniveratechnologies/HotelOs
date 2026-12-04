@@ -13,6 +13,15 @@ import {
 import { syncChannelFromAiosell } from "#/shared/services/channelImport.service.js";
 import aiosell from "#/shared/services/aiosell.service.js";
 import logger from "#/utils/logger.js";
+import HotelSubscription from "#/modules/subscriptions/models/HotelSubscription.js";
+import SubscriptionInvoice from "#/modules/subscriptions/models/SubscriptionInvoice.js";
+import {
+  calculateSubscriptionQuote,
+  validatePlanCodes,
+  getHotelEntitlements,
+} from "#/modules/subscriptions/services/entitlement.service.js";
+import { generateSubscriptionInvoiceNumber } from "#/modules/subscriptions/services/invoiceNumber.service.js";
+import Outlet from "#/modules/outlets/models/Outlet.js";
 
 // =====================================================
 // HOTEL DETAIL CHANGE REQUEST (UNDER REVIEW)
@@ -142,7 +151,16 @@ export const createHotel = async (req, res) => {
       subscriptionStartDate,
       subscriptionEndDate,
       aiosellHotelCode,
+      pmsPlanCode,
+      posPlanCode,
+      posOutletCount,
+      billingCycle,
+      activationMode,
+      offerCode,
+      customPricing,
     } = req.validated.body;
+
+    await validatePlanCodes({ pmsPlanCode, posPlanCode });
 
     // =================================================
     // NORMALIZE EMAIL
@@ -173,6 +191,35 @@ export const createHotel = async (req, res) => {
     }
 
     // =================================================
+    // ENFORCE PROPERTY LIMIT FOR THE SAME OWNER
+    // =================================================
+
+    const siblingHotels = await Hotel.find({ ownerKey: normalizedEmail })
+      .select("_id")
+      .lean();
+    if (siblingHotels.length) {
+      const siblingSub = await HotelSubscription.findOne({
+        hotelId: { $in: siblingHotels.map((h) => h._id) },
+      }).lean();
+      if (siblingSub) {
+        const siblingEntitlements = await getHotelEntitlements(
+          siblingSub.hotelId,
+        );
+        const maxProperties = siblingEntitlements?.limits?.maxProperties;
+        if (
+          maxProperties !== null &&
+          maxProperties !== undefined &&
+          siblingHotels.length >= maxProperties
+        ) {
+          return res.status(403).json({
+            code: "PLAN_LIMIT_REACHED",
+            message: `Plan limit reached: ${siblingHotels.length}/${maxProperties} properties used. Upgrade the owner's plan to add more.`,
+          });
+        }
+      }
+    }
+
+    // =================================================
     // GENERATE UNIQUE HOTEL CODE
     // =================================================
 
@@ -188,6 +235,8 @@ export const createHotel = async (req, res) => {
       hotelCode,
 
       email: normalizedEmail,
+
+      ownerKey: normalizedEmail,
 
       phone: phone?.trim() || "",
 
@@ -223,11 +272,108 @@ export const createHotel = async (req, res) => {
 
       subscriptionEndDate: endDate,
 
+      planCode: (
+        pmsPlanCode ||
+        posPlanCode ||
+        "HOTELOS_PMS_STARTER"
+      ).toUpperCase(),
+
       // Optional: map the new hotel straight to an Aiosell property
       aiosellHotelCode: aiosellHotelCode?.trim() || null,
 
       status: "ACTIVE",
     });
+
+    // Provision HotelSubscription + optional pending Cashfree invoice
+    const resolvedPmsCode = pmsPlanCode
+      ? pmsPlanCode.toUpperCase()
+      : !posPlanCode
+        ? "HOTELOS_PMS_STARTER"
+        : null;
+    const resolvedPosCode = posPlanCode ? posPlanCode.toUpperCase() : null;
+    const subStatus =
+      activationMode === "CASHFREE_CHECKOUT" ? "PENDING_PAYMENT" : "ACTIVE";
+
+    const hotelSub = await HotelSubscription.create({
+      hotelId: hotel._id,
+      pmsPlanCode: resolvedPmsCode,
+      posPlanCode: resolvedPosCode,
+      posOutletCount: resolvedPosCode ? Math.max(1, posOutletCount || 1) : 0,
+      billingCycle: billingCycle || "MONTHLY",
+      status: subStatus,
+      activationMode: activationMode || "DIRECT_ADMIN",
+      startDate,
+      endDate,
+      appliedOfferCode: offerCode ? offerCode.toUpperCase() : null,
+      ...(customPricing ? { customPricing } : {}),
+      assignedBy: req.user?._id || null,
+    });
+
+    if (subStatus === "PENDING_PAYMENT") {
+      try {
+        const quote = await calculateSubscriptionQuote({
+          pmsPlanCode: resolvedPmsCode,
+          posPlanCode: resolvedPosCode,
+          posOutletCount: resolvedPosCode
+            ? Math.max(1, posOutletCount || 1)
+            : 0,
+          billingCycle: billingCycle || "MONTHLY",
+          offerCode,
+          customPricing,
+        });
+        await SubscriptionInvoice.create({
+          invoiceNumber: await generateSubscriptionInvoiceNumber(),
+          hotelId: hotel._id,
+          subscriptionId: hotelSub._id,
+          pmsPlanCode: resolvedPmsCode,
+          posPlanCode: resolvedPosCode,
+          posOutletCount: hotelSub.posOutletCount,
+          billingCycle: hotelSub.billingCycle,
+          lineItems: quote.lineItems,
+          subtotal: quote.subtotal,
+          discountAmount: quote.discountAmount,
+          offerCode: quote.offerCode,
+          gstPercent: quote.gstPercent,
+          gstAmount: quote.gstAmount,
+          totalAmount: quote.totalAmount,
+          gateway: "CASHFREE",
+          status: "PENDING",
+          periodStart: startDate,
+          periodEnd: endDate,
+        });
+      } catch (invErr) {
+        logger.error(
+          invErr,
+          "Failed to create initial pending subscription invoice",
+        );
+        // Never onboard a hotel in PENDING_PAYMENT without a payable invoice.
+        await SubscriptionInvoice.deleteOne({ hotelId: hotel._id });
+        await HotelSubscription.deleteOne({ hotelId: hotel._id });
+        await Hotel.deleteOne({ _id: hotel._id });
+        throw invErr;
+      }
+    }
+
+    if (
+      resolvedPosCode ||
+      resolvedPmsCode === "HOTELOS_PMS_GROWTH" ||
+      resolvedPmsCode === "HOTELOS_PMS_ENTERPRISE" ||
+      resolvedPmsCode === "NEXUS_PMS"
+    ) {
+      await Outlet.updateOne(
+        { hotelId: hotel._id, code: "MAIN" },
+        {
+          $setOnInsert: {
+            hotelId: hotel._id,
+            name: "Main Restaurant",
+            code: "MAIN",
+            type: "RESTAURANT",
+            isActive: true,
+          },
+        },
+        { upsert: true },
+      );
+    }
 
     // The channel manager is a single global config — provisioning it on the
     // first hotel creation gives a fresh deployment a working Aiosell setup.

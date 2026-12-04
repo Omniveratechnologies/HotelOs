@@ -10,6 +10,10 @@ import {
 } from "../controllers/table.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import {
+  requireActiveSubscription,
+  requireFeature,
+} from "#/shared/middleware/subscription.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
   createTableBodySchema,
@@ -31,6 +35,8 @@ router.get(
 router.use(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "KITCHEN", "RECEPTIONIST"),
+  requireActiveSubscription(),
+  requireFeature("pos_access"),
 );
 router.get("/", getTables);
 router.post("/", validate({ body: createTableBodySchema }), createTable);

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { fetchPaymentConfig } from "@/services/orderApi";
 import {
   Dialog,
   DialogContent,
@@ -22,9 +23,24 @@ export function OrderFoodModal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { menu, placeOrder } = useGuestDashboard();
+  const { menu, placeOrder, retryPayment, hasPendingPayment } =
+    useGuestDashboard();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [payment, setPayment] = useState<"COD" | "ONLINE">("COD");
+  const [onlinePaymentEnabled, setOnlinePaymentEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    fetchPaymentConfig()
+      .then((cfg) => {
+        setOnlinePaymentEnabled(Boolean(cfg?.onlinePaymentEnabled));
+        if (!cfg?.onlinePaymentEnabled) setPayment("COD");
+      })
+      .catch(() => {
+        setOnlinePaymentEnabled(false);
+        setPayment("COD");
+      });
+  }, [open]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -57,23 +73,20 @@ export function OrderFoodModal({
     setPending(true);
     setError(null);
     try {
-      if (payment === "ONLINE") {
-        onOpenChange(false);
-      }
+      // Keep the dialog open until checkout actually resolves so failures and
+      // cancellations are visible to the guest instead of a dead dialog.
       await placeOrder(cartItems, payment);
-      if (payment === "COD") {
-        setSuccess(true);
-        setTimeout(() => {
-          setSuccess(false);
-          setQuantities({});
-          onOpenChange(false);
-        }, MODAL_SUCCESS_MS);
-      } else {
+      setSuccess(true);
+      setTimeout(() => {
+        setSuccess(false);
         setQuantities({});
-      }
+        onOpenChange(false);
+      }, MODAL_SUCCESS_MS);
     } catch (err) {
       if (err instanceof Error && err.message === "Payment was cancelled") {
-        setQuantities({});
+        setError(
+          "Payment was cancelled. Your cart is still available — try again.",
+        );
         return;
       }
       setError(err instanceof Error ? err.message : "Couldn't place order");
@@ -134,10 +147,16 @@ export function OrderFoodModal({
         </div>
 
         <div className="border-border bg-secondary/40 shrink-0 space-y-4 border-t px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
-          <PaymentChoice
-            value={payment === "COD" ? "cod" : "online"}
-            onChange={(v) => setPayment(v === "cod" ? "COD" : "ONLINE")}
-          />
+          {onlinePaymentEnabled ? (
+            <PaymentChoice
+              value={payment === "COD" ? "cod" : "online"}
+              onChange={(v) => setPayment(v === "cod" ? "COD" : "ONLINE")}
+            />
+          ) : (
+            <p className="text-muted-foreground text-xs">
+              Payment method: Cash / Room Charge on delivery
+            </p>
+          )}
 
           {error ? (
             <p
@@ -147,10 +166,25 @@ export function OrderFoodModal({
               {error} — your cart is safe.
               <button
                 type="button"
-                onClick={submit}
+                onClick={async () => {
+                  setError(null);
+                  try {
+                    if (hasPendingPayment) {
+                      await retryPayment();
+                    } else {
+                      await submit();
+                    }
+                  } catch (retryErr) {
+                    setError(
+                      retryErr instanceof Error
+                        ? retryErr.message
+                        : "Retry failed",
+                    );
+                  }
+                }}
                 className="rounded-full font-semibold underline underline-offset-4"
               >
-                Retry
+                Retry payment
               </button>
             </p>
           ) : null}

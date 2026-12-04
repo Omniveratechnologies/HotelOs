@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { useMemo, useState } from "react";
+import { Link, Outlet, useNavigate } from "react-router";
 import { Sidebar } from "@hotelos/ui/components/Sidebar";
 
 import { useSidebarStore } from "@hotelos/stores";
-import { getStoredUser, clearAuth } from "@hotelos/api";
+import { getStoredUser, clearAuth, subscriptionsApi } from "@hotelos/api";
+import { useQuery, queryKeys } from "@hotelos/query";
 import { AppProviders } from "../providers/AppProviders.jsx";
 import {
   DASHBOARD_IDS,
@@ -129,7 +130,17 @@ const items = [
       />,
     ),
   },
-  // TODO: Pending route implementation in sub-admin router
+  {
+    label: "Outlets",
+    path: "/outlets",
+    icon: icon(
+      <path
+        d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+        fill="none"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
   {
     label: "Billing",
     path: "/billing",
@@ -223,6 +234,49 @@ function HotelShell() {
 
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const { data: subData, isLoading: subLoading } = useQuery({
+    queryKey: queryKeys.subscriptions.me(),
+    queryFn: () => subscriptionsApi.fetchMySubscription(),
+    retry: false,
+  });
+
+  const entitlements = subData?.entitlements || user?.entitlements;
+
+  const filteredItems = useMemo(() => {
+    const features = Array.isArray(entitlements?.features)
+      ? entitlements.features
+      : null;
+    // While the subscription is still loading, keep the full menu to avoid a
+    // flicker. Once loaded, a missing/empty feature list is treated as
+    // restrictive: gated modules are hidden instead of silently exposed.
+    if (!features && subLoading) return items;
+
+    const requiredFeatureFor = (path = "") => {
+      if (path.startsWith("/intelligence/pos")) return "pos_access";
+      if (path.startsWith("/intelligence/pms")) return "advanced_reports";
+      if (path.startsWith("/intelligence/bi")) return "advanced_reports";
+      if (path === "/intelligence/reports" || path === "/reports")
+        return "advanced_reports";
+      if (path === "/outlets") return "pos_access";
+      if (path === "/housekeeping") return "housekeeping";
+      return null;
+    };
+    const allowed = (path) => {
+      const req = requiredFeatureFor(path);
+      return !req || Boolean(features?.includes(req));
+    };
+
+    return items
+      .map((item) => {
+        if (!item.subMenu) return allowed(item.path) ? item : null;
+        const subMenu = item.subMenu.filter((child) => allowed(child.path));
+        if (!subMenu.length)
+          return allowed(item.path) ? { ...item, subMenu } : null;
+        return { ...item, subMenu };
+      })
+      .filter(Boolean);
+  }, [entitlements, subLoading]);
+
   const handleLogout = () => {
     setLoggingOut(true);
     clearAuth();
@@ -230,11 +284,23 @@ function HotelShell() {
     navigate("/login", { replace: true });
   };
 
+  const showPendingBanner =
+    entitlements &&
+    (entitlements.status === "PENDING_PAYMENT" ||
+      entitlements.status === "EXPIRED" ||
+      entitlements.status === "SUSPENDED");
+
   return (
     <div className="bg-background-50 flex min-h-screen">
       <Sidebar
-        items={items}
-        brand={{ title: "HotelOS" }}
+        items={filteredItems}
+        brand={{
+          title: "HotelOS",
+          subtitle:
+            entitlements?.pmsPlan?.name ||
+            entitlements?.posPlan?.name ||
+            undefined,
+        }}
         user={{ name: user?.name, role: user?.role }}
         onLogout={handleLogout}
         logoutLoading={loggingOut}
@@ -243,6 +309,21 @@ function HotelShell() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {showPendingBanner && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-6 py-2.5 text-xs font-medium text-amber-900">
+            <span>
+              {entitlements.status === "PENDING_PAYMENT"
+                ? "Your subscription payment is pending. Complete Cashfree checkout to unlock all features."
+                : `Your subscription is ${entitlements.status}. Renew to restore full property access.`}
+            </span>
+            <Link
+              to="/billing"
+              className="rounded-lg bg-amber-900 px-3 py-1 font-semibold text-white hover:bg-amber-800"
+            >
+              Go to Billing
+            </Link>
+          </div>
+        )}
         <Outlet />
       </div>
     </div>

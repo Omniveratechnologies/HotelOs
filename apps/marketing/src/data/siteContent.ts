@@ -13,7 +13,7 @@ export const ROUTES = {
   home: "/",
   login: "/login",
   pricing: "/pricing",
-  requestDemo: "#",
+  requestDemo: "/contact",
 
   pms: "/solutions/pms",
   pos: "/solutions/pos",

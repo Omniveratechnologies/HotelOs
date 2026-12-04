@@ -1,11 +1,14 @@
-import crypto from "crypto";
 import Order from "../models/Order.js";
 import FoodItem from "#/modules/food-items/models/FoodItem.js";
 import Room from "#/modules/rooms/models/Room.js";
 import Booking from "#/modules/bookings/models/Booking.js";
 import { ACTIVE_STAY_STATUSES } from "#/modules/bookings/constants.js";
 import User from "#/modules/users/models/User.js";
-import { getRazorpay } from "#/config/razorpay.js";
+import {
+  createHotelPaymentOrder,
+  getPublicPaymentConfig,
+  verifyHotelOrderPayment,
+} from "#/modules/billing/services/paymentGateway.service.js";
 import { orderDTO, staffOrderDTO } from "../dto/order.dto.js";
 import { emitToHotel, emitToGuest } from "#/shared/services/socket.service.js";
 import { SOCKET_EVENTS } from "#/config/socket-events.js";
@@ -24,6 +27,7 @@ function normalizeStatus(value) {
     served: "SERVED",
     Served: "SERVED",
     new: "NEW",
+    confirmed: "CONFIRMED",
     preparing: "PREPARING",
     ready: "READY",
     rejected: "REJECTED",
@@ -188,6 +192,36 @@ async function createLinkedBill(order, { tableId = null, roomId = null } = {}) {
   }
 }
 
+export const getGuestPaymentConfig = async (req, res) => {
+  try {
+    const config = await getPublicPaymentConfig(req.user.hotelId);
+    return res.status(200).json({ success: true, data: config });
+  } catch (error) {
+    logger.error(error, "Get guest payment config error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to load payment config" });
+  }
+};
+
+export const getTableOrderPaymentConfig = async (req, res) => {
+  try {
+    const hotelId = req.params.hotelId || req.session?.hotelId;
+    if (!hotelId || !/^[0-9a-fA-F]{24}$/.test(String(hotelId))) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Valid hotelId missing" });
+    }
+    const config = await getPublicPaymentConfig(hotelId);
+    return res.status(200).json({ success: true, data: config });
+  } catch (error) {
+    logger.error(error, "Get table order payment config error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to load payment config" });
+  }
+};
+
 export const createOrder = async (req, res) => {
   try {
     if (req.user.role === "GUEST") {
@@ -232,7 +266,7 @@ export const createOrder = async (req, res) => {
       };
     });
 
-    // COD orders: create directly, no Razorpay involved.
+    // COD orders: create directly, no online gateway involved.
     if (paymentMethod !== "ONLINE") {
       const order = await Order.create({
         guestId: req.user._id,
@@ -241,6 +275,7 @@ export const createOrder = async (req, res) => {
         items: orderItems,
         totalAmount,
         paymentMethod: "COD",
+        paymentGateway: "NONE",
         paymentStatus: "PENDING",
         status: "NEW",
       });
@@ -258,25 +293,7 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    // ONLINE orders: create a Razorpay order first, save our Order in PENDING
-    // payment state, and hand the frontend what it needs to open checkout.
-    let razorpayOrder;
-    try {
-      razorpayOrder = await getRazorpay().orders.create({
-        amount: Math.round(totalAmount * 100), // paise
-        currency: "INR",
-        receipt: `order_rcpt_${Date.now()}`,
-      });
-    } catch (error) {
-      if (error.code === "RAZORPAY_NOT_CONFIGURED") {
-        return res.status(503).json({
-          success: false,
-          message: error.message,
-        });
-      }
-      throw error;
-    }
-
+    // ONLINE orders: create order in DB first, then initialize per-hotel gateway (Cashfree or Razorpay)
     const order = await Order.create({
       guestId: req.user._id,
       hotelId: req.user.hotelId,
@@ -286,8 +303,40 @@ export const createOrder = async (req, res) => {
       paymentMethod: "ONLINE",
       paymentStatus: "PENDING",
       status: "NEW",
-      razorpayOrderId: razorpayOrder.id,
     });
+
+    let paymentPayload;
+    try {
+      paymentPayload = await createHotelPaymentOrder({
+        hotelId: req.user.hotelId,
+        orderId: order._id,
+        amount: totalAmount,
+        currency: "INR",
+        receipt: `order_rcpt_${order._id}`,
+        notifyUrl: `${process.env.PUBLIC_API_URL || "http://localhost:5001"}/api/v1/orders/webhook?hotelId=${req.user.hotelId}`,
+        customerDetails: {
+          customerId: req.user._id,
+          customerName: req.user.name,
+          customerEmail: req.user.email,
+          customerPhone: req.user.phone,
+        },
+      });
+    } catch (error) {
+      await Order.deleteOne({ _id: order._id });
+      if (error.code === "ONLINE_PAYMENT_NOT_CONFIGURED") {
+        return res.status(400).json({
+          success: false,
+          code: error.code,
+          message: error.message,
+        });
+      }
+      throw error;
+    }
+
+    order.paymentGateway = paymentPayload.gateway;
+    order.gatewayOrderId = paymentPayload.gatewayOrderId;
+    order.paymentSessionId = paymentPayload.paymentSessionId || null;
+    await order.save();
 
     await createLinkedBill(order, {
       roomId: req.currentBooking?.roomId ?? null,
@@ -297,15 +346,10 @@ export const createOrder = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Razorpay order created — complete payment to confirm",
+      message: "Payment order created — complete payment to confirm",
       data: {
         ...orderDTO(order),
-        razorpay: {
-          orderId: razorpayOrder.id,
-          amount: razorpayOrder.amount,
-          currency: razorpayOrder.currency,
-          keyId: process.env.RAZORPAY_KEY_ID,
-        },
+        payment: paymentPayload,
       },
     });
   } catch (error) {
@@ -321,44 +365,42 @@ export const verifyPayment = async (req, res) => {
   try {
     const {
       orderId,
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
+      gateway,
+      gatewayOrderId,
+      gatewayPaymentId,
+      gatewaySignature,
     } = req.validated.body;
 
-    if (
-      !orderId ||
-      !razorpay_order_id ||
-      !razorpay_payment_id ||
-      !razorpay_signature
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing payment verification fields",
-      });
-    }
-
     const order = await Order.findOne({ _id: orderId, guestId: req.user._id });
-    if (!order)
+    if (!order || order.gatewayOrderId !== gatewayOrderId) {
       return res
         .status(404)
         .json({ success: false, message: "Order not found" });
+    }
 
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
+    const result = await verifyHotelOrderPayment({
+      hotelId: req.user.hotelId,
+      gateway,
+      gatewayOrderId,
+      gatewayPaymentId,
+      gatewaySignature,
+    });
 
-    if (expectedSignature !== razorpay_signature) {
-      order.paymentStatus = "FAILED";
+    if (!result.verified) {
+      // Gateway status may still be propagating. Keep the order payable rather
+      // than incorrectly marking a successful payment as failed.
+      order.paymentStatus = "PENDING";
       await order.save();
-      return res
-        .status(400)
-        .json({ success: false, message: "Payment verification failed" });
+      return res.status(400).json({
+        success: false,
+        code: "PAYMENT_PENDING",
+        message: result.reason || "Payment is still processing",
+      });
     }
 
     order.paymentStatus = "PAID";
-    order.razorpayPaymentId = razorpay_payment_id;
+    order.status = "CONFIRMED";
+    order.gatewayPaymentId = result.gatewayPaymentId;
     await order.save();
 
     await Bill.updateOne(
@@ -571,25 +613,6 @@ export const createTableOrder = async (req, res) => {
 
     const gst = subtotal * 0.05;
     const totalAmount = subtotal - discount + gst;
-    let razorpayOrder = null;
-
-    if (paymentMode === "PAY_NOW") {
-      try {
-        razorpayOrder = await getRazorpay().orders.create({
-          amount: Math.round(totalAmount * 100),
-          currency: "INR",
-          receipt: `table_order_${Date.now()}`,
-        });
-      } catch (error) {
-        if (error.code === "RAZORPAY_NOT_CONFIGURED") {
-          return res.status(503).json({
-            success: false,
-            message: error.message,
-          });
-        }
-        throw error;
-      }
-    }
 
     const order = await Order.create({
       hotelId,
@@ -606,10 +629,42 @@ export const createTableOrder = async (req, res) => {
       notes,
       orderType: orderType || "DINE_IN",
       paymentMethod: paymentMode === "PAY_NOW" ? "ONLINE" : "COD",
+      paymentGateway: "NONE",
       paymentStatus: "PENDING",
       status: "NEW",
-      razorpayOrderId: razorpayOrder?.id,
     });
+
+    let paymentPayload = null;
+    if (paymentMode === "PAY_NOW") {
+      try {
+        paymentPayload = await createHotelPaymentOrder({
+          hotelId,
+          orderId: order._id,
+          amount: totalAmount,
+          currency: "INR",
+          receipt: `table_order_${order._id}`,
+          notifyUrl: `${process.env.PUBLIC_API_URL || "http://localhost:5001"}/api/v1/orders/webhook?hotelId=${hotelId}`,
+          customerDetails: {
+            customerId: session?._id || `guest_${order._id}`,
+            customerName: "Dining Guest",
+          },
+        });
+        order.paymentGateway = paymentPayload.gateway;
+        order.gatewayOrderId = paymentPayload.gatewayOrderId;
+        order.paymentSessionId = paymentPayload.paymentSessionId || null;
+        await order.save();
+      } catch (error) {
+        await Order.deleteOne({ _id: order._id });
+        if (error.code === "ONLINE_PAYMENT_NOT_CONFIGURED") {
+          return res.status(400).json({
+            success: false,
+            code: error.code,
+            message: error.message,
+          });
+        }
+        throw error;
+      }
+    }
 
     emitToHotel(hotelId, SOCKET_EVENTS.ORDER_UPDATED, orderDTO(order));
 
@@ -617,21 +672,12 @@ export const createTableOrder = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: razorpayOrder
-        ? "Razorpay order created — complete payment to confirm"
+      message: paymentPayload
+        ? "Payment order created — complete payment to confirm"
         : "Order placed successfully",
       data: {
         ...orderDTO(order),
-        ...(razorpayOrder
-          ? {
-              razorpay: {
-                orderId: razorpayOrder.id,
-                amount: razorpayOrder.amount,
-                currency: razorpayOrder.currency,
-                keyId: process.env.RAZORPAY_KEY_ID,
-              },
-            }
-          : {}),
+        ...(paymentPayload ? { payment: paymentPayload } : {}),
       },
     });
   } catch (error) {
@@ -671,8 +717,15 @@ export const markPaymentFailed = async (req, res) => {
       }
     }
 
-    // Set paymentStatus to FAILED, but keep order status as NEW so it remains
-    // active and eligible for retry or Cash on Delivery settlement.
+    // Never downgrade an already-paid order. Only record a failure while the
+    // payment is genuinely outstanding, and keep the order status as NEW so it
+    // remains eligible for retry or Cash on Delivery settlement.
+    if (order.paymentStatus === "PAID") {
+      return res.status(409).json({
+        success: false,
+        message: "Payment has already been recorded for this order",
+      });
+    }
     order.paymentStatus = "FAILED";
     await order.save();
 
@@ -774,26 +827,15 @@ export const verifyTableOrderPayment = async (req, res) => {
   try {
     const {
       orderId,
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
+      gateway,
+      gatewayOrderId,
+      gatewayPaymentId,
+      gatewaySignature,
     } = req.validated.body;
-
-    if (
-      !orderId ||
-      !razorpay_order_id ||
-      !razorpay_payment_id ||
-      !razorpay_signature
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing payment verification fields",
-      });
-    }
 
     const order = await Order.findById(orderId);
 
-    if (!order || order.razorpayOrderId !== razorpay_order_id) {
+    if (!order || order.gatewayOrderId !== gatewayOrderId) {
       return res
         .status(404)
         .json({ success: false, message: "Order not found" });
@@ -818,23 +860,28 @@ export const verifyTableOrderPayment = async (req, res) => {
       }
     }
 
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
+    const result = await verifyHotelOrderPayment({
+      hotelId: order.hotelId,
+      gateway,
+      gatewayOrderId,
+      gatewayPaymentId,
+      gatewaySignature,
+    });
 
-    if (expectedSignature !== razorpay_signature) {
-      order.paymentStatus = "FAILED";
+    if (!result.verified) {
+      order.paymentStatus = "PENDING";
       await order.save();
 
-      return res
-        .status(400)
-        .json({ success: false, message: "Payment verification failed" });
+      return res.status(400).json({
+        success: false,
+        code: "PAYMENT_PENDING",
+        message: result.reason || "Payment is still processing",
+      });
     }
 
     order.paymentStatus = "PAID";
     order.status = "CONFIRMED";
-    order.razorpayPaymentId = razorpay_payment_id;
+    order.gatewayPaymentId = result.gatewayPaymentId;
     await order.save();
 
     await Bill.updateOne(
@@ -1250,6 +1297,7 @@ export const updateOrder = async (req, res) => {
 
 const ALLOWED_TRANSITIONS = {
   NEW: ["PREPARING", "REJECTED", "CANCELLED"],
+  CONFIRMED: ["PREPARING", "REJECTED", "CANCELLED"],
   PREPARING: ["READY", "CANCELLED"],
   READY: ["READY_TO_SERVE", "CANCELLED"],
   READY_TO_SERVE: ["SERVED", "CANCELLED"],

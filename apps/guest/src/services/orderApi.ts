@@ -1,11 +1,19 @@
 import { apiRequest } from "./apiClient";
-import type { Order, RazorpayOrderResponse } from "@/types/guest-dashboard";
+import type {
+  Order,
+  OrderPaymentResponse,
+  PublicPaymentConfig,
+} from "@/types/guest-dashboard";
+
+export async function fetchPaymentConfig(): Promise<PublicPaymentConfig> {
+  return apiRequest<PublicPaymentConfig>("/orders/payment-config");
+}
 
 export async function placeOrder(
   items: { foodItemId: string; quantity: number }[],
   paymentMethod: "COD" | "ONLINE",
-): Promise<RazorpayOrderResponse> {
-  return apiRequest<RazorpayOrderResponse>("/orders", {
+): Promise<OrderPaymentResponse> {
+  return apiRequest<OrderPaymentResponse>("/orders", {
     method: "POST",
     body: JSON.stringify({ items, paymentMethod }),
   });
@@ -13,9 +21,10 @@ export async function placeOrder(
 
 export async function verifyPayment(payload: {
   orderId: string;
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
+  gateway: "CASHFREE" | "RAZORPAY";
+  gatewayOrderId: string;
+  gatewayPaymentId?: string;
+  gatewaySignature?: string;
 }): Promise<Order> {
   return apiRequest<Order>("/orders/verify-payment", {
     method: "POST",

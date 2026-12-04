@@ -66,10 +66,23 @@ export const router = createBrowserRouter([
                 ),
               },
               {
-                path: "/subscriptions",
+                path: "/plans",
+                lazy: lazyPage(
+                  () => import("../features/subscriptions/pages/PlansPage.jsx"),
+                ),
+              },
+              {
+                path: "/offers",
                 lazy: lazyPage(
                   () =>
-                    import("../features/subscriptions/pages/SubscriptionsPage.jsx"),
+                    import("../features/subscriptions/pages/OffersPage.jsx"),
+                ),
+              },
+              {
+                path: "/invoices",
+                lazy: lazyPage(
+                  () =>
+                    import("../features/subscriptions/pages/InvoicesPage.jsx"),
                 ),
               },
               {

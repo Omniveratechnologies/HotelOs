@@ -4,35 +4,43 @@
  * Every action requires a reason and goes through a confirmation dialog that
  * shows the full order details before the mutation is executed.
  */
-const Actions = {
-  NEW: {
-    buttons: [
-      {
-        label: "Accept order",
-        nextStatus: "PREPARING",
-        variant: "primary",
-        confirmTitle: "Accept this order?",
-        confirmMessage:
-          "The order will move to PREPARING and the kitchen will start it.",
-      },
-      {
-        label: "Reject order",
-        nextStatus: "REJECTED",
-        variant: "danger",
-        confirmTitle: "Reject this order?",
-        confirmMessage:
-          "The order will be marked REJECTED. A reason is required.",
-      },
-      {
-        label: "Cancel order",
-        nextStatus: "CANCELLED",
-        variant: "dangerGhost",
-        confirmTitle: "Cancel this order?",
-        confirmMessage:
-          "Use this when the customer cancels. A reason is required.",
-      },
-    ],
+const openOrderButtons = [
+  {
+    label: "Accept order",
+    nextStatus: "PREPARING",
+    variant: "primary",
+    confirmTitle: "Accept this order?",
+    confirmMessage:
+      "The order will move to PREPARING and the kitchen will start it.",
   },
+  {
+    label: "Reject order",
+    nextStatus: "REJECTED",
+    variant: "danger",
+    confirmTitle: "Reject this order?",
+    confirmMessage: "The order will be marked REJECTED. A reason is required.",
+  },
+  {
+    label: "Cancel order",
+    nextStatus: "CANCELLED",
+    variant: "dangerGhost",
+    confirmTitle: "Cancel this order?",
+    confirmMessage: "Use this when the customer cancels. A reason is required.",
+  },
+];
+
+const cancelButton = {
+  label: "Cancel order",
+  nextStatus: "CANCELLED",
+  variant: "dangerGhost",
+  confirmTitle: "Cancel this order?",
+  confirmMessage: "Use this when the customer cancels. A reason is required.",
+};
+
+const Actions = {
+  NEW: { buttons: openOrderButtons },
+  // Paid orders become CONFIRMED and follow the same kitchen actions as NEW.
+  CONFIRMED: { buttons: openOrderButtons },
   PREPARING: {
     buttons: [
       {
@@ -42,14 +50,7 @@ const Actions = {
         confirmTitle: "Mark this order ready?",
         confirmMessage: "The order will move to READY for pickup/serving.",
       },
-      {
-        label: "Cancel order",
-        nextStatus: "CANCELLED",
-        variant: "dangerGhost",
-        confirmTitle: "Cancel this order?",
-        confirmMessage:
-          "Use this when the customer cancels. A reason is required.",
-      },
+      cancelButton,
     ],
   },
   READY: {
@@ -61,14 +62,7 @@ const Actions = {
         confirmTitle: "Send this order for serving?",
         confirmMessage: "The order will move to READY TO SERVE.",
       },
-      {
-        label: "Cancel order",
-        nextStatus: "CANCELLED",
-        variant: "dangerGhost",
-        confirmTitle: "Cancel this order?",
-        confirmMessage:
-          "Use this when the customer cancels. A reason is required.",
-      },
+      cancelButton,
     ],
   },
   "READY TO SERVE": {
@@ -80,14 +74,7 @@ const Actions = {
         confirmTitle: "Mark this order served?",
         confirmMessage: "This completes the order. A reason is required.",
       },
-      {
-        label: "Cancel order",
-        nextStatus: "CANCELLED",
-        variant: "dangerGhost",
-        confirmTitle: "Cancel this order?",
-        confirmMessage:
-          "Use this when the customer cancels. A reason is required.",
-      },
+      cancelButton,
     ],
   },
   SERVED: { buttons: [] },

@@ -54,9 +54,12 @@ const envSchema = z.object({
   R2_BUCKET_NAME: optionalString(),
   R2_URL_TTL_SECONDS: z.coerce.number().default(900),
 
-  // Razorpay (Optional)
-  RAZORPAY_KEY_ID: optionalString(),
-  RAZORPAY_KEY_SECRET: optionalString(),
+  // Cashfree PG (Platform SaaS Subscriptions)
+  CASHFREE_APP_ID: optionalString(),
+  CASHFREE_SECRET_KEY: optionalString(),
+  CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  CASHFREE_WEBHOOK_SECRET: optionalString(),
+  CASHFREE_API_VERSION: z.string().default("2026-01-01"),
 
   // Email / SMTP (Optional)
   EMAIL_HOST: optionalString(),
@@ -142,8 +145,13 @@ export const env = {
     bucketName: parsed.R2_BUCKET_NAME,
     urlTtlSeconds: parsed.R2_URL_TTL_SECONDS,
   },
-  razorpayKeyId: parsed.RAZORPAY_KEY_ID,
-  razorpayKeySecret: parsed.RAZORPAY_KEY_SECRET,
+  cashfree: {
+    appId: parsed.CASHFREE_APP_ID,
+    secretKey: parsed.CASHFREE_SECRET_KEY,
+    env: parsed.CASHFREE_ENV,
+    webhookSecret: parsed.CASHFREE_WEBHOOK_SECRET,
+    apiVersion: parsed.CASHFREE_API_VERSION,
+  },
   email: {
     host: parsed.EMAIL_HOST,
     port: parsed.EMAIL_PORT,

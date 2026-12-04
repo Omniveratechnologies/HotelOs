@@ -26,8 +26,10 @@ import bookingRoutes from "#/modules/bookings/index.js";
 import dashboardRoutes from "#/modules/dashboard/index.js";
 import roomRoutes from "#/modules/rooms/index.js";
 import guestRoutes from "#/modules/guests/index.js";
+import leadRoutes from "#/modules/leads/index.js";
 import foodItemRoutes from "#/modules/food-items/index.js";
 import { orderRouter, kitchenOrdersRouter } from "#/modules/orders/index.js";
+import { handleHotelPaymentWebhook } from "#/modules/orders/controllers/orderWebhook.controller.js";
 import serviceRequestRoutes from "#/modules/service-requests/index.js";
 import channelManagerRoutes from "#/modules/channel-manager/index.js";
 import {
@@ -56,6 +58,10 @@ import holidayRoutes from "#/modules/holiday/index.js";
 import staffReportsRoutes from "#/modules/staff-reports/index.js";
 import manageStaffDashboardRoutes from "./modules/managestaff-dashboard/index.js";
 import faceRecognitionRoutes from "#/modules/face-recognition/routes/faceRecogintion.routes.js";
+import subscriptionRoutes, {
+  handleCashfreeWebhook,
+} from "#/modules/subscriptions/index.js";
+import outletRoutes from "#/modules/outlets/index.js";
 
 const app = express();
 
@@ -74,12 +80,27 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          "https://sdk.cashfree.com",
+          "https://checkout.razorpay.com",
+        ],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", "data:", "https:"],
         connectSrc: [
           "'self'",
+          "https://sandbox.cashfree.com",
+          "https://api.cashfree.com",
+          "https://api.razorpay.com",
           ...(env.socketCorsOrigins?.split(",").filter(Boolean) || []),
+        ],
+        frameSrc: [
+          "'self'",
+          "https://sdk.cashfree.com",
+          "https://sandbox.cashfree.com",
+          "https://api.cashfree.com",
+          "https://api.razorpay.com",
+          "https://checkout.razorpay.com",
         ],
       },
     },
@@ -136,11 +157,26 @@ app.use(
       ) {
         callback(null, true);
       } else {
-        callback(new Error("Not allowed by CORS"));
+        const err = new Error("Not allowed by CORS");
+        err.statusCode = 403;
+        err.code = "CORS_NOT_ALLOWED";
+        callback(err);
       }
     },
     credentials: true,
   }),
+);
+
+// Cashfree raw-body webhook (must be mounted before express.json)
+app.post(
+  "/api/v1/subscriptions/webhook",
+  express.raw({ type: "application/json" }),
+  handleCashfreeWebhook,
+);
+app.post(
+  "/api/v1/orders/webhook",
+  express.raw({ type: "application/json" }),
+  handleHotelPaymentWebhook,
 );
 
 app.use(express.json({ limit: "5mb" }));
@@ -189,6 +225,9 @@ app.get("/api/v1/version", (req, res) => {
   });
 });
 
+app.use("/api/v1/leads", leadRoutes);
+app.use("/api/v1/subscriptions", subscriptionRoutes);
+app.use("/api/v1/outlets", outletRoutes);
 app.use("/api/v1/hotels", hotelRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
@@ -229,10 +268,17 @@ app.use("/api/v1/manageStaffDashboard", manageStaffDashboardRoutes);
 app.use("/api/v1/faces", faceRecognitionRoutes);
 
 app.use((err, req, res, _next) => {
-  logger.error(err, "Unhandled application error");
-  res.status(500).json({
+  const status =
+    err?.statusCode && err.statusCode >= 400 && err.statusCode < 600
+      ? err.statusCode
+      : 500;
+  if (status >= 500) {
+    logger.error(err, "Unhandled application error");
+  }
+  res.status(status).json({
     success: false,
-    message: "Internal server error",
+    ...(err?.code ? { code: err.code } : {}),
+    message: status < 500 ? err.message : "Internal server error",
   });
 });
 

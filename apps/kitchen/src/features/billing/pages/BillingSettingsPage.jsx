@@ -55,11 +55,14 @@ const defaults = {
     roomCharge: true,
     splitPayment: true,
     complimentary: false,
-    gateway: "Razorpay",
+    gateway: "NONE",
     enableUpi: true,
     enableCardPayments: true,
     enableNetBanking: true,
     enableWallet: true,
+    cashfreeAppId: "",
+    cashfreeSecretKey: "",
+    cashfreeEnv: "sandbox",
     razorpayKeyId: "",
     razorpayKeySecret: "",
   },
@@ -140,7 +143,11 @@ export default function BillingSettings() {
 
   async function save() {
     try {
-      await updateBillingSettings(settings);
+      // Kitchen staff can view (masked) gateway config but only the property
+      // owner may change where guest payments are routed.
+      const payload = { ...settings };
+      delete payload.paymentSettings;
+      await updateBillingSettings(payload);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (e) {
@@ -255,64 +262,101 @@ export default function BillingSettings() {
           )}
 
           {tab === "paymentSettings" && (
-            <div className="space-y-4">
-              <div className="grid gap-2 sm:grid-cols-2">
-                {[
-                  "cash",
-                  "upi",
-                  "card",
-                  "netBanking",
-                  "wallet",
-                  "roomCharge",
-                  "splitPayment",
-                  "complimentary",
-                ].map((key) => (
-                  <Toggle
-                    key={key}
-                    label={key}
-                    checked={!!pay[key]}
-                    onChange={(v) => patch(key, v)}
-                  />
-                ))}
-              </div>
-              <label className="block text-xs">
-                Payment Gateway
-                <select
-                  className={css}
-                  value={pay.gateway}
-                  onChange={(e) => patch("gateway", e.target.value)}
-                >
-                  <option>Razorpay</option>
-                  <option>Cash Only</option>
-                </select>
-              </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {[
-                  "enableUpi",
-                  "enableCardPayments",
-                  "enableNetBanking",
-                  "enableWallet",
-                ].map((key) => (
-                  <Toggle
-                    key={key}
-                    label={key}
-                    checked={!!pay[key]}
-                    onChange={(v) => patch(key, v)}
-                  />
-                ))}
-              </div>
-              <Field
-                label="Razorpay Key ID"
-                value={pay.razorpayKeyId}
-                onChange={(v) => patch("razorpayKeyId", v)}
-              />
-              <Field
-                label="Razorpay Key Secret"
-                type="password"
-                value={pay.razorpayKeySecret}
-                onChange={(v) => patch("razorpayKeySecret", v)}
-              />
-            </div>
+            <>
+              <p className="text-brand-500 text-xs">
+                Gateway credentials are owner-only. View here; change them in
+                the Sub-Admin Billing page.
+              </p>
+              <fieldset disabled className="space-y-4">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    "cash",
+                    "upi",
+                    "card",
+                    "netBanking",
+                    "wallet",
+                    "roomCharge",
+                    "splitPayment",
+                    "complimentary",
+                  ].map((key) => (
+                    <Toggle
+                      key={key}
+                      label={key}
+                      checked={!!pay[key]}
+                      onChange={(v) => patch(key, v)}
+                    />
+                  ))}
+                </div>
+                <label className="block text-xs">
+                  Payment Gateway
+                  <select
+                    className={css}
+                    value={pay.gateway}
+                    onChange={(e) => patch("gateway", e.target.value)}
+                  >
+                    <option value="NONE">None (Cash / Offline Only)</option>
+                    <option value="CASHFREE">Cashfree</option>
+                    <option value="RAZORPAY">Razorpay</option>
+                  </select>
+                </label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    "enableUpi",
+                    "enableCardPayments",
+                    "enableNetBanking",
+                    "enableWallet",
+                  ].map((key) => (
+                    <Toggle
+                      key={key}
+                      label={key}
+                      checked={!!pay[key]}
+                      onChange={(v) => patch(key, v)}
+                    />
+                  ))}
+                </div>
+                {pay.gateway === "CASHFREE" && (
+                  <>
+                    <Field
+                      label="Cashfree App ID"
+                      value={pay.cashfreeAppId || ""}
+                      onChange={(v) => patch("cashfreeAppId", v)}
+                    />
+                    <Field
+                      label="Cashfree Secret Key"
+                      type="password"
+                      value={pay.cashfreeSecretKey || ""}
+                      onChange={(v) => patch("cashfreeSecretKey", v)}
+                    />
+                    <label className="block text-xs">
+                      Cashfree Environment
+                      <select
+                        className={css}
+                        value={pay.cashfreeEnv || "sandbox"}
+                        onChange={(e) => patch("cashfreeEnv", e.target.value)}
+                      >
+                        <option value="sandbox">Sandbox</option>
+                        <option value="production">Production</option>
+                      </select>
+                    </label>
+                  </>
+                )}
+                {pay.gateway === "RAZORPAY" && (
+                  <>
+                    <Field
+                      label="Razorpay Key ID"
+                      value={pay.razorpayKeyId || ""}
+                      onChange={(v) => patch("razorpayKeyId", v)}
+                    />
+                    <Field
+                      label="Razorpay Key Secret"
+                      type="password"
+                      value={pay.razorpayKeySecret || ""}
+                      onChange={(v) => patch("razorpayKeySecret", v)}
+                    />
+                  </>
+                )}
+              </fieldset>
+            </>
           )}
 
           {tab === "taxSettings" && (

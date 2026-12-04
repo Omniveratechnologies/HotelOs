@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import CtaBanner from "@/components/marketing/CtaBanner";
-import SectionHeading from "@/components/marketing/SectionHeading";
 import { ROUTES } from "@/data/siteContent";
 import useSiteImages from "@/hooks/useSiteImages";
 import ComparisonTable from "./_components/ComparisonTable";
 import CustomPricingSection from "./_components/CustomPricingSection";
 import FaqAccordion from "./_components/FaqAccordion";
+import PricingCatalogClient from "./_components/PricingCatalogClient";
 import PricingHero from "./_components/PricingHero";
-import PricingPlanCard from "./_components/PricingPlanCard";
 import {
+  COMMERCIAL_RULES,
   COMPARISON_COLUMNS,
   COMPARISON_ROWS,
   CUSTOM_POINTS,
   DEFAULT_IMAGES,
   FAQ_ITEMS,
   HERO_BADGES,
-  PMS_FEATURES,
-  POS_FEATURES,
 } from "./_data/pricingData";
 
 export const metadata: Metadata = {
   title: "Pricing Plans - HotelOS & Nexus Solutions",
   description:
-    "Transparent pricing for hotels and restaurants. Fixed plans with all features included or custom packages tailored to your scale.",
+    "HotelOS fixed-price software subscriptions (Starter, Growth, Enterprise, POS) without devices, and Nexus custom solutions with hardware devices included.",
 };
 
 export default function PricingPage() {
@@ -33,11 +31,10 @@ export default function PricingPage() {
       <PricingHero
         tag="Pricing"
         title={[
-          { text: "Simple Plans." },
-          { text: "Complete Hospitality", accent: true },
-          { text: "Solutions." },
+          { text: "HotelOS Software." },
+          { text: "Nexus With Devices.", accent: true },
         ]}
-        description="Choose the right solution for your hotel or restaurant. Transparent pricing, no hidden charges."
+        description="HotelOS offers fixed-price software subscriptions without physical devices. Nexus offers custom-priced packages with hardware devices included."
         badges={HERO_BADGES}
         image={{
           src: images.hero,
@@ -45,65 +42,32 @@ export default function PricingPage() {
         }}
       />
 
-      <section className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10">
-        <SectionHeading
-          theme="gold"
-          title="Our Products & Pricing"
-          subtitle="All plans include full features. Choose the product that fits your business."
-        />
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <PricingPlanCard
-            tone="blue"
-            icon="bed"
-            title="HotelOS PMS"
-            tag="Fixed Pricing"
-            description="Complete hotel property management system with all features included."
-            price={{
-              currency: "₹",
-              amount: "4,999",
-              unit: "/ property / month",
-            }}
-            note="All features included • No hidden charges"
-            features={PMS_FEATURES}
-            cta={{ label: "Get Started", to: ROUTES.requestDemo }}
-          />
-          <PricingPlanCard
-            tone="gold"
-            icon="utensils"
-            title="HotelOS POS"
-            tag="Fixed Pricing"
-            description="Complete restaurant POS system with all features included."
-            price={{ currency: "₹", amount: "2,999", unit: "/ outlet / month" }}
-            note="All features included • No hidden charges"
-            features={POS_FEATURES}
-            cta={{ label: "Get Started", to: ROUTES.requestDemo }}
-          />
-        </div>
-      </section>
+      <PricingCatalogClient />
 
       <CustomPricingSection
-        chip="X Factor"
-        title="Nexus POS & Nexus PMS"
-        subtitle="Flexible pricing based on your business needs."
-        description="Nexus POS and Nexus PMS come under X Factor. Get a custom quote based on your requirements, number of outlets / properties and integrations."
+        chip="With Devices • Custom Quote"
+        title="Nexus PMS & Nexus POS"
+        subtitle="Complete hardware-and-software solutions tailored to your property."
+        description="Unlike standard HotelOS subscriptions, Nexus packages include physical devices (workstations, POS terminals, printers, KDS, housekeeping tablets, network equipment) along with custom integrations and dedicated onboarding."
         points={CUSTOM_POINTS}
         cta={{ label: "Request Custom Quote", to: ROUTES.requestDemo }}
         cards={[
           {
-            icon: "utensils",
-            title: "Nexus POS",
-            tag: "Custom Pricing",
-            description: "Smart restaurant POS for modern businesses.",
-            image: { src: images.nexusPos, label: "Nexus POS" },
+            icon: "bed",
+            title: "Nexus PMS",
+            tag: "Custom Quote • With Devices",
+            description:
+              "Front Desk Workstation, Monitor, Printers, Housekeeping Tablets & Network Equipment.",
+            image: { src: images.nexusPms, label: "Nexus PMS" },
             cta: { label: "Get Custom Quote", to: ROUTES.requestDemo },
           },
           {
-            icon: "bed",
-            title: "Nexus PMS",
-            tag: "Custom Pricing",
-            description: "Advanced hotel PMS for growing properties.",
-            image: { src: images.nexusPms, label: "Nexus PMS" },
+            icon: "utensils",
+            title: "Nexus POS",
+            tag: "Custom Quote • With Devices",
+            description:
+              "POS Terminal / Touchscreen, Receipt Printer, Kitchen Printer or KDS, Cash Drawer & Network Equipment.",
+            image: { src: images.nexusPos, label: "Nexus POS" },
             cta: { label: "Get Custom Quote", to: ROUTES.requestDemo },
           },
         ]}
@@ -111,21 +75,30 @@ export default function PricingPage() {
 
       <ComparisonTable
         title="Quick Comparison"
-        subtitle="Find the right product for your hotel or restaurant."
+        subtitle="HotelOS (Software Without Devices) vs. Nexus (Custom Software + Devices)."
         columns={COMPARISON_COLUMNS}
         rows={COMPARISON_ROWS}
       />
 
+      <section className="mx-auto max-w-[1400px] px-6 py-8 lg:px-10">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+          <h3 className="text-base font-bold text-slate-900">
+            Important Commercial Rules
+          </h3>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600">
+            {COMMERCIAL_RULES.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <FaqAccordion title="Frequently Asked Questions" items={FAQ_ITEMS} />
 
       <CtaBanner
-        theme="gold"
-        showBackground={false}
-        title="Not sure which plan is right for you?"
-        description="Talk to our team and get a personalized recommendation."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
-        secondaryCta={{ label: "Contact Sales", to: ROUTES.requestDemo }}
-        checks={["Free Consultation", "Custom Pricing", "Dedicated Support"]}
+        title="Ready to launch with HotelOS or Nexus?"
+        description="Subscribe directly via Cashfree or request a custom Nexus hardware + software quotation."
+        primaryCta={{ label: "Get Started", to: ROUTES.requestDemo }}
       />
     </>
   );

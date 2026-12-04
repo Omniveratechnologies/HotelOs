@@ -70,13 +70,24 @@ const orderSchema = new mongoose.Schema(
       default: "COD",
     },
 
-    // Razorpay payment details
-    razorpayOrderId: {
+    // Per-hotel online payment gateway details (Cashfree or Razorpay)
+    paymentGateway: {
+      type: String,
+      enum: ["NONE", "CASHFREE", "RAZORPAY"],
+      default: "NONE",
+    },
+
+    gatewayOrderId: {
       type: String,
       default: null,
     },
 
-    razorpayPaymentId: {
+    gatewayPaymentId: {
+      type: String,
+      default: null,
+    },
+
+    paymentSessionId: {
       type: String,
       default: null,
     },
@@ -106,6 +117,7 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: [
         "NEW",
+        "CONFIRMED",
         "PREPARING",
         "READY",
         "READY_TO_SERVE",

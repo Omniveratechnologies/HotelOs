@@ -38,7 +38,9 @@ const NewOrders = () => {
     fetchOrders();
   }, [ORDERS_API]);
 
-  const newOrders = orders.filter((order) => order.status === "NEW");
+  const newOrders = orders.filter((order) =>
+    ["NEW", "CONFIRMED"].includes(order.status),
+  );
 
   return (
     <div className="bg-background-50 text-brand-900 relative h-screen overflow-hidden">

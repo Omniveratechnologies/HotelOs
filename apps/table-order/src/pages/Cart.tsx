@@ -6,7 +6,7 @@ import { useCart } from "../context/useCart";
 import { useSession } from "../context/useSession";
 import { useOrders } from "../context/useOrders";
 import { api } from "../services/api";
-import { openRazorpayCheckout } from "../services/razorpayCheckout";
+import { openPaymentCheckout } from "../services/paymentCheckout";
 import type { FoodItem, PaymentMode, UpsellSuggestion } from "../types";
 
 export default function Cart() {
@@ -34,9 +34,26 @@ export default function Cart() {
     { id: string; name: string; type: string; value: number }[]
   >([]);
   const [paymentMode, setPaymentMode] = useState<PaymentMode | "">("");
+  const [onlinePaymentEnabled, setOnlinePaymentEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!hotelId) return;
+    api
+      .getTableOrderPaymentConfig(hotelId)
+      .then((cfg) =>
+        setOnlinePaymentEnabled(Boolean(cfg?.onlinePaymentEnabled)),
+      )
+      .catch(() => setOnlinePaymentEnabled(false));
+  }, [hotelId]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [paymentFailure, setPaymentFailure] = useState(false);
+  const [lastPayment, setLastPayment] = useState<{
+    orderId: string;
+    payment: NonNullable<
+      Awaited<ReturnType<typeof api.createOrder>>["payment"]
+    >;
+  } | null>(null);
   const [suggestions, setSuggestions] = useState<UpsellSuggestion[]>([]);
   const [menu, setMenu] = useState<FoodItem[]>([]);
 
@@ -133,6 +150,65 @@ export default function Cart() {
     if (window.confirm("Clear all items from your cart?")) clearCart();
   }
 
+  async function runPaymentCheckout(
+    orderId: string,
+    payment: NonNullable<
+      Awaited<ReturnType<typeof api.createOrder>>["payment"]
+    >,
+  ) {
+    return openPaymentCheckout({
+      gateway: payment.gateway,
+      gatewayOrderId: payment.gatewayOrderId,
+      paymentSessionId: payment.paymentSessionId,
+      environment: payment.environment,
+      keyId: payment.keyId,
+      amount: payment.amount,
+      currency: payment.currency,
+      onSuccess: async (verification) => {
+        let verified = false;
+        for (let attempt = 0; attempt < 3 && !verified; attempt += 1) {
+          try {
+            await api.verifyTableOrderPayment({ orderId, ...verification });
+            verified = true;
+          } catch (verifyErr) {
+            if (attempt === 2) throw verifyErr;
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+          }
+        }
+        setLastPayment(null);
+        setPaymentFailure(false);
+        clearCart();
+        navigate(`../order/${orderId}`);
+      },
+      onDismiss: async () => {
+        // The order was already saved; do NOT recreate it on retry.
+        setPaymentFailure(true);
+        setError(
+          "You cancelled the payment. Your order was saved — retry the same payment or pay cash at your table.",
+        );
+      },
+      onError: (message) => {
+        setPaymentFailure(true);
+        setError(
+          `Payment failed: ${message}. Your order was saved — retry the same payment or pay cash at your table.`,
+        );
+      },
+    });
+  }
+
+  async function retryPayment() {
+    if (!lastPayment) {
+      setPaymentFailure(false);
+      return;
+    }
+    setError("");
+    try {
+      await runPaymentCheckout(lastPayment.orderId, lastPayment.payment);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Payment retry failed");
+    }
+  }
+
   async function submit() {
     if (!paymentMode) return;
     setBusy(true);
@@ -141,8 +217,14 @@ export default function Cart() {
       // Ensure physical presence verification & valid session before submitting order
       await ensureAuthenticatedSession();
 
+      // Stable per-cart key: retrying never creates a duplicate order.
       const idempotencyKey =
-        "ord_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        "ord_" +
+        hotelId +
+        "_" +
+        tableId +
+        "_" +
+        items.map((item) => `${item.foodItemId}:${item.quantity}`).join("_");
 
       const order = await api.createOrder(
         {
@@ -166,28 +248,9 @@ export default function Cart() {
         `table-order:last-order:${hotelId}:${tableId}`,
         order.id,
       );
-      if (paymentMode === "PAY_NOW" && order.razorpay) {
-        openRazorpayCheckout({
-          keyId: order.razorpay.keyId,
-          amount: order.razorpay.amount,
-          currency: order.razorpay.currency,
-          orderId: order.razorpay.orderId,
-          onSuccess: async (response) => {
-            await api.verifyTableOrderPayment({
-              orderId: order.id,
-              ...response,
-            });
-            clearCart();
-            navigate(`../order/${order.id}`);
-          },
-          onDismiss: async () => {
-            // Dismissing checkout window leaves order pending so guest can retry or switch payment mode
-            setPaymentFailure(true);
-            setError(
-              "Payment window closed. Your order was saved and can be completed or paid via cash at your table.",
-            );
-          },
-        });
+      if (paymentMode === "PAY_NOW" && order.payment) {
+        setLastPayment({ orderId: order.id, payment: order.payment });
+        await runPaymentCheckout(order.id, order.payment);
       } else {
         clearCart();
         navigate(`../order/${order.id}`);
@@ -200,7 +263,13 @@ export default function Cart() {
   }
 
   const modes: [PaymentMode, string, string][] = [
-    ["PAY_NOW", "Pay Now", "Secure online payment"],
+    ...(onlinePaymentEnabled
+      ? ([["PAY_NOW", "Pay Now", "Secure online payment"]] as [
+          PaymentMode,
+          string,
+          string,
+        ][])
+      : []),
     ["COD", "Cash on Delivery", "Pay at your table"],
     ["PAY_LATER", "Pay After Billing", "Settle when you ask for the bill"],
   ];
@@ -603,12 +672,23 @@ export default function Cart() {
           >
             <h2 id="payment-failed-title">Payment not completed</h2>
             <p>
-              Your payment was cancelled, so your order was not placed. Your
-              cart is still available if you want to try again.
+              {lastPayment
+                ? "Your order was placed and saved. Retry the same payment or choose cash at your table — no duplicate order will be created."
+                : "Your order could not be placed. Please try again."}
             </p>
-            <button onClick={() => setPaymentFailure(false)}>
-              Try payment again
-            </button>
+            <div className="cv2-modal-actions">
+              {lastPayment && (
+                <button onClick={retryPayment}>Retry same payment</button>
+              )}
+              <button
+                onClick={() => {
+                  setPaymentFailure(false);
+                  setPaymentMode("COD");
+                }}
+              >
+                Pay cash at table
+              </button>
+            </div>
           </section>
         </div>
       )}

@@ -87,7 +87,7 @@ src/
 │   ├── models.js           Central Mongoose schema registry (workers & server)
 │   ├── redis.js            Redis client for BullMQ queues & workers
 │   ├── r2.js               Cloudflare R2 (presigned URLs)
-│   └── razorpay.js         Razorpay client (lazy-init)
+│   └── cashfree.js         Cashfree PG SDK v6 client (SaaS + per-hotel)
 │
 ├── workers/                BullMQ asynchronous job workers
 │   ├── index.js            Worker process runner & queue reconciliation
@@ -982,15 +982,15 @@ Response DTO: `{ id, name, description, price, category, isAvailable }`.
 Guest-facing endpoints (GUEST role only) plus staff-facing endpoints
 (`SUB_ADMIN`, `RECEPTIONIST`) that power the front-desk realtime board.
 
-| Method | Endpoint                 | Auth | Roles                   | Description                   |
-| ------ | ------------------------ | ---- | ----------------------- | ----------------------------- |
-| POST   | `/orders`                | Yes  | GUEST                   | Create an order (COD/ONLINE)  |
-| POST   | `/orders/verify-payment` | Yes  | GUEST                   | Verify Razorpay payment       |
-| GET    | `/orders`                | Yes  | GUEST                   | List my orders                |
-| GET    | `/orders/:id`            | Yes  | GUEST                   | Get a specific order          |
-| GET    | `/orders/staff`          | Yes  | SUB_ADMIN, RECEPTIONIST | List all orders for the hotel |
-| POST   | `/orders/desk`           | Yes  | SUB_ADMIN, RECEPTIONIST | Place a COD order for a room  |
-| PATCH  | `/orders/:id/status`     | Yes  | SUB_ADMIN, RECEPTIONIST | Update order status           |
+| Method | Endpoint                 | Auth | Roles                   | Description                      |
+| ------ | ------------------------ | ---- | ----------------------- | -------------------------------- |
+| POST   | `/orders`                | Yes  | GUEST                   | Create an order (COD/ONLINE)     |
+| POST   | `/orders/verify-payment` | Yes  | GUEST                   | Verify Cashfree/Razorpay payment |
+| GET    | `/orders`                | Yes  | GUEST                   | List my orders                   |
+| GET    | `/orders/:id`            | Yes  | GUEST                   | Get a specific order             |
+| GET    | `/orders/staff`          | Yes  | SUB_ADMIN, RECEPTIONIST | List all orders for the hotel    |
+| POST   | `/orders/desk`           | Yes  | SUB_ADMIN, RECEPTIONIST | Place a COD order for a room     |
+| PATCH  | `/orders/:id/status`     | Yes  | SUB_ADMIN, RECEPTIONIST | Update order status              |
 
 **Create order** (`POST /orders`):
 
@@ -1004,7 +1004,7 @@ Guest-facing endpoints (GUEST role only) plus staff-facing endpoints
 }
 ```
 
-For `ONLINE` payments, the response includes Razorpay checkout details.
+For `ONLINE` payments, the response includes per-hotel gateway checkout details (`Cashfree` or `Razorpay`, if configured by the hotel).
 For `COD` orders, the order is created immediately.
 
 Response DTO: `{ id, items, totalAmount, paymentMethod, paymentStatus, status, createdAt, updatedAt }`.
@@ -1646,7 +1646,7 @@ Implemented and documented:
   self-service profile and Do Not Disturb
 - Dashboard stats (rooms, guests, occupancy, staff, activity)
 - Food items management
-- Guest orders (COD + Razorpay online payments)
+- Guest orders (COD + per-hotel Cashfree/Razorpay online payments) and SaaS subscriptions (Cashfree PG)
 - Kitchen-facing order display and status updates
 - Service requests (amenity, housekeeping, restaurant, reception, maintenance)
 - Structured logging (Pino) + automatic HTTP request logging (pino-http) and

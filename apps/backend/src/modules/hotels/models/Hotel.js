@@ -113,6 +113,23 @@ const hotelSchema = new mongoose.Schema(
       default: null,
     },
 
+    planCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: null,
+    },
+
+    // Groups properties belonging to the same owner so maxProperties can be
+    // enforced. Defaults to the owner's email during onboarding.
+    ownerKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
+
     // Maps this hotel to Aiosell's property identifier (hotelCode in API
     // payloads). Set by SUPER_ADMIN during channel manager onboarding.
     aiosellHotelCode: { type: String, trim: true, default: null },

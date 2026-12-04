@@ -2,7 +2,8 @@ import React, { useMemo, useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { Sidebar } from "@hotelos/ui/components/Sidebar";
 import { useSidebarStore } from "@hotelos/stores";
-import { clearAuth, getStoredUser } from "@hotelos/api";
+import { clearAuth, getStoredUser, subscriptionsApi } from "@hotelos/api";
+import { useQuery, queryKeys } from "@hotelos/query";
 import Chatbot from "../../features/chat/components/Chatbot.jsx";
 import { AppProviders } from "../providers/AppProviders.jsx";
 import { useHotelOS } from "../../hooks/useHotelOS.js";
@@ -402,6 +403,42 @@ function DashboardShell() {
   const [logoutLoading, setLogoutLoading] = useState(false);
 
   const user = useMemo(() => getStoredUser() || {}, []);
+
+  const { data: subData, isLoading: subLoading } = useQuery({
+    queryKey: queryKeys.subscriptions.me(),
+    queryFn: () => subscriptionsApi.fetchMySubscription(),
+    retry: false,
+    enabled: !user?.entitlements,
+  });
+  const entitlements = subData?.entitlements || user?.entitlements;
+
+  const visibleItems = useMemo(() => {
+    const features = Array.isArray(entitlements?.features)
+      ? entitlements.features
+      : null;
+    if (subLoading) return items;
+
+    const requiredFor = (item) => {
+      if (item.id === "food" || item.id === "operations") return "pos_access";
+      if (item.id === "housekeeping" && item.path) return "housekeeping";
+      if (item.id === "reports") return "advanced_reports";
+      return null;
+    };
+    const allowed = (item) => {
+      const req = requiredFor(item);
+      return !req || Boolean(features?.includes(req));
+    };
+
+    return items
+      .map((item) => {
+        if (!item.subMenu) return allowed(item) ? item : null;
+        const subMenu = item.subMenu.filter(allowed);
+        if (!subMenu.length) return allowed(item) ? { ...item, subMenu } : null;
+        return { ...item, subMenu };
+      })
+      .filter(Boolean);
+  }, [entitlements, subLoading]);
+
   const hotelName = stats?.hotelName || "Grand Residency";
   const pendingRequests = serviceRequests.filter(
     (r) => r.status === "requested",
@@ -444,7 +481,7 @@ function DashboardShell() {
   return (
     <div className="bg-background-50 flex min-h-screen">
       <Sidebar
-        items={items.map((item) => {
+        items={visibleItems.map((item) => {
           if (item.id === "housekeeping") {
             return Object.assign({}, item, {
               badge: pendingRequests || undefined,

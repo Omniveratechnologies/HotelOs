@@ -18,6 +18,7 @@ import {
 } from "#/shared/services/audit.service.js";
 import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
+import { getHotelEntitlements } from "#/modules/subscriptions/services/entitlement.service.js";
 import { compare } from "bcryptjs";
 
 /**
@@ -301,6 +302,10 @@ export const login = async (req, res) => {
       correlationId: req.id,
     });
 
+    const entitlements = user.hotelId
+      ? await getHotelEntitlements(user.hotelId)
+      : null;
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -317,6 +322,7 @@ export const login = async (req, res) => {
           bookingStatus,
           reservationNo,
           mustChangePassword: user.mustChangePassword,
+          entitlements,
         },
       },
     });

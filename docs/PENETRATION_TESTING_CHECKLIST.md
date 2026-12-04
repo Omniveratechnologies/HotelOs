@@ -219,12 +219,12 @@ This checklist verifies that HotelOS addresses all OWASP Top 10 2021 vulnerabili
 
 ### Implemented Controls
 
-| Control                    | Implementation                                        | Status |
-| -------------------------- | ----------------------------------------------------- | ------ |
-| No user-controlled URLs    | No fetch/axios with user input                        | ✅     |
-| Outbound request allowlist | Only configured external services (Razorpay, Aiosell) | ✅     |
-| Network segmentation       | Private subnets, no direct internet access            | ✅     |
-| DNS pinning                | Not applicable (no dynamic DNS)                       | N/A    |
+| Control                    | Implementation                                                            | Status |
+| -------------------------- | ------------------------------------------------------------------------- | ------ |
+| No user-controlled URLs    | No fetch/axios with user input                                            | ✅     |
+| Outbound request allowlist | Only configured external services (Cashfree, per-hotel Razorpay, Aiosell) | ✅     |
+| Network segmentation       | Private subnets, no direct internet access                                | ✅     |
+| DNS pinning                | Not applicable (no dynamic DNS)                                           | N/A    |
 
 ### Test Cases
 
@@ -239,7 +239,7 @@ This checklist verifies that HotelOS addresses all OWASP Top 10 2021 vulnerabili
 ### Data Protection
 
 - [ ] Guest PII encrypted at rest (AES-256-GCM)
-- [ ] Credit card data not stored (PCI DSS via Razorpay)
+- [ ] Card data never touches our servers (hosted checkout via Cashfree/per-hotel Razorpay)
 - [ ] Backup encryption with separate keys
 - [ ] Data retention policies enforced
 
