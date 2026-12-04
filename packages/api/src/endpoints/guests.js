@@ -21,14 +21,15 @@ export const getDocumentUploadUrls = async (files) => {
  * @returns {Promise<void>}
  */
 export const uploadToR2 = async (uploadUrl, file) => {
+  const contentType = file.type || "image/png";
   const response = await fetch(uploadUrl, {
     method: "PUT",
-    headers: { "Content-Type": file.type },
+    headers: { "Content-Type": contentType },
     body: file,
   });
 
   if (!response.ok) {
-    throw new Error("Failed to upload document");
+    throw new Error("Unable to upload document image. Please try again.");
   }
 };
 

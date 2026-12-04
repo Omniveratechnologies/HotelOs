@@ -326,8 +326,11 @@ export default function RoomModal({
                     icon={PlusCircle}
                     onClick={() => {
                       onClose?.();
+                      const typeCode = (room.roomCode || room.type || "")
+                        .toLowerCase()
+                        .trim();
                       navigate(
-                        `/reservations/new?roomId=${room.id}${room.roomCode ? `&roomTypeCode=${room.roomCode}` : ""}`,
+                        `/reservations/new?roomId=${room.id}${typeCode ? `&roomTypeCode=${typeCode}` : ""}`,
                       );
                     }}
                     disabled={saving || unverified}

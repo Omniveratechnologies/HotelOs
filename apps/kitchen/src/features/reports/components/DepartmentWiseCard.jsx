@@ -13,9 +13,9 @@ const DepartmentWiseCard = ({ departments }) => {
   return (
     <section
       aria-label="Department wise attendance"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         Department Wise Attendance
       </h2>
 
@@ -23,16 +23,16 @@ const DepartmentWiseCard = ({ departments }) => {
         {(departments || []).map((dept) => (
           <li
             key={dept._id || dept.name}
-            className="flex items-center gap-2 text-[11px] text-gray-300"
+            className="text-surface-600 flex items-center gap-2 text-[11px]"
           >
             <span className="w-24 shrink-0 truncate" title={dept.name}>
               {dept.name}
             </span>
-            <span className="w-5 shrink-0 text-right text-gray-400">
+            <span className="text-surface-600 w-5 shrink-0 text-right">
               {dept.total}
             </span>
             <div
-              className="flex h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#1f1f1f]"
+              className="flex h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white"
               title={PARTS.map(([key, label]) => `${label}: ${dept[key]}`).join(
                 " · ",
               )}
@@ -57,16 +57,18 @@ const DepartmentWiseCard = ({ departments }) => {
           </li>
         ))}
         {departments && !departments.length && (
-          <li className="py-3 text-center text-xs text-gray-500">
+          <li className="text-surface-600 py-3 text-center text-xs">
             No attendance for this date.
           </li>
         )}
         {!departments && (
-          <li className="py-3 text-center text-xs text-gray-500">Loading...</li>
+          <li className="text-surface-600 py-3 text-center text-xs">
+            Loading...
+          </li>
         )}
       </ul>
 
-      <div className="mt-3 flex flex-wrap gap-3 text-[10px] text-gray-500">
+      <div className="text-surface-600 mt-3 flex flex-wrap gap-3 text-[10px]">
         {PARTS.map(([key, label, color]) => (
           <span key={key} className="inline-flex items-center gap-1">
             <span

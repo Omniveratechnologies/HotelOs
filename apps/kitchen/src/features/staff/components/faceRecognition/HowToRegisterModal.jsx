@@ -33,14 +33,14 @@ const HowToRegisterModal = ({ open, onClose }) => {
       <ol className="space-y-3">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="flex gap-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-semibold text-white">
+            <span className="bg-primary-500 text-brand-900 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold">
               {i + 1}
             </span>
             <span>
-              <span className="block text-xs font-medium text-white">
+              <span className="text-brand-900 block text-xs font-medium">
                 {title}
               </span>
-              <span className="block text-[11px] text-gray-400">{text}</span>
+              <span className="text-surface-600 block text-[11px]">{text}</span>
             </span>
           </li>
         ))}

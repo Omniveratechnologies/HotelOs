@@ -1,4 +1,4 @@
-import FormField from "@/components/ui/FormField";
+import FormField from "@/components/FormField.jsx";
 
 const SupplierForm = ({ formData, setFormData }) => {
   const handleChange = (e) => {
@@ -13,8 +13,8 @@ const SupplierForm = ({ formData, setFormData }) => {
   return (
     <div className="p-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-gray-800 bg-[#0b1117] p-5">
-          <h2 className="mb-4 text-sm font-semibold text-white">
+        <div className="border-surface-200 bg-background-50 rounded-xl border p-5">
+          <h2 className="text-brand-900 mb-4 text-sm font-semibold">
             Basic Information
           </h2>
 
@@ -107,8 +107,10 @@ const SupplierForm = ({ formData, setFormData }) => {
         </div>
 
         <div className="space-y-5">
-          <div className="rounded-xl border border-gray-800 bg-[#0b1117] p-5">
-            <h2 className="mb-4 text-sm font-semibold text-white">Address</h2>
+          <div className="border-surface-200 bg-background-50 rounded-xl border p-5">
+            <h2 className="text-brand-900 mb-4 text-sm font-semibold">
+              Address
+            </h2>
 
             <div className="space-y-4">
               <FormField
@@ -155,8 +157,8 @@ const SupplierForm = ({ formData, setFormData }) => {
             </div>
           </div>
           \
-          <div className="rounded-xl border border-gray-800 bg-[#0b1117] p-5">
-            <h2 className="mb-4 text-sm font-semibold text-white">
+          <div className="border-surface-200 bg-background-50 rounded-xl border p-5">
+            <h2 className="text-brand-900 mb-4 text-sm font-semibold">
               Other Details
             </h2>
 

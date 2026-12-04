@@ -1,18 +1,17 @@
-import { FiX } from "react-icons/fi";
-
+import { X as FiX } from "lucide-react";
 const SuppliersViewModal = ({ supplier, onClose }) => {
   if (!supplier) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-2xl rounded-xl border border-gray-800 bg-[#111111] shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+    <div className="bg-background-100/60 fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div className="border-surface-200 bg-background-100 w-full max-w-2xl rounded-xl border shadow-xl">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-brand-900 text-base font-semibold">
               Supplier Details
             </h2>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="text-surface-600 mt-1 text-xs">
               View supplier information
             </p>
           </div>
@@ -20,7 +19,7 @@ const SuppliersViewModal = ({ supplier, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
           >
             <FiX size={18} />
           </button>
@@ -44,7 +43,7 @@ const SuppliersViewModal = ({ supplier, onClose }) => {
           <DetailItem label="Status" value={supplier.status} />
 
           <div className="sm:col-span-2">
-            <p className="mb-1 text-[11px] text-gray-500">
+            <p className="text-surface-600 mb-1 text-[11px]">
               Categories Supplied
             </p>
 
@@ -53,21 +52,21 @@ const SuppliersViewModal = ({ supplier, onClose }) => {
                 supplier.categories.map((category) => (
                   <span
                     key={category}
-                    className="rounded-md bg-gray-800 px-2.5 py-1 text-xs text-gray-300"
+                    className="bg-background-100 text-surface-600 rounded-md px-2.5 py-1 text-xs"
                   >
                     {category}
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-gray-500">-</span>
+                <span className="text-surface-600 text-xs">-</span>
               )}
             </div>
           </div>
 
           <div className="sm:col-span-2">
-            <p className="mb-1 text-[11px] text-gray-500">Address</p>
+            <p className="text-surface-600 mb-1 text-[11px]">Address</p>
 
-            <p className="text-sm text-gray-300">
+            <p className="text-surface-600 text-sm">
               {[
                 supplier.address,
                 supplier.city,
@@ -87,11 +86,11 @@ const SuppliersViewModal = ({ supplier, onClose }) => {
           />
         </div>
 
-        <div className="flex justify-end border-t border-gray-800 px-5 py-4">
+        <div className="border-surface-200 flex justify-end border-t px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-gray-700 px-4 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-800 hover:text-white"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md border px-4 py-2 text-xs font-medium transition"
           >
             Close
           </button>
@@ -104,9 +103,9 @@ const SuppliersViewModal = ({ supplier, onClose }) => {
 const DetailItem = ({ label, value }) => {
   return (
     <div>
-      <p className="mb-1 text-[11px] text-gray-500">{label}</p>
+      <p className="text-surface-600 mb-1 text-[11px]">{label}</p>
 
-      <p className="text-sm text-gray-200">{value || "-"}</p>
+      <p className="text-surface-600 text-sm">{value || "-"}</p>
     </div>
   );
 };

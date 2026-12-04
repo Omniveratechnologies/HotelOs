@@ -1,25 +1,20 @@
 import { X } from "lucide-react";
 import { EMPTY_OBJECT } from "@/constants/defaults.js";
+import { idOf } from "./billingUiHelpers.js";
 
-export function Page({ title, action, children }) {
+export function Page({ action, children }) {
   return (
-    <main className="min-h-full space-y-5 bg-[#07131f] p-4 text-slate-100 md:p-6">
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs font-semibold tracking-[.22em] text-emerald-400 uppercase">
-            Billing
-          </p>
-          <h1 className="mt-1 text-2xl font-bold">{title}</h1>
-        </div>
-        {action}
-      </div>
+    <main className="bg-background-50 text-brand-900 min-h-full space-y-5 p-4 md:p-6">
+      {action && (
+        <div className="flex flex-wrap justify-end gap-2">{action}</div>
+      )}
       {children}
     </main>
   );
 }
 export function Notice({ text, onClose }) {
   return text ? (
-    <div className="flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+    <div className="flex items-center justify-between rounded-lg border border-red-500/30 bg-rose-600/10 p-3 text-sm text-rose-600">
       {text}
       <button onClick={onClose} title="Dismiss" className="cursor-pointer">
         <X size={16} />
@@ -29,9 +24,9 @@ export function Notice({ text, onClose }) {
 }
 export function Card({ title, value, detail, icon = "•" }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <div className="border-surface-200 rounded-xl border bg-white p-4">
       <div className="flex items-start justify-between">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-500/15 text-emerald-300">
+        <span className="bg-primary-500/15 text-primary-600 grid h-8 w-8 place-items-center rounded-lg">
           {icon}
         </span>
         <span className="text-right">
@@ -46,7 +41,7 @@ export function Card({ title, value, detail, icon = "•" }) {
 }
 export function Panel({ title, children, onClose }) {
   return (
-    <aside className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <aside className="border-surface-200 rounded-xl border bg-white p-4">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
         {onClose && (
@@ -61,7 +56,7 @@ export function Panel({ title, children, onClose }) {
 }
 export function Table({ columns, rows, onRow, empty = "No records found." }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+    <div className="border-surface-200 bg-background-100/60 max-w-full scrollbar-thin overflow-x-auto rounded-xl border">
       <table className="w-full min-w-[760px] text-left text-xs">
         <thead className="text-[10px] tracking-wide text-slate-500 uppercase">
           <tr>
@@ -77,7 +72,7 @@ export function Table({ columns, rows, onRow, empty = "No records found." }) {
             <tr
               key={idOf(row) || index}
               onClick={() => onRow?.(row)}
-              className={`border-t border-slate-800 ${onRow ? "cursor-pointer hover:bg-slate-800/50" : ""}`}
+              className={`border-surface-200 border-t ${onRow ? "hover:bg-background-100/50 cursor-pointer" : ""}`}
             >
               {columns.map((column) => (
                 <td className="p-3" key={column.key}>
@@ -98,10 +93,10 @@ export function Table({ columns, rows, onRow, empty = "No records found." }) {
 }
 export function Tabs({ values, current, onChange, labels = EMPTY_OBJECT }) {
   return (
-    <div className="flex gap-1 overflow-x-auto border-b border-slate-800">
+    <div className="border-surface-200 flex gap-1 overflow-x-auto border-b">
       {values.map((value) => (
         <button
-          className={`cursor-pointer border-b-2 px-3 py-3 text-xs whitespace-nowrap ${current === value ? "border-emerald-400 text-emerald-400" : "border-transparent text-slate-500"}`}
+          className={`cursor-pointer border-b-2 px-3 py-3 text-xs whitespace-nowrap ${current === value ? "text-primary-600 border-emerald-400" : "border-transparent text-slate-500"}`}
           onClick={() => onChange(value)}
           key={value}
         >

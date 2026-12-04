@@ -22,13 +22,13 @@ export const ShiftPill = ({ shift, className = "" }) => {
 };
 
 const TONES = {
-  ON_DUTY: "bg-green-500/10 text-green-400 border-green-500/30",
-  SCHEDULED: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-  COMPLETED: "bg-gray-700/40 text-gray-300 border-gray-600/40",
-  MISSED: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
-  ABSENT: "bg-red-500/10 text-red-400 border-red-500/30",
-  ACTIVE: "bg-green-500/10 text-green-400 border-green-500/30",
-  INACTIVE: "bg-gray-700/40 text-gray-400 border-gray-600/40",
+  ON_DUTY: "bg-primary-500/10 text-primary-600 border-green-500/30",
+  SCHEDULED: "bg-blue-500/10 text-brand-700 border-blue-500/30",
+  COMPLETED: "bg-background-100/40 text-surface-600 border-surface-200/40",
+  MISSED: "bg-primary-500/10 text-primary-600 border-yellow-500/30",
+  ABSENT: "bg-rose-600/10 text-rose-600 border-red-500/30",
+  ACTIVE: "bg-primary-500/10 text-primary-600 border-green-500/30",
+  INACTIVE: "bg-background-100/40 text-surface-600 border-surface-200/40",
 };
 const LABELS = {
   ON_DUTY: "On Duty",

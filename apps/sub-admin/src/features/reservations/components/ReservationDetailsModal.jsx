@@ -153,21 +153,31 @@ export default function ReservationDetailsModal({
                   className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-xs"
                 >
                   <span className="truncate font-medium text-gray-700">
-                    📄 {doc.filename || `Document ${idx + 1}`}
-                    {doc.docType ? ` (${doc.docType})` : ""}
+                    📄 {doc.idType || `Document ${idx + 1}`}
+                    {doc.idNumber ? ` · ${doc.idNumber}` : ""}
                   </span>
-                  {doc.url ? (
-                    <a
-                      href={doc.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary-500 hover:text-primary-600 font-semibold"
-                    >
-                      View / Download
-                    </a>
-                  ) : (
-                    <span className="text-gray-400">Stored</span>
-                  )}
+                  <span className="flex shrink-0 gap-3">
+                    {doc.frontUrl ? (
+                      <a
+                        href={doc.frontUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary-500 hover:text-primary-600 font-semibold"
+                      >
+                        Front
+                      </a>
+                    ) : null}
+                    {doc.backUrl ? (
+                      <a
+                        href={doc.backUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary-500 hover:text-primary-600 font-semibold"
+                      >
+                        Back
+                      </a>
+                    ) : null}
+                  </span>
                 </div>
               ))}
             </div>

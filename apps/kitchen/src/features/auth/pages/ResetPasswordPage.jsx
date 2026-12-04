@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   getResetPasswordAccounts,
   resetPassword,
@@ -137,25 +137,25 @@ export default function ResetPasswordPage() {
   const showAccountSelection = Boolean(selectionToken && !activeToken);
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#0f0f0f] px-6 text-white">
+    <div className="bg-background-50 text-brand-900 relative flex min-h-screen items-center justify-center px-6">
       {/* Brand Header */}
       <div className="absolute top-8 left-8 flex items-center gap-2.5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20">
+        <span className="bg-primary-500/20 flex h-9 w-9 items-center justify-center rounded-full">
           <svg viewBox="0 0 24 24" fill="#f59e0b" className="h-4 w-4">
             <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
           </svg>
         </span>
         <span className="text-xl font-semibold tracking-wide">
-          Food<span className="text-amber-500">Hub</span>
+          Food<span className="text-primary-600">Hub</span>
         </span>
       </div>
 
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1a1a] px-8 py-10 shadow-xl">
+      <div className="border-surface-200 w-full max-w-md rounded-2xl border bg-white px-8 py-10 shadow-xl">
         <h1 className="mb-1 text-2xl font-semibold">
           {showAccountSelection ? "Select Account" : "Reset Password"}
         </h1>
 
-        <p className="mb-8 text-sm text-white/60">
+        <p className="text-brand-900/60 mb-8 text-sm">
           {showAccountSelection
             ? "Choose which account you would like to reset password for:"
             : selectedAccountName
@@ -164,13 +164,13 @@ export default function ResetPasswordPage() {
         </p>
 
         {error && (
-          <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <div className="mb-5 rounded-lg border border-red-500/30 bg-rose-600/10 px-4 py-3 text-sm text-rose-600">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mb-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
+          <div className="bg-primary-500/10 text-primary-600 mb-5 rounded-lg border border-emerald-500/30 px-4 py-3 text-sm">
             {success}
           </div>
         )}
@@ -178,11 +178,11 @@ export default function ResetPasswordPage() {
         {showAccountSelection ? (
           <div>
             {accountsLoading ? (
-              <div className="py-8 text-center text-sm text-white/50">
+              <div className="text-brand-900/50 py-8 text-center text-sm">
                 Loading accounts...
               </div>
             ) : accounts.length === 0 ? (
-              <div className="py-4 text-center text-sm text-white/50">
+              <div className="text-brand-900/50 py-4 text-center text-sm">
                 No accounts available for selection.
               </div>
             ) : (
@@ -195,8 +195,8 @@ export default function ResetPasswordPage() {
                         key={acc.username}
                         className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-all ${
                           isSelected
-                            ? "border-amber-500 bg-amber-500/10 shadow-xs"
-                            : "border-white/10 hover:border-white/20"
+                            ? "bg-primary-500/10 border-amber-500 shadow-xs"
+                            : "border-surface-200 hover:border-white/20"
                         }`}
                       >
                         <input
@@ -205,17 +205,17 @@ export default function ResetPasswordPage() {
                           value={acc.username}
                           checked={isSelected}
                           onChange={() => setSelectedUsername(acc.username)}
-                          className="mt-1 text-amber-500 focus:ring-amber-500"
+                          className="text-primary-600 mt-1 focus:ring-amber-500"
                         />
                         <div className="flex-1">
-                          <div className="font-semibold text-white">
+                          <div className="text-brand-900 font-semibold">
                             {acc.hotelName}
                           </div>
-                          <div className="text-sm font-medium text-amber-400">
+                          <div className="text-primary-600 text-sm font-medium">
                             @{acc.username}
                           </div>
                           {acc.name && (
-                            <div className="mt-0.5 text-xs text-white/50">
+                            <div className="text-brand-900/50 mt-0.5 text-xs">
                               {acc.name}
                             </div>
                           )}
@@ -228,7 +228,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading || !selectedUsername}
-                  className="mt-4 w-full rounded-xl bg-amber-500 px-5 py-3 font-medium text-[#0f0f0f] transition-colors hover:bg-amber-400 disabled:opacity-60"
+                  className="bg-primary-500 text-brand-900 hover:bg-primary-600 mt-4 w-full rounded-xl px-5 py-3 font-medium transition-colors disabled:opacity-60"
                 >
                   {loading ? "Continuing..." : "Continue to Reset Password"}
                 </button>
@@ -238,7 +238,7 @@ export default function ResetPasswordPage() {
         ) : (
           <div>
             {!activeToken && !error && (
-              <div className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div className="mb-5 rounded-lg border border-red-500/30 bg-rose-600/10 px-4 py-3 text-sm text-rose-600">
                 Invalid or missing password reset link.
               </div>
             )}
@@ -247,7 +247,7 @@ export default function ResetPasswordPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-1.5 block text-sm font-medium text-white/80"
+                  className="text-brand-900/80 mb-1.5 block text-sm font-medium"
                 >
                   New Password
                 </label>
@@ -259,14 +259,14 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-white/15 bg-[#0f0f0f] px-4 py-2.5 text-white transition-colors outline-none focus:border-amber-500"
+                  className="border-surface-200 bg-background-50 text-brand-900 focus:border-primary-400 w-full rounded-lg border px-4 py-2.5 transition-colors outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-1.5 block text-sm font-medium text-white/80"
+                  className="text-brand-900/80 mb-1.5 block text-sm font-medium"
                 >
                   Confirm New Password
                 </label>
@@ -278,14 +278,14 @@ export default function ResetPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-white/15 bg-[#0f0f0f] px-4 py-2.5 text-white transition-colors outline-none focus:border-amber-500"
+                  className="border-surface-200 bg-background-50 text-brand-900 focus:border-primary-400 w-full rounded-lg border px-4 py-2.5 transition-colors outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || !activeToken}
-                className="w-full rounded-xl bg-amber-500 px-5 py-3 font-medium text-[#0f0f0f] transition-colors hover:bg-amber-400 disabled:opacity-60"
+                className="bg-primary-500 text-brand-900 hover:bg-primary-600 w-full rounded-xl px-5 py-3 font-medium transition-colors disabled:opacity-60"
               >
                 {loading ? "Resetting..." : "Reset Password"}
               </button>
@@ -296,7 +296,7 @@ export default function ResetPasswordPage() {
         <div className="mt-6 text-center">
           <Link
             to="/login"
-            className="text-sm font-medium text-white/60 transition-colors hover:text-amber-400"
+            className="text-brand-900/60 hover:text-primary-600 text-sm font-medium transition-colors"
           >
             Back to Login
           </Link>

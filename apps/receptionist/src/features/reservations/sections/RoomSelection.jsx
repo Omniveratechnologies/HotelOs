@@ -16,13 +16,23 @@ import { ToggleRow } from "@hotelos/ui/components";
  */
 export function RoomSelection({
   preferSpecific,
+  preferSpecificRoom,
   onToggle,
-  rooms,
+  onPreferSpecificRoomChange,
+  rooms = [],
   value,
+  selectedRoomId,
   onChange,
+  onSelectRoom,
   roomsLoading = false,
   disabled = false,
+  error,
 }) {
+  const isPrefer = Boolean(preferSpecific ?? preferSpecificRoom);
+  const handleToggle = onToggle || onPreferSpecificRoomChange;
+  const selectedId = value ?? selectedRoomId ?? "";
+  const handleChange = onChange || onSelectRoom;
+
   return (
     <div className="border-surface-200 rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -31,18 +41,18 @@ export function RoomSelection({
         </span>
         <ToggleRow
           label="Prefer specific room"
-          checked={preferSpecific}
-          onChange={onToggle}
+          checked={isPrefer}
+          onChange={handleToggle}
           disabled={disabled}
         />
       </div>
       <div className="mt-3">
-        {preferSpecific ? (
+        {isPrefer ? (
           <select
             aria-label="Room number"
-            value={value || ""}
+            value={selectedId}
             disabled={disabled || roomsLoading}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => handleChange?.(e.target.value)}
             className="text-brand-900 focus:border-primary-500 focus:ring-primary-500/15 h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm transition outline-none focus:ring-2 disabled:bg-gray-50 disabled:text-gray-500"
           >
             <option value="">
@@ -65,6 +75,9 @@ export function RoomSelection({
           />
         )}
       </div>
+      {error && (
+        <p className="mt-1.5 text-xs font-medium text-rose-500">{error}</p>
+      )}
     </div>
   );
 }

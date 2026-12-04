@@ -1,6 +1,8 @@
+import {
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+} from "lucide-react";
 import { useMemo, useState } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
 import Avatar from "@/components/ui/Avatar.jsx";
 import Pagination from "@/components/ui/Pagination.jsx";
 import Table from "@/components/ui/Table.jsx";
@@ -25,11 +27,11 @@ import { useAsyncData } from "@/hooks/useAsyncData.js";
 const PAGE_SIZE = 10;
 
 const STATE_TEXT = {
-  OFF: ["Off", "text-gray-400 border-gray-700"],
-  LEAVE: ["Leave", "text-yellow-300 border-yellow-500/30 bg-yellow-500/10"],
+  OFF: ["Off", "text-surface-600 border-surface-200"],
+  LEAVE: ["Leave", "text-primary-600 border-yellow-500/30 bg-primary-500/10"],
   HOLIDAY: ["Holiday", "text-blue-300 border-blue-500/30 bg-blue-500/10"],
-  WEEKLY_OFF: ["Weekly off", "text-gray-500 border-gray-800"],
-  UNASSIGNED: ["Not set", "text-gray-600 border-gray-800 border-dashed"],
+  WEEKLY_OFF: ["Weekly off", "text-surface-600 border-surface-200"],
+  UNASSIGNED: ["Not set", "text-surface-600 border-surface-200 border-dashed"],
 };
 
 const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
@@ -41,13 +43,10 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
   const to = addDays(from, 6);
   const today = localToday();
 
-  const { data: departments } = useAsyncData(
-    async (signal) => {
-      const res = await request("/staffManagement/departments", { signal });
-      return res.data || [];
-    },
-    [],
-  );
+  const { data: departments } = useAsyncData(async (signal) => {
+    const res = await request("/staffManagement/departments", { signal });
+    return res.data || [];
+  }, []);
 
   const { data, loading } = useAsyncData(
     async (signal) => {
@@ -74,10 +73,10 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
           <div className="flex items-center gap-2.5">
             <Avatar src={row.staff.photoUrl} name={row.staff.name} size={30} />
             <div className="text-left leading-tight">
-              <p className="text-[13px] font-semibold text-white">
+              <p className="text-brand-900 text-[13px] font-semibold">
                 {row.staff.name}
               </p>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-surface-600 text-[10px]">
                 {row.department?.name ?? row.staff.staffCode}
               </p>
             </div>
@@ -124,7 +123,7 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
               onClick={click}
               aria-label={label}
               data-cell={`${row.staff.staffCode}|${date}`}
-              className={`rounded-md border px-2 py-1 text-[11px] whitespace-nowrap transition hover:bg-[#1a1a1a] ${tone}`}
+              className={`rounded-md border px-2 py-1 text-[11px] whitespace-nowrap transition hover:bg-white ${tone}`}
             >
               {text}
             </button>
@@ -143,10 +142,10 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
   return (
     <section
       aria-label="Staff schedule"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <h2 className="mr-auto text-sm font-semibold text-white">
+        <h2 className="text-brand-900 mr-auto text-sm font-semibold">
           Week of {formatShort(from)} – {formatShort(to)}
         </h2>
         <input
@@ -180,7 +179,7 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
             type="button"
             aria-label="Previous week"
             onClick={() => move(-7)}
-            className="rounded-md border border-gray-700 p-2 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="border-surface-200 text-surface-600 hover:text-brand-900 rounded-md border p-2 transition hover:bg-white"
           >
             <FiChevronLeft size={14} />
           </button>
@@ -190,7 +189,7 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
               setFrom(mondayOf(localToday()));
               setPage(1);
             }}
-            className="rounded-md border border-gray-700 px-3 py-1.5 text-xs text-gray-300 transition hover:bg-[#1a1a1a]"
+            className="border-surface-200 text-surface-600 rounded-md border px-3 py-1.5 text-xs transition hover:bg-white"
           >
             This week
           </button>
@@ -198,7 +197,7 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
             type="button"
             aria-label="Next week"
             onClick={() => move(7)}
-            className="rounded-md border border-gray-700 p-2 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="border-surface-200 text-surface-600 hover:text-brand-900 rounded-md border p-2 transition hover:bg-white"
           >
             <FiChevronRight size={14} />
           </button>
@@ -208,7 +207,7 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
       {error && (
         <p
           role="alert"
-          className="mx-4 mb-3 rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+          className="mx-4 mb-3 rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
         >
           {error}
         </p>
@@ -228,14 +227,14 @@ const StaffScheduleTab = ({ refreshKey, onCellClick }) => {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-gray-400">
+        <ul className="text-surface-600 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
           {data.legend.map((shift) => (
             <li key={shift._id} className="flex items-center gap-1.5">
               <ShiftDot color={shift.color} className="h-2 w-2" />
               {shift.name}
             </li>
           ))}
-          <li className="text-gray-500">
+          <li className="text-surface-600">
             Ring = booked for that day · no ring = default shift
           </li>
         </ul>

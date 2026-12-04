@@ -1,5 +1,10 @@
-import { FiCalendar, FiFileText, FiPlus, FiTrash2 } from "react-icons/fi";
-import FormField from "@/components/ui/FormField";
+import {
+  Calendar as FiCalendar,
+  FileText as FiFileText,
+  Plus as FiPlus,
+  Trash2 as FiTrash2,
+} from "lucide-react";
+import FormField from "@/components/FormField.jsx";
 
 const MultipleItems = ({
   inventoryItems,
@@ -160,9 +165,9 @@ const MultipleItems = ({
       <div>
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h4 className="text-xs font-semibold text-white">Items</h4>
+            <h4 className="text-brand-900 text-xs font-semibold">Items</h4>
 
-            <p className="mt-1 text-[10px] text-gray-500">
+            <p className="text-surface-600 mt-1 text-[10px]">
               Add multiple inventory items
             </p>
           </div>
@@ -170,24 +175,24 @@ const MultipleItems = ({
           <button
             type="button"
             onClick={handleAddRow}
-            className="hover:text-white-300 flex items-center gap-1.5 text-xs font-medium text-emerald-400 transition"
+            className="hover:text-brand-900-300 text-primary-600 flex items-center gap-1.5 text-xs font-medium transition"
           >
             <FiPlus size={14} />
             Add Item
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-gray-800">
-          <div className="grid grid-cols-[1.5fr_1fr_0.7fr_40px] gap-3 border-b border-gray-800 bg-[#0f161d] px-3 py-2.5">
-            <span className="text-[10px] font-medium text-gray-500 uppercase">
+        <div className="border-surface-200 overflow-hidden rounded-lg border">
+          <div className="border-surface-200 bg-background-50 grid grid-cols-[1.5fr_1fr_0.7fr_40px] gap-3 border-b px-3 py-2.5">
+            <span className="text-surface-600 text-[10px] font-medium uppercase">
               Item
             </span>
 
-            <span className="text-[10px] font-medium text-gray-500 uppercase">
+            <span className="text-surface-600 text-[10px] font-medium uppercase">
               Quantity
             </span>
 
-            <span className="text-[10px] font-medium text-gray-500 uppercase">
+            <span className="text-surface-600 text-[10px] font-medium uppercase">
               Unit
             </span>
 
@@ -209,7 +214,7 @@ const MultipleItems = ({
 
                     setSelectedStockItemId(value);
                   }}
-                  className="focus:border-white-500 w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-xs text-white outline-none"
+                  className="focus:border-white-500 border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2 text-xs outline-none"
                 >
                   <option value="">Select item</option>
 
@@ -229,10 +234,10 @@ const MultipleItems = ({
                     handleRowChange(index, "quantityUsed", e.target.value)
                   }
                   placeholder="0"
-                  className="focus:border-white-500 w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-xs text-white outline-none placeholder:text-gray-600"
+                  className="focus:border-white-500 border-surface-200 bg-background-50 text-brand-900 placeholder:text-surface-600 w-full rounded-lg border px-3 py-2 text-xs outline-none"
                 />
 
-                <div className="rounded-lg border border-gray-800 bg-[#111820] px-3 py-2 text-xs text-gray-400">
+                <div className="border-surface-200 bg-background-100 text-surface-600 rounded-lg border px-3 py-2 text-xs">
                   {row.unit || "-"}
                 </div>
 
@@ -240,7 +245,7 @@ const MultipleItems = ({
                   type="button"
                   onClick={() => handleRemoveRow(index)}
                   disabled={rows.length === 1}
-                  className="flex items-center justify-center text-gray-500 transition hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="text-surface-600 flex items-center justify-center transition hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <FiTrash2 size={15} />
                 </button>
@@ -285,14 +290,14 @@ const MultipleItems = ({
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-lg border border-gray-700 px-5 py-2 text-xs font-medium text-gray-300 transition hover:border-gray-600 hover:text-white"
+          className="border-surface-200 text-surface-600 hover:border-surface-200 hover:text-brand-900 rounded-lg border px-5 py-2 text-xs font-medium transition"
         >
           Clear
         </button>
 
         <button
           type="submit"
-          className="hover:bg-white-300 flex items-center gap-2 rounded-lg bg-emerald-400 px-5 py-2 text-xs font-semibold text-black transition"
+          className="hover:bg-white-300 bg-primary-500 flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold text-white transition"
         >
           <FiPlus size={15} />
           Add to List

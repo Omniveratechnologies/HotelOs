@@ -1,18 +1,17 @@
-import { useMemo, useCallback } from "react";
 import {
-  FiChevronDown,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronUp,
-  FiMoreVertical,
-} from "react-icons/fi";
-
+  ChevronDown as FiChevronDown,
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+  ChevronUp as FiChevronUp,
+  MoreVertical as FiMoreVertical,
+} from "lucide-react";
+import { useMemo, useCallback } from "react";
 import Table from "@/components/ui/Table.jsx";
 import { StaffAvatar, StatusPill } from "./ReportBadges.jsx";
 import { fieldCls, formatClockTime } from "../utils/dailyreportUtils.js";
 
 const arrow =
-  "rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-md border border-surface-200 p-1.5 text-surface-600 transition hover:bg-white hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40";
 const box = "h-3.5 w-3.5 cursor-pointer accent-emerald-500";
 
 const SortHead = ({ label, field, sort, direction, onSort }) => (
@@ -20,7 +19,7 @@ const SortHead = ({ label, field, sort, direction, onSort }) => (
     type="button"
     onClick={() => onSort(field)}
     aria-label={`Sort by ${label}`}
-    className="inline-flex items-center gap-1 hover:text-white"
+    className="hover:text-brand-900 inline-flex items-center gap-1"
   >
     {label}
     {sort === field &&
@@ -97,7 +96,7 @@ const DailyRecordsCard = ({
         key: "staff",
         label: head("Staff", "name"),
         render: (row) => (
-          <span className="mx-auto flex w-40 items-center gap-2 text-left font-medium text-white">
+          <span className="text-brand-900 mx-auto flex w-40 items-center gap-2 text-left font-medium">
             <StaffAvatar src={row.staff.photoUrl} name={row.staff.name} />
             {row.staff.name}
           </span>
@@ -146,27 +145,36 @@ const DailyRecordsCard = ({
             type="button"
             onClick={() => onOpen(row)}
             aria-label={`Details of ${row.staff.name}`}
-            className="rounded-md p-1.5 text-gray-400 hover:bg-[#1a1a1a] hover:text-white"
+            className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 hover:bg-white"
           >
             <FiMoreVertical size={15} />
           </button>
         ),
       },
     ],
-    [allSelected, head, onToggle, onToggleAll, onOpen, pagination.page, pagination.limit, selected],
+    [
+      allSelected,
+      head,
+      onToggle,
+      onToggleAll,
+      onOpen,
+      pagination.page,
+      pagination.limit,
+      selected,
+    ],
   );
 
   return (
     <section
       aria-label="Attendance records"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Attendance Records ({pagination.total})
         </h2>
 
-        <div className="flex items-center gap-3 text-xs text-gray-400">
+        <div className="text-surface-600 flex items-center gap-3 text-xs">
           <label className="flex items-center gap-2">
             Show
             <select

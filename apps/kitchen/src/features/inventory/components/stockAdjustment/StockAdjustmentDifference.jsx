@@ -12,26 +12,26 @@ const StockAdjustmentDifference = ({
   const isDecrease = difference < 0;
 
   const differenceColor = isIncrease
-    ? "text-emerald-400"
+    ? "text-primary-600"
     : isDecrease
-      ? "text-red-400"
-      : "text-gray-300";
+      ? "text-rose-600"
+      : "text-surface-600";
 
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-medium text-gray-300">
+      <label className="text-surface-600 mb-1.5 block text-xs font-medium">
         Difference
       </label>
 
       <div
         className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2.5 text-sm font-semibold ${
           difference === null
-            ? "bg-gray-800 text-gray-400"
+            ? "bg-background-100 text-surface-600"
             : isIncrease
-              ? "bg-emerald-500/10"
+              ? "bg-primary-500/10"
               : isDecrease
-                ? "bg-red-500/10"
-                : "bg-gray-800"
+                ? "bg-rose-600/10"
+                : "bg-background-100"
         } ${differenceColor}`}
       >
         {difference === null

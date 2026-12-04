@@ -24,6 +24,27 @@ export const receiveStock = async (req, res) => {
   }
 };
 
+export const getInventoryItemCategories = async (req, res) => {
+  try {
+    const categories = await Inventory.distinct("category");
+
+    return res.status(200).json({
+      success: true,
+      data: categories
+        .filter(Boolean)
+        .toSorted((a, b) => String(a).localeCompare(String(b)))
+        .map((category) => ({ category })),
+    });
+  } catch (error) {
+    console.error("Get inventory item categories error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export const getInventoryItems = async (req, res) => {
   try {
     const items = await Inventory.find().sort({ name: 1 });
@@ -585,7 +606,7 @@ export const getWastageSummary = async (req, res) => {
 export const getWastageReasonsBreakdown = async (req, res) => {
   try {
     const data = await wastageServices.getWastageReasonsBreakdown(
-      req.validated.query,
+      req.validated?.query || req.query,
     );
     return res.status(200).json({ success: true, data });
   } catch (error) {

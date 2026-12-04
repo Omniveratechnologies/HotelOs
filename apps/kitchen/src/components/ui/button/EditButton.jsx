@@ -1,12 +1,11 @@
-import { FiEdit2 } from "react-icons/fi";
-
+import { Pencil as FiEdit2 } from "lucide-react";
 const EditButton = ({ onClick }) => {
   return (
     <button
       type="button"
       onClick={onClick}
       title="Edit"
-      className="rounded-md p-2 text-yellow-400 transition hover:bg-yellow-500/10 hover:text-yellow-300"
+      className="text-primary-600 hover:bg-primary-500/10 hover:text-primary-600 rounded-md p-2 transition"
     >
       <FiEdit2 size={15} />
     </button>

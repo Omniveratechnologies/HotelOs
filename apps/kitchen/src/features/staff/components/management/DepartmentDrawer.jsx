@@ -3,7 +3,7 @@ import DepartmentDetails from "./DepartmentDetails.jsx";
 const DepartmentDrawer = (props) => (
   <aside
     aria-label="Department details"
-    className="sticky top-4 overflow-hidden rounded-xl border border-gray-800 bg-[#111111]"
+    className="border-surface-200 bg-background-100 sticky top-4 overflow-hidden rounded-xl border"
   >
     <DepartmentDetails {...props} />
   </aside>

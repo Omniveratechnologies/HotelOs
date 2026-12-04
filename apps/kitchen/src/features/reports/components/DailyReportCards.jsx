@@ -1,11 +1,10 @@
 import {
-  FiClock,
-  FiLogOut,
-  FiUserCheck,
-  FiUserX,
-  FiUsers,
-} from "react-icons/fi";
-
+  Clock as FiClock,
+  LogOut as FiLogOut,
+  UserCheck as FiUserCheck,
+  UserX as FiUserX,
+  Users as FiUsers,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 import { percentText } from "../utils/dailyreportUtils.js";
 
@@ -20,45 +19,45 @@ const DailyReportCards = ({ kpis }) => {
         title="Total Staff"
         value={kpis?.totalStaff ?? "-"}
         subtitle="Active staff"
-        iconColor="text-blue-400"
-        iconBg="bg-blue-950"
-        subtitleColor="text-blue-400"
+        iconColor="text-brand-700"
+        iconBg="bg-brand-50"
+        subtitleColor="text-brand-700"
       />
       <StatusCard
         icon={<FiUserCheck size={18} />}
         title="Present"
         value={kpis?.present ?? "-"}
         subtitle={sub("present")}
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-950"
-        subtitleColor="text-emerald-400"
+        iconColor="text-primary-600"
+        iconBg="bg-emerald-50"
+        subtitleColor="text-primary-600"
       />
       <StatusCard
         icon={<FiUserX size={18} />}
         title="Absent"
         value={kpis?.absent ?? "-"}
         subtitle={sub("absent")}
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
-        subtitleColor="text-red-400"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
+        subtitleColor="text-rose-600"
       />
       <StatusCard
         icon={<FiClock size={18} />}
         title="Late"
         value={kpis?.late ?? "-"}
         subtitle={sub("late")}
-        iconColor="text-purple-400"
-        iconBg="bg-purple-950"
-        subtitleColor="text-purple-400"
+        iconColor="text-purple-600"
+        iconBg="bg-purple-50"
+        subtitleColor="text-purple-600"
       />
       <StatusCard
         icon={<FiLogOut size={18} />}
         title="Early Leave"
         value={kpis?.earlyLeave ?? "-"}
         subtitle={sub("earlyLeave")}
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
-        subtitleColor="text-yellow-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
+        subtitleColor="text-primary-600"
       />
     </div>
   );

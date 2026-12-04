@@ -189,6 +189,7 @@ export default function NewReservationPage() {
                   onFieldChange("roomTypeCode", code);
                   onFieldChange("ratePlanId", "");
                   onFieldChange("roomId", "");
+                  onFieldChange("preferSpecificRoom", false);
                 }}
                 range={{
                   checkIn: form.checkIn,
@@ -213,12 +214,19 @@ export default function NewReservationPage() {
                 <RoomSelection
                   roomTypeCode={form.roomTypeCode}
                   rooms={availableRooms}
+                  value={form.roomId}
                   selectedRoomId={form.roomId}
+                  preferSpecific={form.preferSpecificRoom}
                   preferSpecificRoom={form.preferSpecificRoom}
+                  onToggle={(prefer) =>
+                    onFieldChange("preferSpecificRoom", prefer)
+                  }
                   onPreferSpecificRoomChange={(prefer) =>
                     onFieldChange("preferSpecificRoom", prefer)
                   }
+                  onChange={(rid) => onFieldChange("roomId", rid)}
                   onSelectRoom={(rid) => onFieldChange("roomId", rid)}
+                  roomsLoading={roomsLoading}
                   loading={roomsLoading}
                   error={errors.roomId}
                   open={true}

@@ -1,5 +1,4 @@
-import { FiCalendar, FiRotateCcw } from "react-icons/fi";
-
+import { Calendar as FiCalendar, RotateCcw as FiRotateCcw } from "lucide-react";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import {
   STATUS_LABEL,
@@ -34,7 +33,7 @@ const DailyReportFilters = ({
       <div className="relative shrink-0">
         <FiCalendar
           size={14}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+          className="text-surface-600 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
         />
         <input
           type="date"

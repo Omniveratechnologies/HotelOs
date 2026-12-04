@@ -1,6 +1,5 @@
+import { MoreVertical as FiMoreVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiMoreVertical } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 import Pagination from "@/components/ui/Pagination";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -15,7 +14,7 @@ import { EMPTY_ARRAY } from "@/constants/defaults.js";
 const EMPTY_PAGINATION = { page: 1, limit: 10, total: 0, totalPages: 1 };
 
 const DepartmentPill = ({ department }) => {
-  if (!department) return <span className="text-gray-500">-</span>;
+  if (!department) return <span className="text-surface-600">-</span>;
 
   const color = /^#[0-9a-f]{6}$/i.test(department.color || "")
     ? department.color
@@ -61,7 +60,7 @@ const RowMenu = ({ record, onView, onCorrect }) => {
         setOpen(false);
         handler?.(record);
       }}
-      className="block w-full px-4 py-2.5 text-left text-xs text-gray-300 transition hover:bg-gray-800 hover:text-white"
+      className="text-surface-600 hover:bg-background-100 hover:text-brand-900 block w-full px-4 py-2.5 text-left text-xs transition"
     >
       {label}
     </button>
@@ -75,7 +74,7 @@ const RowMenu = ({ record, onView, onCorrect }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`More actions for ${record.staff.name} on ${record.date}`}
-        className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+        className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
       >
         <FiMoreVertical size={15} />
       </button>
@@ -83,7 +82,7 @@ const RowMenu = ({ record, onView, onCorrect }) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-lg border border-gray-700 bg-[#151515] text-left shadow-xl"
+          className="border-surface-200 absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-lg border bg-white text-left shadow-xl"
         >
           {item("View details", onView)}
           {item("Correct attendance", onCorrect)}
@@ -129,10 +128,10 @@ const AttendanceTable = ({
             size={28}
           />
           <div className="min-w-0">
-            <p className="truncate font-medium text-gray-200">
+            <p className="text-surface-600 truncate font-medium">
               {record.staff.name}
             </p>
-            <p className="text-[10px] text-gray-500">
+            <p className="text-surface-600 text-[10px]">
               {record.staff.staffCode}
             </p>
           </div>
@@ -193,17 +192,17 @@ const AttendanceTable = ({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Attendance Records ({formatNumber(total)})
         </h2>
 
-        <label className="flex items-center gap-2 text-xs text-gray-400">
+        <label className="text-surface-600 flex items-center gap-2 text-xs">
           Show
           <select
             value={limit}
             onChange={(event) => onLimitChange?.(Number(event.target.value))}
             aria-label="Rows per page"
-            className="rounded-md border border-gray-700 bg-[#0f0f0f] px-2 py-1.5 text-xs text-gray-300 outline-none"
+            className="border-surface-200 bg-background-50 text-surface-600 rounded-md border px-2 py-1.5 text-xs outline-none"
           >
             {[10, 25, 50].map((option) => (
               <option key={option} value={option}>
@@ -227,21 +226,21 @@ const AttendanceTable = ({
 
       {error ? (
         <div className="px-4 py-12 text-center">
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-rose-600">
             {error}
           </p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
             >
               Retry
             </button>
           )}
         </div>
       ) : loading && records.length === 0 ? (
-        <div className="px-4 py-12 text-center text-sm text-gray-400">
+        <div className="text-surface-600 px-4 py-12 text-center text-sm">
           Loading attendance records...
         </div>
       ) : (
@@ -269,7 +268,7 @@ const AttendanceTable = ({
         </div>
       )}
 
-      <div className="border-t border-gray-800 px-3 py-1">
+      <div className="border-surface-200 border-t px-3 py-1">
         <Pagination
           currentPage={page}
           totalPages={totalPages}

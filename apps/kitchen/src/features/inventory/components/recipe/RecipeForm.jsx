@@ -1,5 +1,5 @@
-import { FiCamera } from "react-icons/fi";
-import FormField from "@/components/ui/FormField.jsx";
+import { Camera as FiCamera } from "lucide-react";
+import FormField from "@/components/FormField.jsx";
 
 const CATEGORY_OPTIONS = [
   { value: "Starter", label: "Starter" },
@@ -29,9 +29,9 @@ const DIFFICULTY_OPTIONS = [
 
 const RecipeForm = ({ form, onChange, onImageSelect }) => {
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
       <div className="mb-4 flex items-center gap-2">
-        <h2 className="text-base font-semibold text-white">
+        <h2 className="text-brand-900 text-base font-semibold">
           Basic Information
         </h2>
       </div>
@@ -120,10 +120,10 @@ const RecipeForm = ({ form, onChange, onImageSelect }) => {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-300">
+          <label className="text-surface-600 mb-1.5 block text-xs font-medium">
             Image
           </label>
-          <div className="relative h-32 w-full overflow-hidden rounded-lg border border-gray-700 bg-[#0f0f0f]">
+          <div className="border-surface-200 bg-background-50 relative h-32 w-full overflow-hidden rounded-lg border">
             {form.imageUrl ? (
               <img
                 src={form.imageUrl}
@@ -131,11 +131,11 @@ const RecipeForm = ({ form, onChange, onImageSelect }) => {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-gray-600">
+              <div className="text-surface-600 flex h-full w-full items-center justify-center">
                 <FiCamera size={24} />
               </div>
             )}
-            <label className="absolute right-1.5 bottom-1.5 flex cursor-pointer items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] text-white hover:bg-black/90">
+            <label className="bg-background-100/30 text-brand-900 hover:bg-background-100/90 absolute right-1.5 bottom-1.5 flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[10px]">
               <FiCamera size={11} />
               Change Image
               <input

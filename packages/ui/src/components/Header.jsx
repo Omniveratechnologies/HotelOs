@@ -22,7 +22,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 flex h-20 items-center justify-between border-b border-gray-100 bg-white/95 px-6 backdrop-blur-sm lg:px-10",
+        "sticky top-0 z-20 flex min-h-16 flex-col gap-3 border-b border-gray-100 bg-white/95 px-6 py-3 backdrop-blur-sm sm:h-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0 lg:px-10",
         headerClassName,
       )}
     >
@@ -39,7 +39,14 @@ export function Header({
           </p>
         </div>
       </div>
-      <div className={cn("flex items-center gap-4", className)}>{children}</div>
+      <div
+        className={cn(
+          "flex w-full min-w-0 flex-wrap items-center justify-end gap-2 sm:w-auto sm:gap-4",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </header>
   );
 }

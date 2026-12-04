@@ -1,10 +1,9 @@
 import {
-  FiAlertCircle,
-  FiBriefcase,
-  FiUserCheck,
-  FiUsers,
-} from "react-icons/fi";
-
+  AlertCircle as FiAlertCircle,
+  Briefcase as FiBriefcase,
+  UserCheck as FiUserCheck,
+  Users as FiUsers,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 
 const FaceStatusCards = ({ summary }) => (
@@ -14,18 +13,18 @@ const FaceStatusCards = ({ summary }) => (
       title="Total Staff"
       value={summary?.total ?? "-"}
       subtitle="Registered in system"
-      iconColor="text-blue-400"
-      iconBg="bg-blue-950"
-      subtitleColor="text-gray-400"
+      iconColor="text-brand-700"
+      iconBg="bg-brand-50"
+      subtitleColor="text-surface-600"
     />
     <StatusCard
       icon={<FiUserCheck size={18} />}
       title="Faces Registered"
       value={summary?.registered ?? "-"}
       subtitle={summary ? `${summary.percent.registered}% of staff` : ""}
-      iconColor="text-emerald-400"
-      iconBg="bg-emerald-950"
-      subtitleColor="text-emerald-400"
+      iconColor="text-primary-600"
+      iconBg="bg-emerald-50"
+      subtitleColor="text-primary-600"
     />
     <StatusCard
       icon={<FiAlertCircle size={18} />}
@@ -41,9 +40,9 @@ const FaceStatusCards = ({ summary }) => (
       title="Today's Registrations"
       value={summary?.todayRegistrations ?? "-"}
       subtitle="New faces added"
-      iconColor="text-purple-400"
-      iconBg="bg-purple-950"
-      subtitleColor="text-purple-400"
+      iconColor="text-purple-600"
+      iconBg="bg-purple-50"
+      subtitleColor="text-purple-600"
     />
   </div>
 );

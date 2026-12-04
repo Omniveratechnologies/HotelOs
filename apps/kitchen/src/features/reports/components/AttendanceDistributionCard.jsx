@@ -34,9 +34,9 @@ const AttendanceDistributionCard = ({ distribution }) => {
   return (
     <section
       aria-label="Attendance distribution"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         Attendance Distribution
       </h2>
 
@@ -100,7 +100,7 @@ const AttendanceDistributionCard = ({ distribution }) => {
           {(distribution?.series || []).map((slice) => (
             <li
               key={slice.status}
-              className="flex items-center gap-2 text-gray-300"
+              className="text-surface-600 flex items-center gap-2"
             >
               <span
                 className="h-2 w-2 rounded-full"
@@ -111,12 +111,12 @@ const AttendanceDistributionCard = ({ distribution }) => {
               <span className="flex-1">
                 {MONTHLY_LABEL[slice.status] || slice.status}
               </span>
-              <span className="text-gray-400">
+              <span className="text-surface-600">
                 {formatCount(slice.count)} ({percentText(slice.percent)})
               </span>
             </li>
           ))}
-          {!distribution && <li className="text-gray-500">Loading...</li>}
+          {!distribution && <li className="text-surface-600">Loading...</li>}
         </ul>
       </div>
     </section>

@@ -1,6 +1,10 @@
+import {
+  ChevronDown as FiChevronDown,
+  ChevronUp as FiChevronUp,
+  Eye as FiEye,
+  Search as FiSearch,
+} from "lucide-react";
 import { useMemo, useCallback } from "react";
-import { FiChevronDown, FiChevronUp, FiEye, FiSearch } from "react-icons/fi";
-
 import Table from "@/components/ui/Table.jsx";
 import Pagination from "@/components/ui/Pagination.jsx";
 import { StaffAvatar } from "./ReportBadges.jsx";
@@ -16,7 +20,7 @@ const SortHead = ({ label, field, sort, direction, onSort }) => (
     type="button"
     onClick={() => onSort(field)}
     aria-label={`Sort by ${label}`}
-    className="inline-flex items-center gap-1 hover:text-white"
+    className="hover:text-brand-900 inline-flex items-center gap-1"
   >
     {label}
     {sort === field &&
@@ -29,7 +33,7 @@ const SortHead = ({ label, field, sort, direction, onSort }) => (
 );
 
 const num = (value, color) => (
-  <span className={value > 0 ? color : "text-gray-500"}>{value}</span>
+  <span className={value > 0 ? color : "text-surface-600"}>{value}</span>
 );
 
 const StaffAttendanceSummaryCard = ({
@@ -71,7 +75,7 @@ const StaffAttendanceSummaryCard = ({
         key: "staff",
         label: head("Staff", "name"),
         render: (row) => (
-          <span className="mx-auto flex w-40 items-center gap-2 text-left font-medium text-white">
+          <span className="text-brand-900 mx-auto flex w-40 items-center gap-2 text-left font-medium">
             <StaffAvatar src={row.staff.photoUrl} name={row.staff.name} />
             {row.staff.name}
           </span>
@@ -90,22 +94,22 @@ const StaffAttendanceSummaryCard = ({
       {
         key: "present",
         label: head("Present", "present"),
-        render: (row) => num(row.present, "text-emerald-400"),
+        render: (row) => num(row.present, "text-primary-600"),
       },
       {
         key: "absent",
         label: head("Absent", "absent"),
-        render: (row) => num(row.absent, "text-red-400"),
+        render: (row) => num(row.absent, "text-rose-600"),
       },
       {
         key: "late",
         label: head("Late", "late"),
-        render: (row) => num(row.late, "text-yellow-400"),
+        render: (row) => num(row.late, "text-primary-600"),
       },
       {
         key: "leave",
         label: head("Leave", "leave"),
-        render: (row) => num(row.leave, "text-blue-400"),
+        render: (row) => num(row.leave, "text-brand-700"),
       },
       {
         key: "halfDay",
@@ -118,10 +122,10 @@ const StaffAttendanceSummaryCard = ({
         label: head("Attendance %", "attendancePercent"),
         render: (row) =>
           row.attendancePercent === null ? (
-            <span className="text-gray-500">-</span>
+            <span className="text-surface-600">-</span>
           ) : (
             <span className="mx-auto flex w-32 items-center gap-2">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#1f1f1f]">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
                 <span
                   className="block h-full rounded-full"
                   style={{
@@ -147,7 +151,7 @@ const StaffAttendanceSummaryCard = ({
             type="button"
             onClick={() => onOpen(row)}
             aria-label={`Details of ${row.staff.name}`}
-            className="rounded-md p-1.5 text-gray-400 hover:bg-[#1a1a1a] hover:text-white"
+            className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 hover:bg-white"
           >
             <FiEye size={15} />
           </button>
@@ -160,18 +164,18 @@ const StaffAttendanceSummaryCard = ({
   return (
     <section
       aria-label="Staff attendance summary"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Staff Attendance Summary ({pagination.total})
         </h2>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400">
+        <div className="text-surface-600 flex flex-wrap items-center gap-3 text-xs">
           <div className="relative">
             <FiSearch
               size={13}
-              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-gray-500"
+              className="text-surface-600 pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2"
             />
             <input
               type="text"
@@ -217,8 +221,8 @@ const StaffAttendanceSummaryCard = ({
         />
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-gray-800 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="px-2 text-xs text-gray-500">
+      <div className="border-surface-200 flex flex-col gap-2 border-t px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-surface-600 px-2 text-xs">
           {pagination.from}–{pagination.to} of {pagination.total}
         </p>
         <Pagination

@@ -3,18 +3,34 @@ import { z } from "zod";
 const mongoIdSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
-const orderStatusSchema = z.enum([
-  "NEW",
-  "PREPARING",
-  "OUT_FOR_DELIVERY",
-  "DELIVERED",
-  "REJECTED",
-  "CANCELLED",
-  "CONFIRMED",
-]);
+// Accept both the canonical enum and the kitchen display spelling.
+const orderStatusSchema = z.preprocess(
+  (value) => (value === "READY TO SERVE" ? "READY_TO_SERVE" : value),
+  z.enum([
+    "NEW",
+    "PREPARING",
+    "READY",
+    "READY_TO_SERVE",
+    "SERVED",
+    "REJECTED",
+    "CANCELLED",
+    "CONFIRMED",
+  ]),
+);
 const paymentMethodSchema = z.enum(["COD", "ONLINE"]);
 // const paymentStatusSchema = z.enum(["PENDING", "PAID", "FAILED"]);
 const orderTypeSchema = z.enum(["ROOM_SERVICE", "DINE_IN", "TAKEAWAY"]);
+const orderSourceSchema = z.enum([
+  "GUEST_APP",
+  "TABLE_QR",
+  "KITCHEN_MANUAL",
+  "PHONE",
+]);
+const statusReasonSchema = z
+  .string()
+  .trim()
+  .min(3, "Reason must be at least 3 characters")
+  .max(500, "Reason must be at most 500 characters");
 
 // =====================================================
 // ORDER ITEM SCHEMA
@@ -132,6 +148,18 @@ export const updateHotelOrderStatusBodySchema = z.object({
 });
 
 // =====================================================
+// KITCHEN ORDER CREATION (public "+ New Order" form)
+// =====================================================
+
+export const createKitchenOrderBodySchema = z.object({
+  guestName: z.string().min(1, "Guest name is required"),
+  locationLabel: z.string().min(1, "Room number is required"),
+  foodItem: z.string().min(1, "Food item is required"),
+  quantity: z.coerce.number().int().positive().max(100).default(1),
+  source: orderSourceSchema.default("KITCHEN_MANUAL"),
+});
+
+// =====================================================
 // KITCHEN ORDER UPDATE
 // =====================================================
 
@@ -157,6 +185,13 @@ export const updateOrderBodySchema = z.object({
 
 export const updateOrderStatusBodySchema = z.object({
   status: orderStatusSchema,
+  reason: statusReasonSchema,
+});
+
+export const kitchenOrderHistoryQuerySchema = z.object({
+  status: z.enum(["SERVED", "REJECTED", "CANCELLED"]),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
 });
 
 // =====================================================

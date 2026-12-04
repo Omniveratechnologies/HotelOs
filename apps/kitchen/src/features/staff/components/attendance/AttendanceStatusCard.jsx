@@ -1,5 +1,10 @@
-import { FiCalendar, FiCheck, FiClock, FiSend, FiX } from "react-icons/fi";
-
+import {
+  Calendar as FiCalendar,
+  Check as FiCheck,
+  Clock as FiClock,
+  Send as FiSend,
+  X as FiX,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard";
 import { formatNumber } from "../../utils/attendanceFormat.js";
 
@@ -17,45 +22,45 @@ const AttendanceStatusCards = ({ stats }) => {
         value={value("total")}
         subtitle="In selected range"
         icon={<FiCalendar size={18} />}
-        iconColor="text-blue-400"
+        iconColor="text-brand-700"
         iconBg="bg-blue-500/10"
-        subtitleColor="text-blue-400"
+        subtitleColor="text-brand-700"
       />
       <StatusCard
         title="Present"
         value={value("present")}
         subtitle={share("present")}
         icon={<FiCheck size={18} />}
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-500/10"
-        subtitleColor="text-emerald-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-500/10"
+        subtitleColor="text-primary-600"
       />
       <StatusCard
         title="Late"
         value={value("late")}
         subtitle={share("late")}
         icon={<FiClock size={18} />}
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-500/10"
-        subtitleColor="text-yellow-400"
+        iconColor="text-primary-600"
+        iconBg="bg-primary-500/10"
+        subtitleColor="text-primary-600"
       />
       <StatusCard
         title="Absent"
         value={value("absent")}
         subtitle={share("absent")}
         icon={<FiX size={18} />}
-        iconColor="text-red-400"
-        iconBg="bg-red-500/10"
-        subtitleColor="text-red-400"
+        iconColor="text-rose-600"
+        iconBg="bg-rose-600/10"
+        subtitleColor="text-rose-600"
       />
       <StatusCard
         title="On Leave"
         value={value("onLeave")}
         subtitle={share("onLeave")}
         icon={<FiSend size={18} />}
-        iconColor="text-purple-400"
+        iconColor="text-purple-600"
         iconBg="bg-purple-500/10"
-        subtitleColor="text-purple-400"
+        subtitleColor="text-purple-600"
       />
     </section>
   );

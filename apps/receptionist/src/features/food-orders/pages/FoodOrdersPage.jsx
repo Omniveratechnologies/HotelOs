@@ -6,11 +6,11 @@ const statusConfig = {
   new: { color: "bg-gray-100 text-gray-700", label: "New" },
   preparing: { color: "bg-amber-100 text-amber-700", label: "Preparing" },
   ready: { color: "bg-primary-100 text-primary-700", label: "Ready" },
-  "out-for-delivery": {
+  "ready-to-serve": {
     color: "bg-blue-100 text-blue-700",
-    label: "Out for Delivery",
+    label: "Ready to Serve",
   },
-  delivered: { color: "bg-green-100 text-green-700", label: "Delivered" },
+  served: { color: "bg-green-100 text-green-700", label: "Served" },
   rejected: { color: "bg-red-100 text-red-700", label: "Rejected" },
   cancelled: { color: "bg-red-100 text-red-700", label: "Cancelled" },
 };
@@ -20,8 +20,8 @@ const filterTabs = [
   "new",
   "preparing",
   "ready",
-  "out-for-delivery",
-  "delivered",
+  "ready-to-serve",
+  "served",
   "rejected",
   "cancelled",
 ];
@@ -51,7 +51,7 @@ export default function FoodOrdersPage() {
       ? foodOrders
       : foodOrders.filter((o) => o.status === filter);
   const totalRevenue = foodOrders
-    .filter((o) => o.status === "delivered")
+    .filter((o) => o.status === "served")
     .reduce((s, o) => s + o.amount, 0);
 
   const addToCart = (item) => {
@@ -107,12 +107,12 @@ export default function FoodOrdersPage() {
             ["New", "new", "bg-gray-50 text-gray-600", "🆕"],
             ["Preparing", "preparing", "bg-amber-50 text-amber-600", "👨‍🍳"],
             [
-              "Out for Delivery",
-              "out-for-delivery",
+              "Ready to Serve",
+              "ready-to-serve",
               "bg-blue-50 text-blue-600",
               "🛵",
             ],
-            ["Delivered", "delivered", "bg-green-50 text-green-600", "✅"],
+            ["Served", "served", "bg-green-50 text-green-600", "✅"],
           ].map(([label, key, cls, icon]) => (
             <div key={label} className={`rounded-2xl p-4 ${cls.split(" ")[0]}`}>
               <div className="mb-1 text-2xl">{icon}</div>

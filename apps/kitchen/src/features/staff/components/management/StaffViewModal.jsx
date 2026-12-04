@@ -1,5 +1,4 @@
-import { FiEdit2 } from "react-icons/fi";
-
+import { Pencil as FiEdit2 } from "lucide-react";
 import Modal from "@/components/ui/Modal.jsx";
 import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
@@ -27,8 +26,10 @@ const label = (value) =>
 
 const Field = ({ title, children }) => (
   <div className="min-w-0">
-    <p className="text-[10px] tracking-wide text-gray-500 uppercase">{title}</p>
-    <p className="mt-0.5 text-xs break-words text-gray-200">
+    <p className="text-surface-600 text-[10px] tracking-wide uppercase">
+      {title}
+    </p>
+    <p className="text-surface-600 mt-0.5 text-xs break-words">
       {children || "-"}
     </p>
   </div>
@@ -38,8 +39,8 @@ const Pill = ({ tone, children }) => (
   <span
     className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
       tone === "good"
-        ? "bg-emerald-500/15 text-emerald-400"
-        : "bg-gray-700/60 text-gray-300"
+        ? "bg-primary-500/15 text-primary-600"
+        : "bg-background-100/60 text-surface-600"
     }`}
   >
     {children}
@@ -50,7 +51,12 @@ const StaffViewModal = ({ open, staffId, onClose, onEdit }) => {
   // Key changes when modal opens/closes or staffId changes, triggering remount
   const formKey = open && staffId ? staffId : "closed";
 
-  const { data: staff, loading, error, refresh } = useAsyncData(
+  const {
+    data: staff,
+    loading,
+    error,
+    refresh,
+  } = useAsyncData(
     async (signal) => {
       if (!open || !staffId) throw new Error("Not open");
       const res = await fetch(`${API_BASE_URL}/v1/staffManagement/${staffId}`, {
@@ -84,7 +90,7 @@ const StaffViewModal = ({ open, staffId, onClose, onEdit }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-lg border px-3 py-2 text-xs"
           >
             Close
           </button>
@@ -92,7 +98,7 @@ const StaffViewModal = ({ open, staffId, onClose, onEdit }) => {
             <button
               type="button"
               onClick={() => onEdit(staff._id)}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-medium text-black hover:bg-emerald-400"
+              className="bg-primary-500 hover:bg-primary-500 flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-white"
             >
               <FiEdit2 size={12} /> Edit
             </button>
@@ -101,16 +107,16 @@ const StaffViewModal = ({ open, staffId, onClose, onEdit }) => {
       }
     >
       {loading && (
-        <p className="py-10 text-center text-xs text-gray-500">Loading...</p>
+        <p className="text-surface-600 py-10 text-center text-xs">Loading...</p>
       )}
 
       {error && !loading && (
         <div className="py-8 text-center">
-          <p className="text-xs text-red-400">{error}</p>
+          <p className="text-xs text-rose-600">{error}</p>
           <button
             type="button"
             onClick={refresh}
-            className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+            className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
           >
             Retry
           </button>
@@ -125,19 +131,19 @@ const StaffViewModal = ({ open, staffId, onClose, onEdit }) => {
                 src={staff.photoUrl}
                 alt={staff.name}
                 onError={() => setPhotoFailed(true)}
-                className="h-16 w-16 shrink-0 rounded-full border border-gray-700 object-cover"
+                className="border-surface-200 h-16 w-16 shrink-0 rounded-full border object-cover"
               />
             ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-lg font-semibold text-emerald-400">
+              <div className="bg-primary-500/10 text-primary-600 flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-semibold">
                 {initials}
               </div>
             )}
 
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-white">
+              <h3 className="text-brand-900 truncate text-sm font-semibold">
                 {staff.name}
               </h3>
-              <p className="text-xs text-gray-400">{staff.staffCode}</p>
+              <p className="text-surface-600 text-xs">{staff.staffCode}</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <Pill tone={staff.status === "ACTIVE" ? "good" : "muted"}>
                   {label(staff.status)}

@@ -11,11 +11,8 @@ import { cn } from "@hotelos/utils";
  *
  * @param {object} props
  * @param {string} [props.className]
- * @param {'light'|'dark'} [props.theme='light']
  */
-export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
-  const isDark = theme === "dark";
-
+export function TwoFactorSecurityCard({ className = "" }) {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState({
     enabled: false,
@@ -227,10 +224,7 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
   return (
     <div
       className={cn(
-        "rounded-2xl border p-5 transition-colors sm:p-6",
-        isDark
-          ? "border-neutral-800 bg-[#1e1e1e] text-neutral-100"
-          : "border-surface-200 text-brand-900 bg-white",
+        "border-surface-200 text-brand-900 rounded-2xl border bg-white p-5 transition-colors sm:p-6",
         className,
       )}
     >
@@ -240,8 +234,8 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
               status.enabled
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "bg-primary-500/10 text-primary-600 dark:text-primary-400",
+                ? "bg-emerald-500/10 text-emerald-600"
+                : "bg-primary-500/10 text-primary-600",
             )}
           >
             <svg
@@ -267,31 +261,21 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                 className={cn(
                   "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
                   status.enabled
-                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                    : "bg-gray-100 text-gray-700 dark:bg-neutral-800 dark:text-neutral-400",
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-gray-100 text-gray-700",
                 )}
               >
                 {status.enabled ? "Enabled" : "Disabled"}
               </span>
             </div>
-            <p
-              className={cn(
-                "mt-1 text-sm leading-relaxed",
-                isDark ? "text-neutral-400" : "text-brand-700/70",
-              )}
-            >
+            <p className="text-brand-700/70 mt-1 text-sm leading-relaxed">
               Protect your account by requiring an authenticator code (Google
               Authenticator, 1Password, Authy) whenever you sign in.
             </p>
             {status.enabled && (
-              <p
-                className={cn(
-                  "mt-1 text-xs",
-                  isDark ? "text-neutral-400" : "text-gray-500",
-                )}
-              >
+              <p className="mt-1 text-xs text-gray-500">
                 Backup codes remaining:{" "}
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="font-semibold text-emerald-600">
                   {status.backupCodesRemaining}
                 </span>
               </p>
@@ -314,12 +298,7 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                   setRegenError("");
                   setBackupModalOpen(true);
                 }}
-                className={cn(
-                  "cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition",
-                  isDark
-                    ? "border-neutral-700 bg-neutral-800 text-neutral-200 hover:bg-neutral-700"
-                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50",
-                )}
+                className="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
               >
                 Backup Codes
               </button>
@@ -332,7 +311,7 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                   setDisableError("");
                   setDisableModalOpen(true);
                 }}
-                className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/40 dark:text-rose-400"
+                className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
               >
                 Disable 2FA
               </button>
@@ -351,13 +330,13 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
       </div>
 
       {feedback && (
-        <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
           {feedback}
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+        <div className="mt-4 rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-800">
           {error}
         </div>
       )}
@@ -560,7 +539,7 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                   setUseBackupForDisable(!useBackupForDisable);
                   setDisableCode("");
                 }}
-                className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 text-xs font-medium underline"
+                className="text-brand-600 hover:text-brand-700 text-xs font-medium underline"
               >
                 {useBackupForDisable
                   ? "Use 6-digit authenticator code instead"
@@ -704,7 +683,7 @@ export function TwoFactorSecurityCard({ className = "", theme = "light" }) {
                       setUseBackupForRegen(!useBackupForRegen);
                       setRegenCode("");
                     }}
-                    className="text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 text-xs font-medium underline"
+                    className="text-brand-600 hover:text-brand-700 text-xs font-medium underline"
                   >
                     {useBackupForRegen
                       ? "Use 6-digit authenticator code instead"

@@ -1,5 +1,7 @@
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
+import {
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+} from "lucide-react";
 import { ShiftDot } from "./ShiftBadges.jsx";
 import {
   WEEKDAYS,
@@ -38,18 +40,18 @@ const MonthCalendar = ({
             type="button"
             onClick={() => onMonthChange(shiftMonth(month, -1))}
             aria-label="Previous month"
-            className="rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="border-surface-200 text-surface-600 hover:text-brand-900 rounded-md border p-1.5 transition hover:bg-white"
           >
             <FiChevronLeft size={14} />
           </button>
-          <span className="min-w-[110px] text-center text-xs font-medium text-gray-200">
+          <span className="text-surface-600 min-w-[110px] text-center text-xs font-medium">
             {monthLabel(month)}
           </span>
           <button
             type="button"
             onClick={() => onMonthChange(shiftMonth(month, 1))}
             aria-label="Next month"
-            className="rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white"
+            className="border-surface-200 text-surface-600 hover:text-brand-900 rounded-md border p-1.5 transition hover:bg-white"
           >
             <FiChevronRight size={14} />
           </button>
@@ -57,7 +59,7 @@ const MonthCalendar = ({
       </div>
 
       <div
-        className={`grid grid-cols-7 text-center text-[10px] font-medium text-gray-500 ${large ? "gap-1.5" : ""}`}
+        className={`text-surface-600 grid grid-cols-7 text-center text-[10px] font-medium ${large ? "gap-1.5" : ""}`}
       >
         {WEEKDAYS.map((name) => (
           <span key={name} className="py-1">
@@ -92,17 +94,17 @@ const MonthCalendar = ({
               data-date={date}
               className={`flex flex-col items-center rounded-lg transition ${large ? "min-h-[76px] items-stretch border p-2 text-left" : "h-10 justify-start pt-1"} ${
                 large
-                  ? `${isSelected ? "border-emerald-400 bg-emerald-950/30" : "border-gray-800 hover:border-gray-600 hover:bg-[#151515]"} ${isToday ? "ring-1 ring-emerald-500/60" : ""}`
-                  : "hover:bg-[#1a1a1a]"
+                  ? `${isSelected ? "border-emerald-400 bg-emerald-50/30" : "border-surface-200 hover:border-surface-200 hover:bg-white"} ${isToday ? "ring-1 ring-emerald-500/60" : ""}`
+                  : "hover:bg-white"
               }`}
             >
               <span
                 className={`flex items-center justify-center text-[11px] font-medium ${
                   isToday
-                    ? "h-5 w-5 rounded-md bg-emerald-600 text-white"
+                    ? "bg-primary-500 h-5 w-5 rounded-md text-white"
                     : day.isHoliday
                       ? "text-blue-300"
-                      : "text-gray-300"
+                      : "text-surface-600"
                 } ${large ? "self-start" : ""}`}
               >
                 {dayNumber(date)}
@@ -116,13 +118,13 @@ const MonthCalendar = ({
                   {day.shifts.map((shift) => (
                     <p
                       key={shift.shiftId}
-                      className="flex items-center justify-between gap-1 text-[10px] text-gray-400"
+                      className="text-surface-600 flex items-center justify-between gap-1 text-[10px]"
                     >
                       <span className="flex min-w-0 items-center gap-1">
                         <ShiftDot color={shift.color} className="h-1.5 w-1.5" />
                         <span className="truncate">{shift.name}</span>
                       </span>
-                      <span className="text-gray-300">{shift.count}</span>
+                      <span className="text-surface-600">{shift.count}</span>
                     </p>
                   ))}
                 </div>
@@ -144,14 +146,14 @@ const MonthCalendar = ({
           );
         })}
         {!calendar && (
-          <p className="col-span-7 py-10 text-center text-xs text-gray-500">
+          <p className="text-surface-600 col-span-7 py-10 text-center text-xs">
             {loading ? "Loading calendar..." : "Calendar unavailable."}
           </p>
         )}
       </div>
 
       {calendar && (
-        <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-gray-400">
+        <ul className="text-surface-600 mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px]">
           {calendar.legend.map((shift) => (
             <li key={shift.shiftId} className="flex items-center gap-1.5">
               <ShiftDot color={shift.color} className="h-2 w-2" />

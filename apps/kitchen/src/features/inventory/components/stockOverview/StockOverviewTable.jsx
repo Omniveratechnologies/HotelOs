@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 
 import Table from "@/components/ui/Table.jsx";
 import Pagination from "@/components/ui/Pagination.jsx";
@@ -38,7 +38,7 @@ const daysLeftLabel = (expiryDate) => {
   if (diffDays <= 7) {
     return {
       text: `${diffDays} days left`,
-      color: "text-red-400",
+      color: "text-rose-600",
     };
   }
 
@@ -216,7 +216,11 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
     page,
   ]);
 
-  const { data: fetchResult, loading, refresh } = useAsyncData(fetchItems, [
+  const {
+    data: fetchResult,
+    loading,
+    refresh,
+  } = useAsyncData(fetchItems, [
     searchTerm,
     filterValues.supplier,
     filterValues.status,
@@ -228,7 +232,11 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
   ]);
 
   const items = fetchResult?.paginatedItems || [];
-  const pagination = fetchResult?.pagination || { page: 1, totalPages: 1, totalRecords: 0 };
+  const pagination = fetchResult?.pagination || {
+    page: 1,
+    totalPages: 1,
+    totalRecords: 0,
+  };
 
   const filteredItemsRef = useRef([]);
 
@@ -302,7 +310,7 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
       key: "name",
       label: "Item Name",
       render: (row) => (
-        <span className="font-medium text-white">{row.name}</span>
+        <span className="text-brand-900 font-medium">{row.name}</span>
       ),
     },
 
@@ -339,7 +347,9 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
         const days = daysLeftLabel(row.expiryDate);
         if (!days) return null;
         return (
-          <span className={`text-xs font-medium ${days.color}`}>{days.text}</span>
+          <span className={`text-xs font-medium ${days.color}`}>
+            {days.text}
+          </span>
         );
       },
     },
@@ -353,14 +363,17 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
             onClick={() => navigate(`/inventory/edit/${row._id}`)}
             aria-label={`Edit ${row.name}`}
           />
-          <DeleteButton onClick={() => handleDelete(row)} aria-label={`Delete ${row.name}`} />
+          <DeleteButton
+            onClick={() => handleDelete(row)}
+            aria-label={`Delete ${row.name}`}
+          />
         </div>
       ),
     },
   ];
 
   return (
-    <section className="bg-slate rounded-xl border border-gray-800/70 p-5">
+    <section className="bg-slate border-surface-200/70 rounded-xl border p-5">
       <StockOverviewHeader
         activeCategory={activeCategory}
         searchTerm={searchTerm}
@@ -380,10 +393,10 @@ const StockOverviewTable = ({ activeCategory, refreshKey, onDataLoaded }) => {
       />
 
       <div className="mt-4 flex items-center justify-between">
-        <p className="px-2 text-xs text-gray-500">
+        <p className="text-surface-600 px-2 text-xs">
           Showing {items.length === 0 ? 0 : (pagination.page - 1) * limit + 1}-
-          {(pagination.page - 1) * limit + items.length} of {pagination.totalRecords}{" "}
-          records
+          {(pagination.page - 1) * limit + items.length} of{" "}
+          {pagination.totalRecords} records
         </p>
 
         <Pagination

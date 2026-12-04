@@ -1,5 +1,5 @@
-import { FiFilter } from "react-icons/fi";
-import FormField from "@/components/ui/FormField.jsx";
+import { Filter as FiFilter } from "lucide-react";
+import FormField from "@/components/FormField.jsx";
 import {
   REPORT_FILTERS,
   REPORT_TYPES,
@@ -21,10 +21,10 @@ const ReportFilters = ({
   const statusOptions = STATUS_OPTIONS[values.type] || EMPTY_ARRAY;
 
   return (
-    <section className="rounded-xl border border-gray-800 bg-[#0b1117] p-4">
+    <section className="border-surface-200 bg-background-50 rounded-xl border p-4">
       <div className="mb-4 flex items-center gap-2">
-        <FiFilter size={15} className="text-gray-400" />
-        <h3 className="text-sm font-semibold text-white">Report Filters</h3>
+        <FiFilter size={15} className="text-surface-600" />
+        <h3 className="text-brand-900 text-sm font-semibold">Report Filters</h3>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

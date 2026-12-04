@@ -205,10 +205,12 @@ function CheckInForm({
   const [documents, setDocuments] = useState(() => {
     if (arrival.documents && arrival.documents.length > 0) {
       return arrival.documents.map((d) => ({
-        idType: d.docType || d.idType || "Aadhaar",
+        idType: d.idType || "Aadhaar",
         idNumber: d.idNumber || arrival.idNumber || "",
-        frontImage: d.frontImage || d.url || null,
+        frontImage: d.frontImage || null,
+        frontImageUrl: d.frontUrl || null,
         backImage: d.backImage || null,
+        backImageUrl: d.backUrl || null,
       }));
     }
     return [
@@ -223,6 +225,9 @@ function CheckInForm({
   const [isIdVerified, setIsIdVerified] = useState(Boolean(arrival.idVerified));
   const [signatureImage, setSignatureImage] = useState(
     arrival.signatureImage || null,
+  );
+  const [signatureUrl, setSignatureUrl] = useState(
+    arrival.signatureImageUrl || null,
   );
 
   const [paymentMode, setPaymentMode] = useState("CASH");
@@ -253,6 +258,33 @@ function CheckInForm({
       return;
     }
 
+    // Validate mandatory front image and ID details for each KYC document
+    for (let i = 0; i < documents.length; i++) {
+      const doc = documents[i];
+      const docLabel = `Document #${i + 1} (${doc.idType || "ID proof"})`;
+      if (!doc.idNumber || !doc.idNumber.trim()) {
+        onCheckIn(null, `Please enter the ID number for ${docLabel}.`);
+        return;
+      }
+      if (!doc.frontImage) {
+        onCheckIn(
+          null,
+          `Please upload the front photo of ${docLabel} to complete verification.`,
+        );
+        return;
+      }
+    }
+
+    const sanitizedDocuments = documents.map((d) => ({
+      idType:
+        d.idType === "Driving Licence"
+          ? "Driving License"
+          : d.idType || "Aadhaar",
+      idNumber: d.idNumber?.trim() || "",
+      frontImage: d.frontImage || "",
+      backImage: d.backImage || null,
+    }));
+
     onCheckIn({
       roomId: selectedRoomIds[0],
       roomIds: selectedRoomIds,
@@ -262,9 +294,9 @@ function CheckInForm({
       notes: isProvisional
         ? "Provisional hold reconfirmed and checked in at Front Desk."
         : "Front desk manual check-in verification completed.",
-      idType: documents[0]?.idType || "Aadhaar",
-      idNumber: documents[0]?.idNumber || "",
-      documents,
+      idType: sanitizedDocuments[0]?.idType || "Aadhaar",
+      idNumber: sanitizedDocuments[0]?.idNumber || "",
+      documents: sanitizedDocuments,
       isIdVerified,
       signatureImage,
     });
@@ -365,7 +397,9 @@ function CheckInForm({
       {/* 6. Guest Signature Upload */}
       <SignatureCaptureBox
         signatureImage={signatureImage}
+        signatureUrl={signatureUrl}
         onSignatureChange={setSignatureImage}
+        onSignatureUrlChange={setSignatureUrl}
         guestName={arrival.name}
       />
 
@@ -606,9 +640,41 @@ export default function FrontDeskCheckInPage() {
     },
     onError: (err) => {
       setBannerVariant("error");
-      setBannerMsg(
-        err?.message || "Check-in failed. Please verify room assignment.",
-      );
+      const raw = err?.message || "";
+      let friendlyMsg =
+        "Check-in could not be completed. Please review room assignment and try again.";
+      if (raw) {
+        if (raw.includes("front photo") || raw.includes("frontImage")) {
+          friendlyMsg = "Please upload the front photo of the ID document.";
+        } else if (raw.includes("ID proof") || raw.includes("idNumber")) {
+          friendlyMsg = "Please enter the ID proof number.";
+        } else if (raw.includes("idType")) {
+          friendlyMsg = "Please select a valid ID document type.";
+        } else if (
+          raw.includes("Cast to ObjectId") ||
+          raw.includes("not found")
+        ) {
+          friendlyMsg =
+            "The reservation or room assignment could not be found.";
+        } else if (
+          raw.includes("Validation failed:") ||
+          raw.includes("Invalid input")
+        ) {
+          friendlyMsg = raw
+            .replace(/^Validation failed:\s*/i, "")
+            .replace(/Invalid input:\s*/gi, "")
+            .replace(/expected\s+\w+,\s*received\s+\w+/gi, "is invalid")
+            .trim();
+        } else if (
+          !raw.includes("TypeError") &&
+          !raw.includes("ReferenceError") &&
+          !raw.includes("Error:") &&
+          !raw.includes("{")
+        ) {
+          friendlyMsg = raw;
+        }
+      }
+      setBannerMsg(friendlyMsg);
     },
   });
 

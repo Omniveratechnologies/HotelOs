@@ -1,6 +1,5 @@
+import { Download as FiDownload } from "lucide-react";
 import { useState } from "react";
-import { FiDownload } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import Modal from "@/components/ui/Modal.jsx";
 import { ShiftDot } from "./ShiftBadges.jsx";
@@ -52,18 +51,22 @@ const ShiftReportsModal = ({ onClose }) => {
   const [from, setFrom] = useState(`${today.slice(0, 8)}01`);
   const [to, setTo] = useState(today);
   const [departmentId, setDepartmentId] = useState("");
-  const { data: departments } = useAsyncData(
-    async (signal) => {
-      const res = await request("/staffManagement/departments", { signal });
-      return res.data || [];
-    },
-    [],
-  );
+  const { data: departments } = useAsyncData(async (signal) => {
+    const res = await request("/staffManagement/departments", { signal });
+    return res.data || [];
+  }, []);
 
-  const { data: report, loading, error } = useAsyncData(
+  const {
+    data: report,
+    loading,
+    error,
+  } = useAsyncData(
     async (signal) => {
       if (!from || !to || to < from) throw new Error("Invalid date range");
-      const res = await api(`/reports?${query({ from, to, department_id: departmentId })}`, { signal });
+      const res = await api(
+        `/reports?${query({ from, to, department_id: departmentId })}`,
+        { signal },
+      );
       return res.data;
     },
     [from, to, departmentId],
@@ -145,21 +148,21 @@ const ShiftReportsModal = ({ onClose }) => {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+            className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
           >
             {error}
           </p>
         )}
 
         <div
-          className={`overflow-x-auto rounded-lg border border-gray-800 ${loading ? "opacity-60" : ""}`}
+          className={`border-surface-200 overflow-x-auto rounded-lg border ${loading ? "opacity-60" : ""}`}
         >
           <table
             className="w-full min-w-[820px] text-left text-xs"
             aria-label="Shift report"
           >
             <thead>
-              <tr className="border-b border-gray-800 text-[11px] text-gray-500 uppercase">
+              <tr className="border-surface-200 text-surface-600 border-b text-[11px] uppercase">
                 {HEADERS.map((h) => (
                   <th
                     key={h}
@@ -174,18 +177,18 @@ const ShiftReportsModal = ({ onClose }) => {
               {(report?.rows || []).map((row) => (
                 <tr
                   key={row.shift._id}
-                  className="border-b border-gray-800/70 text-center text-gray-300"
+                  className="border-surface-200/70 text-surface-600 border-b text-center"
                 >
-                  <td className="px-3 py-2.5 text-left font-medium text-white">
+                  <td className="text-brand-900 px-3 py-2.5 text-left font-medium">
                     <span className="inline-flex items-center gap-2">
                       <ShiftDot color={row.shift.color} />
                       {row.shift.name}
                     </span>
                   </td>
                   <td>{row.scheduled}</td>
-                  <td className="text-green-400">{row.present}</td>
-                  <td className="text-yellow-400">{row.late}</td>
-                  <td className="text-red-400">{row.absent}</td>
+                  <td className="text-primary-600">{row.present}</td>
+                  <td className="text-primary-600">{row.late}</td>
+                  <td className="text-rose-600">{row.absent}</td>
                   <td>{row.onLeave}</td>
                   <td>{row.attendanceRate}%</td>
                   <td>{row.punctualityRate}%</td>
@@ -197,7 +200,7 @@ const ShiftReportsModal = ({ onClose }) => {
                 <tr>
                   <td
                     colSpan={HEADERS.length}
-                    className="px-3 py-8 text-center text-gray-500"
+                    className="text-surface-600 px-3 py-8 text-center"
                   >
                     No shifts in this period.
                   </td>
@@ -207,7 +210,7 @@ const ShiftReportsModal = ({ onClose }) => {
                 <tr>
                   <td
                     colSpan={HEADERS.length}
-                    className="px-3 py-8 text-center text-gray-500"
+                    className="text-surface-600 px-3 py-8 text-center"
                   >
                     {loading ? "Loading report..." : "No data."}
                   </td>
@@ -216,7 +219,7 @@ const ShiftReportsModal = ({ onClose }) => {
             </tbody>
             {report && report.rows.length > 0 && (
               <tfoot>
-                <tr className="text-center font-medium text-white">
+                <tr className="text-brand-900 text-center font-medium">
                   <td className="px-3 py-2.5 text-left">Total</td>
                   <td>{report.totals.scheduled}</td>
                   <td>{report.totals.present}</td>

@@ -1,6 +1,6 @@
 import { UserRound } from "lucide-react";
 import AddStaffCard from "./AddStaffCard";
-import FormField from "@/components/ui/FormField";
+import FormField from "@/components/FormField.jsx";
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 
@@ -31,11 +31,11 @@ const PersonalInformation = ({ register, errors, age }) => (
       />
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-gray-300">
+        <label className="text-surface-600 mb-1.5 block text-xs font-medium">
           Age
         </label>
         <div
-          className="rounded-lg border border-gray-800 bg-[#101010] px-3 py-2.5 text-sm text-gray-400"
+          className="border-surface-200 bg-background-100 text-surface-600 rounded-lg border px-3 py-2.5 text-sm"
           aria-live="polite"
         >
           {age === null ? "Calculated from date of birth" : `${age} years`}

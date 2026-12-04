@@ -15,7 +15,7 @@ const ACTIVE_STATUSES = new Set([
   "CONFIRMED",
   "PREPARING",
   "READY",
-  "OUT_FOR_DELIVERY",
+  "READY_TO_SERVE",
 ]);
 
 export function OrdersProvider({

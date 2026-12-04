@@ -1,5 +1,4 @@
-import { FiCalendar, FiDownload } from "react-icons/fi";
-
+import { Calendar as FiCalendar, Download as FiDownload } from "lucide-react";
 import Filters from "@/components/ui/Filters";
 import SearchBar from "@/components/ui/SearchBar";
 import { jsPDF } from "jspdf";
@@ -21,8 +20,8 @@ const OrdersHeader = ({
         { value: "PREPARING", label: "Preparing" },
         { value: "READY", label: "Ready" },
         {
-          value: "OUT FOR DELIVERY",
-          label: "Out for Delivery",
+          value: "READY TO SERVE",
+          label: "Ready to Serve",
         },
         { value: "REJECTED", label: "Rejected" },
       ],
@@ -81,18 +80,18 @@ const OrdersHeader = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 border-b border-gray-800 px-3 py-2 md:flex-row md:items-center">
+    <div className="border-surface-200 flex flex-col gap-3 border-b px-3 py-2 md:flex-row md:items-center">
       <div className="relative shrink-0">
         <FiCalendar
           size={14}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+          className="text-surface-600 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
         />
 
         <input
           type="date"
           value={filters.date}
           onChange={(e) => onFilterChange("date", e.target.value)}
-          className="rounded-lg border border-gray-700 bg-[#0f0f0f] py-2 pr-3 pl-9 text-xs text-gray-300 outline-none focus:border-emerald-500"
+          className="border-surface-200 bg-background-50 text-surface-600 rounded-lg border py-2 pr-3 pl-9 text-xs outline-none focus:border-emerald-500"
         />
       </div>
       <Filters
@@ -112,7 +111,7 @@ const OrdersHeader = ({
       <button
         type="button"
         onClick={handleExportPDF}
-        className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-700 px-4 py-2 text-xs text-gray-300 transition hover:border-gray-600 hover:bg-gray-900 hover:text-white"
+        className="border-surface-200 text-surface-600 hover:border-surface-200 hover:bg-background-100 hover:text-brand-900 flex shrink-0 items-center gap-2 rounded-lg border px-4 py-2 text-xs transition"
       >
         <FiDownload size={14} />
         Export

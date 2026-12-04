@@ -1,28 +1,30 @@
 import {
-  FiCalendar,
-  FiClock,
-  FiFileText,
-  FiSmartphone,
-  FiUsers,
-} from "react-icons/fi";
-import { FaFileCsv, FaFileExcel, FaFilePdf, FaPrint } from "react-icons/fa";
-
+  Calendar as FiCalendar,
+  Clock as FiClock,
+  FileText as FiFileText,
+  Smartphone as FiSmartphone,
+  Users as FiUsers,
+  Circle as FaFileCsv,
+  Circle as FaFileExcel,
+  Circle as FaFilePdf,
+  Circle as FaPrint,
+} from "lucide-react";
 export const REPORT_TYPES = [
   {
     value: "ATTENDANCE",
     label: "Attendance Report",
     description: "Check-in, check-out, work hours, present/absent",
     icon: FiCalendar,
-    iconBg: "bg-emerald-950",
-    iconColor: "text-emerald-400",
+    iconBg: "bg-emerald-50",
+    iconColor: "text-primary-600",
   },
   {
     value: "STAFF",
     label: "Staff Report",
     description: "Staff details, departments, designations",
     icon: FiUsers,
-    iconBg: "bg-purple-950",
-    iconColor: "text-purple-400",
+    iconBg: "bg-purple-50",
+    iconColor: "text-purple-600",
   },
   {
     value: "LEAVE",
@@ -37,8 +39,8 @@ export const REPORT_TYPES = [
     label: "Shift Report",
     description: "Shift schedules and duty details",
     icon: FiClock,
-    iconBg: "bg-blue-950",
-    iconColor: "text-blue-400",
+    iconBg: "bg-brand-50",
+    iconColor: "text-brand-700",
   },
   {
     value: "DEVICE",
@@ -124,28 +126,28 @@ export const EXPORT_FORMATS = [
     label: "Excel (XLSX)",
     hint: "Best for data analysis",
     icon: FaFileExcel,
-    iconColor: "text-green-400",
+    iconColor: "text-primary-600",
   },
   {
     value: "PDF",
     label: "PDF",
     hint: "Best for printing",
     icon: FaFilePdf,
-    iconColor: "text-red-400",
+    iconColor: "text-rose-600",
   },
   {
     value: "CSV",
     label: "CSV",
     hint: "Lightweight format",
     icon: FaFileCsv,
-    iconColor: "text-blue-400",
+    iconColor: "text-brand-700",
   },
   {
     value: "PRINT",
     label: "Print View",
     hint: "Open in new tab",
     icon: FaPrint,
-    iconColor: "text-amber-400",
+    iconColor: "text-primary-600",
   },
 ];
 

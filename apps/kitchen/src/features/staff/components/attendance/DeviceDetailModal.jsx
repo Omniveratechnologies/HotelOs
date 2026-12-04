@@ -1,5 +1,3 @@
-
-
 import Modal from "@/components/ui/Modal";
 import ActionButton from "@/components/ui/button/ActionButton";
 import { DeviceStatusBadge, DeviceTypePill } from "./DeviceBadges.jsx";
@@ -9,10 +7,10 @@ import { useAsyncData } from "@/hooks/useAsyncData.js";
 
 const Row = ({ label, children }) => (
   <div>
-    <dt className="text-[10px] tracking-wide text-gray-500 uppercase">
+    <dt className="text-surface-600 text-[10px] tracking-wide uppercase">
       {label}
     </dt>
-    <dd className="mt-0.5 text-sm text-gray-200">{children || "-"}</dd>
+    <dd className="text-surface-600 mt-0.5 text-sm">{children || "-"}</dd>
   </div>
 );
 
@@ -26,14 +24,11 @@ const DeviceDetailModal = ({
   onRemove,
   refreshKey = 0,
 }) => {
-  const { data: fresh } = useAsyncData(
-    async () => {
-      if (!open || !device) throw new Error("Not open");
-      const detail = await fetchDevice(device._id);
-      return { detail, events: detail.events || [] };
-    },
-    [open, device, refreshKey],
-  );
+  const { data: fresh } = useAsyncData(async () => {
+    if (!open || !device) throw new Error("Not open");
+    const detail = await fetchDevice(device._id);
+    return { detail, events: detail.events || [] };
+  }, [open, device, refreshKey]);
 
   if (!device) return null;
   const current = fresh || device;
@@ -49,7 +44,7 @@ const DeviceDetailModal = ({
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <DeviceStatusBadge status={current.status} />
         <DeviceTypePill type={current.type} />
-        <span className="font-mono text-[11px] text-gray-500">
+        <span className="text-surface-600 font-mono text-[11px]">
           {current.deviceCode}
         </span>
       </div>
@@ -83,23 +78,23 @@ const DeviceDetailModal = ({
           </ActionButton>
         ))}
         {!live && (
-          <span className="self-center text-[11px] text-gray-500">
+          <span className="text-surface-600 self-center text-[11px]">
             Commands need the device to be online.
           </span>
         )}
       </div>
 
-      <h3 className="mt-5 mb-2 text-xs font-semibold text-gray-300">
+      <h3 className="text-surface-600 mt-5 mb-2 text-xs font-semibold">
         Recent events
       </h3>
       {events.length === 0 ? (
-        <p className="text-xs text-gray-500">No events yet.</p>
+        <p className="text-surface-600 text-xs">No events yet.</p>
       ) : (
         <ul className="max-h-40 space-y-2 overflow-y-auto pr-1">
           {events.slice(0, 8).map((event) => (
             <li key={event._id} className="flex justify-between gap-3 text-xs">
-              <span className="text-gray-300">{event.message}</span>
-              <span className="shrink-0 text-gray-500">
+              <span className="text-surface-600">{event.message}</span>
+              <span className="text-surface-600 shrink-0">
                 {timeAgo(event.createdAt || event.at)}
               </span>
             </li>
@@ -107,7 +102,7 @@ const DeviceDetailModal = ({
         </ul>
       )}
 
-      <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-gray-800 pt-4">
+      <div className="border-surface-200 mt-5 flex flex-wrap justify-between gap-2 border-t pt-4">
         <div className="flex gap-2">
           <ActionButton variant="outline" onClick={() => onEdit(current)}>
             Edit

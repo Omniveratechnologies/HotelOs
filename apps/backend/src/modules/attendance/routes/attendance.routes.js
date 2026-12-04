@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import { Router } from "express";
 import {
   listAttendance,
@@ -56,6 +58,11 @@ import {
 } from "../schemas.js";
 
 const attendanceRoutes = Router();
+
+attendanceRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 // Mounted in staffManagement.routes.js as: staffManagementRoutes.use("/attendance", attendanceRoutes)
 // Fixed paths FIRST: "/:id" matches any single word, so "/stats", "/trend" ... must come before it.

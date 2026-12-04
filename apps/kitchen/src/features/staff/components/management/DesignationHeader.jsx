@@ -1,6 +1,5 @@
+import { RefreshCw as FiRefreshCw, Search as FiSearch } from "lucide-react";
 import { useMemo } from "react";
-import { FiRefreshCw, FiSearch } from "react-icons/fi";
-
 import Filters from "@/components/ui/Filters";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
@@ -42,11 +41,11 @@ const DesignationHeader = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 border-b border-gray-800 p-4 xl:flex-row xl:items-center">
+    <div className="border-surface-200 flex flex-col gap-3 border-b p-4 xl:flex-row xl:items-center">
       <div className="relative min-w-0 flex-1">
         <FiSearch
           size={15}
-          className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+          className="text-surface-600 absolute top-1/2 left-3 -translate-y-1/2"
         />
 
         <input
@@ -55,7 +54,7 @@ const DesignationHeader = ({
           onChange={(event) => onSearchChange?.(event.target.value)}
           placeholder="Search designation by name or department..."
           aria-label="Search designations"
-          className="w-full rounded-lg border border-gray-700 bg-[#0f0f0f] py-2.5 pr-3 pl-9 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-600"
+          className="border-surface-200 bg-background-50 text-surface-600 placeholder:text-surface-600 w-full rounded-lg border py-2.5 pr-3 pl-9 text-xs outline-none focus:border-emerald-600"
         />
       </div>
 
@@ -68,7 +67,7 @@ const DesignationHeader = ({
       <button
         type="button"
         onClick={onReset}
-        className="flex items-center justify-center gap-2 rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 transition hover:bg-gray-800"
+        className="border-surface-200 text-surface-600 hover:bg-background-100 flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition"
       >
         <FiRefreshCw size={13} />
         Reset

@@ -987,21 +987,33 @@ export function ReservationDetailPane({
                 <p className="text-surface-500 mb-1.5 text-xs">Documents</p>
                 <ul className="space-y-1">
                   {booking.documents.map((d) => (
-                    <li key={d.id || d.filename}>
-                      {d.url ? (
-                        <a
-                          href={d.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-brand-700 text-xs font-medium underline-offset-2 hover:underline"
-                        >
-                          {d.filename} {d.docType ? `(${d.docType})` : ""}
-                        </a>
-                      ) : (
-                        <span className="text-surface-500 text-xs">
-                          {d.filename}
-                        </span>
-                      )}
+                    <li key={d.id || d.frontImage}>
+                      <span className="text-surface-500 text-xs">
+                        {d.idType || "ID Document"}
+                        {d.idNumber ? ` · ${d.idNumber}` : ""}
+                      </span>
+                      <span className="mt-0.5 flex gap-3">
+                        {d.frontUrl && (
+                          <a
+                            href={d.frontUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-brand-700 text-xs font-medium underline-offset-2 hover:underline"
+                          >
+                            Front
+                          </a>
+                        )}
+                        {d.backUrl && (
+                          <a
+                            href={d.backUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-brand-700 text-xs font-medium underline-offset-2 hover:underline"
+                          >
+                            Back
+                          </a>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>

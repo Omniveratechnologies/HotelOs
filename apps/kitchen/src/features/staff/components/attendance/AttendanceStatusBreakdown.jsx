@@ -30,9 +30,9 @@ const AttendanceStatusBreakdown = ({ stats }) => {
   return (
     <section
       aria-label="Status breakdown"
-      className="rounded-xl border border-gray-800 bg-[#111111] p-4"
+      className="border-surface-200 bg-background-100 rounded-xl border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         Status Breakdown
       </h2>
 
@@ -72,10 +72,10 @@ const AttendanceStatusBreakdown = ({ stats }) => {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold text-white">
+            <span className="text-brand-900 text-xl font-bold">
               {stats ? formatNumber(total) : "-"}
             </span>
-            <span className="text-[10px] text-gray-500">Total Records</span>
+            <span className="text-surface-600 text-[10px]">Total Records</span>
           </div>
         </div>
 
@@ -85,14 +85,14 @@ const AttendanceStatusBreakdown = ({ stats }) => {
               key={item.key}
               className="flex items-center justify-between gap-2"
             >
-              <span className="flex items-center gap-2 text-gray-300">
+              <span className="text-surface-600 flex items-center gap-2">
                 <span
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: item.color }}
                 />
                 {item.label}
               </span>
-              <span className="text-gray-400">
+              <span className="text-surface-600">
                 {stats
                   ? `${formatNumber(stats[item.key])} (${stats.percent[item.key]}%)`
                   : "-"}

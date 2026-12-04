@@ -1,5 +1,5 @@
+import { ShoppingBag as FiShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
-import { FiShoppingBag } from "react-icons/fi";
 import Table from "@/components/ui/Table.jsx";
 import StatusBadge from "@/components/ui/StatusBadge.jsx";
 import API_BASE_URL from "@/config/api.js";
@@ -31,18 +31,20 @@ const LinkedOrdersTab = ({ recipeId }) => {
 
   if (loading) {
     return (
-      <div className="py-10 text-center text-sm text-gray-500">Loading...</div>
+      <div className="text-surface-600 py-10 text-center text-sm">
+        Loading...
+      </div>
     );
   }
 
   if (orders.length === 0) {
     return (
-      <div className="bg-slate rounded-xl border border-gray-800/70 p-10 text-center">
+      <div className="bg-slate border-surface-200/70 rounded-xl border p-10 text-center">
         <FiShoppingBag size={32} className="mx-auto mb-3 text-gray-700" />
-        <p className="text-sm font-medium text-gray-300">
+        <p className="text-surface-600 text-sm font-medium">
           No linked orders yet
         </p>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="text-surface-600 mt-1 text-xs">
           Orders that include this menu item will be listed here.
         </p>
       </div>
@@ -50,8 +52,10 @@ const LinkedOrdersTab = ({ recipeId }) => {
   }
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
-      <h2 className="mb-4 text-base font-semibold text-white">Linked Orders</h2>
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
+      <h2 className="text-brand-900 mb-4 text-base font-semibold">
+        Linked Orders
+      </h2>
       <Table columns={columns} data={orders} emptyMessage="No linked orders" />
     </div>
   );

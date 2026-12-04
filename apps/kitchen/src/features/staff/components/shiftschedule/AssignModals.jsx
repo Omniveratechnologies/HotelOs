@@ -1,6 +1,5 @@
+import { Plus as FiPlus, X as FiX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { FiPlus, FiX } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import Modal from "@/components/ui/Modal.jsx";
 import {
@@ -31,8 +30,8 @@ const Chip = ({ on, onClick, children, label }) => (
     onClick={onClick}
     className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
       on
-        ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
-        : "border-gray-700 text-gray-400 hover:bg-gray-800"
+        ? "bg-primary-500/15 text-primary-600 border-emerald-500/50"
+        : "border-surface-200 text-surface-600 hover:bg-background-100"
     }`}
   >
     {children}
@@ -87,22 +86,23 @@ const ResultPanel = ({ result }) => {
     <div
       role="region"
       aria-label={result.dryRun ? "Preview result" : "Result"}
-      className="space-y-2 rounded-lg border border-gray-800 bg-[#111111] p-3 text-xs"
+      className="border-surface-200 bg-background-100 space-y-2 rounded-lg border p-3 text-xs"
     >
-      <p className="font-medium text-white">
+      <p className="text-brand-900 font-medium">
         {result.dryRun ? "Preview (nothing saved yet)" : "Done"}
       </p>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-gray-300">
+      <ul className="text-surface-600 flex flex-wrap gap-x-4 gap-y-1">
         {figures.map(([label, value]) => (
           <li key={label}>
-            {label}: <span className="font-semibold text-white">{value}</span>
+            {label}:{" "}
+            <span className="text-brand-900 font-semibold">{value}</span>
           </li>
         ))}
       </ul>
       {unmet.length > 0 && (
         <div>
-          <p className="mb-1 text-yellow-400">Not enough people for:</p>
-          <ul className="max-h-24 space-y-0.5 overflow-y-auto text-gray-400">
+          <p className="text-primary-600 mb-1">Not enough people for:</p>
+          <ul className="text-surface-600 max-h-24 space-y-0.5 overflow-y-auto">
             {unmet.map((u) => (
               <li key={`${u.date}-${u.shiftName}`}>
                 {u.date} · {u.shiftName}: {u.actual} of {u.required}
@@ -113,8 +113,8 @@ const ResultPanel = ({ result }) => {
       )}
       {skipped.length > 0 && (
         <div>
-          <p className="mb-1 text-red-300">Skipped:</p>
-          <ul className="max-h-28 space-y-0.5 overflow-y-auto text-gray-400">
+          <p className="mb-1 text-rose-600">Skipped:</p>
+          <ul className="text-surface-600 max-h-28 space-y-0.5 overflow-y-auto">
             {skipped.slice(0, 30).map((s) => (
               <li key={`${s.staffName}-${s.date}-${s.reason}`}>
                 {s.staffName} · {s.date} · {s.reason}
@@ -125,8 +125,8 @@ const ResultPanel = ({ result }) => {
       )}
       {warnings.length > 0 && (
         <div>
-          <p className="mb-1 text-yellow-400">Heads up:</p>
-          <ul className="max-h-24 space-y-0.5 overflow-y-auto text-gray-400">
+          <p className="text-primary-600 mb-1">Heads up:</p>
+          <ul className="text-surface-600 max-h-24 space-y-0.5 overflow-y-auto">
             {warnings.slice(0, 20).map((w) => (
               <li key={`${w.staffName}-${w.date}-${w.message}`}>
                 {w.staffName} · {w.date} · {w.message}
@@ -137,10 +137,10 @@ const ResultPanel = ({ result }) => {
       )}
       {result.preview?.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-gray-400">
+          <summary className="text-surface-600 cursor-pointer">
             Sample of the plan ({result.preview.length})
           </summary>
-          <ul className="mt-1 max-h-32 space-y-0.5 overflow-y-auto text-gray-400">
+          <ul className="text-surface-600 mt-1 max-h-32 space-y-0.5 overflow-y-auto">
             {result.preview.map((p) => (
               <li key={`${p.date}-${p.staffName}-${p.shift}`}>
                 {p.date} · {p.staffName} · {p.shift}
@@ -157,7 +157,7 @@ const Alert = ({ children }) =>
   children ? (
     <p
       role="alert"
-      className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+      className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
     >
       {children}
     </p>
@@ -293,11 +293,11 @@ export const BulkAssignModal = ({ shifts, onClose, onDone }) => {
             />
             <ul
               aria-label="Staff list"
-              className="max-h-40 space-y-0.5 overflow-y-auto rounded-lg border border-gray-800 p-1"
+              className="border-surface-200 max-h-40 space-y-0.5 overflow-y-auto rounded-lg border p-1"
             >
               {people.map((p) => (
                 <li key={p._id}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs text-gray-300 hover:bg-[#1a1a1a]">
+                  <label className="text-surface-600 flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-white">
                     <input
                       type="checkbox"
                       checked={picked.has(p._id)}
@@ -305,20 +305,22 @@ export const BulkAssignModal = ({ shifts, onClose, onDone }) => {
                       className="h-4 w-4 accent-emerald-500"
                     />
                     {p.name}{" "}
-                    <span className="text-gray-500">({p.staffCode})</span>
-                    <span className="ml-auto text-[10px] text-gray-500">
+                    <span className="text-surface-600">({p.staffCode})</span>
+                    <span className="text-surface-600 ml-auto text-[10px]">
                       {p.department}
                     </span>
                   </label>
                 </li>
               ))}
               {people.length === 0 && (
-                <li className="px-2 py-3 text-center text-xs text-gray-500">
+                <li className="text-surface-600 px-2 py-3 text-center text-xs">
                   No staff found.
                 </li>
               )}
             </ul>
-            <p className="text-[11px] text-gray-500">{picked.size} selected</p>
+            <p className="text-surface-600 text-[11px]">
+              {picked.size} selected
+            </p>
           </div>
         )}
 
@@ -386,7 +388,7 @@ export const BulkAssignModal = ({ shifts, onClose, onDone }) => {
           </div>
         </div>
 
-        <div className="space-y-1.5 text-xs text-gray-300">
+        <div className="text-surface-600 space-y-1.5 text-xs">
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
@@ -497,7 +499,7 @@ export const AutoScheduleModal = ({ shifts, onClose, onDone }) => {
       }
     >
       <div className="space-y-4">
-        <p className="text-xs text-gray-400">
+        <p className="text-surface-600 text-xs">
           Skips approved leave and holidays, keeps weekly offs, avoids overlaps
           and short rest, and tops up shifts below their minimum. Days you
           booked by hand are kept.
@@ -580,7 +582,7 @@ export const AutoScheduleModal = ({ shifts, onClose, onDone }) => {
               </Chip>
             ))}
           </div>
-          <label className="flex cursor-pointer items-center gap-2 pt-1 text-xs text-gray-300">
+          <label className="text-surface-600 flex cursor-pointer items-center gap-2 pt-1 text-xs">
             <input
               type="checkbox"
               checked={rotate}
@@ -615,10 +617,15 @@ export const AutoScheduleModal = ({ shifts, onClose, onDone }) => {
               onClick={() =>
                 setCoverage((c) => [
                   ...c,
-                  { shiftId: poolShifts[0]._id, min: 1, departmentId: "", clientKey: createRowKey("coverage") },
+                  {
+                    shiftId: poolShifts[0]._id,
+                    min: 1,
+                    departmentId: "",
+                    clientKey: createRowKey("coverage"),
+                  },
                 ])
               }
-              className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 disabled:opacity-40"
+              className="text-primary-600 hover:text-primary-600 inline-flex items-center gap-1 text-xs disabled:opacity-40"
             >
               <FiPlus size={12} /> Add rule
             </button>
@@ -668,20 +675,20 @@ export const AutoScheduleModal = ({ shifts, onClose, onDone }) => {
                 onClick={() =>
                   setCoverage((c) => c.filter((_, i) => i !== index))
                 }
-                className="rounded-md border border-gray-700 p-2 text-gray-400 hover:bg-gray-800"
+                className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-md border p-2"
               >
                 <FiX size={13} />
               </button>
             </div>
           ))}
           {coverage.length > 0 && (
-            <p className="text-[10px] text-gray-500">
+            <p className="text-surface-600 text-[10px]">
               Applies to the department chosen above (or the whole hotel).
             </p>
           )}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
+        <label className="text-surface-600 flex cursor-pointer items-center gap-2 text-xs">
           <input
             type="checkbox"
             checked={overwrite}
@@ -742,7 +749,7 @@ export const CellAssignModal = ({ target, shifts, onClose, onDone }) => {
   const option = (value, label, hint) => (
     <label
       key={value}
-      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs transition ${choice === value ? "border-emerald-500/60 bg-emerald-500/10 text-white" : "border-gray-800 text-gray-300 hover:bg-[#1a1a1a]"}`}
+      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs transition ${choice === value ? "bg-primary-500/10 text-brand-900 border-emerald-500/60" : "border-surface-200 text-surface-600 hover:bg-white"}`}
     >
       <input
         type="radio"
@@ -754,7 +761,7 @@ export const CellAssignModal = ({ target, shifts, onClose, onDone }) => {
       />
       <span className="font-medium">{label}</span>
       {hint && (
-        <span className="ml-auto text-[11px] text-gray-500">{hint}</span>
+        <span className="text-surface-600 ml-auto text-[11px]">{hint}</span>
       )}
     </label>
   );
@@ -777,9 +784,11 @@ export const CellAssignModal = ({ target, shifts, onClose, onDone }) => {
       }
     >
       <div className="space-y-3">
-        <p className="text-xs text-gray-400">
-          <span className="font-medium text-white">{target.staff.name}</span> ·{" "}
-          {formatLong(target.date)}
+        <p className="text-surface-600 text-xs">
+          <span className="text-brand-900 font-medium">
+            {target.staff.name}
+          </span>{" "}
+          · {formatLong(target.date)}
         </p>
         <div className="space-y-1.5" role="radiogroup" aria-label="Shift">
           {shifts.map((s) => option(s._id, s.name, s.timeLabel))}

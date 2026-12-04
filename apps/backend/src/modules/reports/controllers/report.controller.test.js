@@ -263,7 +263,7 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
   const roomId = new mongoose.Types.ObjectId();
   const foreignRoomId = new mongoose.Types.ObjectId();
 
-  const deliveredOrderIds = [
+  const servedOrderIds = [
     new mongoose.Types.ObjectId(),
     new mongoose.Types.ObjectId(),
   ];
@@ -275,7 +275,7 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
   const missingOrderId = new mongoose.Types.ObjectId();
 
   const roomBillId = new mongoose.Types.ObjectId();
-  const deliveredFoodBillId = new mongoose.Types.ObjectId();
+  const servedFoodBillId = new mongoose.Types.ObjectId();
   const pendingFoodBillId = new mongoose.Types.ObjectId();
   const cancelledFoodBillId = new mongoose.Types.ObjectId();
   const rejectedFoodBillId = new mongoose.Types.ObjectId();
@@ -341,9 +341,9 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
         totalAmount: 200,
       },
       {
-        _id: deliveredFoodBillId,
+        _id: servedFoodBillId,
         billType: "dine-in",
-        linkedOrderIds: deliveredOrderIds,
+        linkedOrderIds: servedOrderIds,
         totalAmount: 120,
       },
       {
@@ -383,9 +383,9 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
     orderFilter = filter;
 
     return queryResult([
-      ...deliveredOrderIds.map((_id) => ({
+      ...servedOrderIds.map((_id) => ({
         _id,
-        status: "DELIVERED",
+        status: "SERVED",
         paymentStatus: "PAID",
       })),
       {
@@ -421,7 +421,7 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
         {
           _id: "2026-01-31",
           revenue: 170,
-          orders: [deliveredOrderIds, [pendingOrderId]],
+          orders: [servedOrderIds, [pendingOrderId]],
         },
       ];
     }
@@ -456,7 +456,7 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
     new Set(orderFilter._id.$in.map((id) => id.toString())),
     new Set(
       [
-        ...deliveredOrderIds,
+        ...servedOrderIds,
         pendingOrderId,
         cancelledOrderId,
         rejectedOrderId,
@@ -467,7 +467,7 @@ test("counts distinct in-hotel rooms and reports eligible billed versus collecte
   );
 
   const eligibleBillIds = new Set(
-    [deliveredFoodBillId, pendingFoodBillId].map((id) => id.toString()),
+    [servedFoodBillId, pendingFoodBillId].map((id) => id.toString()),
   );
 
   assert.equal(foodBillAggregationMatches.length, 2);

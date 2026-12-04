@@ -1,6 +1,5 @@
+import { MoreVertical as FiMoreVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiMoreVertical } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 import Pagination from "@/components/ui/Pagination";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -11,7 +10,7 @@ import { EMPTY_ARRAY } from "@/constants/defaults.js";
 const EMPTY_PAGINATION = { page: 1, limit: 10, total: 0, totalPages: 1 };
 
 const DepartmentPill = ({ department }) => {
-  if (!department) return <span className="text-gray-500">-</span>;
+  if (!department) return <span className="text-surface-600">-</span>;
 
   const color = /^#[0-9a-f]{6}$/i.test(department.color || "")
     ? department.color
@@ -57,7 +56,7 @@ const RowMenu = ({ designation, onToggleStatus }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`More actions for ${designation.name}`}
-        className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+        className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
       >
         <FiMoreVertical size={15} />
       </button>
@@ -65,7 +64,7 @@ const RowMenu = ({ designation, onToggleStatus }) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-40 overflow-hidden rounded-lg border border-gray-700 bg-[#151515] text-left shadow-xl"
+          className="border-surface-200 absolute right-0 z-30 mt-1 w-40 overflow-hidden rounded-lg border bg-white text-left shadow-xl"
         >
           <button
             type="button"
@@ -74,7 +73,7 @@ const RowMenu = ({ designation, onToggleStatus }) => {
               setOpen(false);
               onToggleStatus?.(designation);
             }}
-            className="block w-full px-4 py-2.5 text-left text-xs text-gray-300 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 block w-full px-4 py-2.5 text-left text-xs transition"
           >
             {designation.isActive ? "Deactivate" : "Activate"}
           </button>
@@ -119,12 +118,12 @@ const DesignationTable = ({
       render: (designation) => (
         <div className="text-left">
           <p
-            className={`font-medium ${editingId === designation._id ? "text-emerald-400" : "text-gray-200"}`}
+            className={`font-medium ${editingId === designation._id ? "text-primary-600" : "text-surface-600"}`}
           >
             {designation.name}
           </p>
           {designation.code && (
-            <p className="mt-0.5 text-[10px] text-gray-500">
+            <p className="text-surface-600 mt-0.5 text-[10px]">
               {designation.code}
             </p>
           )}
@@ -157,7 +156,7 @@ const DesignationTable = ({
       render: (designation) => (
         <p
           title={designation.description}
-          className="mx-auto max-w-[220px] truncate text-left text-gray-400"
+          className="text-surface-600 mx-auto max-w-[220px] truncate text-left"
         >
           {designation.description || "-"}
         </p>
@@ -179,28 +178,28 @@ const DesignationTable = ({
   return (
     <div>
       <div className="px-4 py-4">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Designations ({total})
         </h2>
       </div>
 
       {error ? (
         <div className="px-4 py-12 text-center">
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-rose-600">
             {error}
           </p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 mt-3 rounded-lg border px-3 py-1.5 text-xs"
             >
               Retry
             </button>
           )}
         </div>
       ) : loading && designations.length === 0 ? (
-        <div className="px-4 py-12 text-center text-sm text-gray-400">
+        <div className="text-surface-600 px-4 py-12 text-center text-sm">
           Loading designations...
         </div>
       ) : (
@@ -225,7 +224,7 @@ const DesignationTable = ({
         </div>
       )}
 
-      <div className="border-t border-gray-800 px-3 py-1">
+      <div className="border-surface-200 border-t px-3 py-1">
         <Pagination
           currentPage={page}
           totalPages={totalPages}

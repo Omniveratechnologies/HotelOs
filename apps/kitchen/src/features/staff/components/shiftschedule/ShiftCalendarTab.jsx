@@ -1,5 +1,3 @@
-
-
 import Avatar from "@/components/ui/Avatar.jsx";
 import MonthCalendar from "./MonthCalendar.jsx";
 import { ShiftPill, StatusPill } from "./ShiftBadges.jsx";
@@ -17,19 +15,23 @@ const ShiftCalendarTab = ({
   onViewAll,
   onView,
 }) => {
-  const { data: day = { rows: [], total: 0 }, loading: dayLoading } = useAsyncData(
-    async (signal) => {
-      const res = await api(`/schedule?${query({ date: selectedDate, limit: 8 })}`, { signal });
-      return { rows: res.data, total: res.pagination.total };
-    },
-    [selectedDate, refreshKey],
-  );
+  const { data: day = { rows: [], total: 0 }, loading: dayLoading } =
+    useAsyncData(
+      async (signal) => {
+        const res = await api(
+          `/schedule?${query({ date: selectedDate, limit: 8 })}`,
+          { signal },
+        );
+        return { rows: res.data, total: res.pagination.total };
+      },
+      [selectedDate, refreshKey],
+    );
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section
         aria-label="Shift calendar"
-        className="rounded-lg border border-gray-800 p-4"
+        className="border-surface-200 rounded-lg border p-4"
       >
         <MonthCalendar
           large
@@ -44,28 +46,30 @@ const ShiftCalendarTab = ({
 
       <section
         aria-label="Selected day"
-        className="rounded-lg border border-gray-800 p-4"
+        className="border-surface-200 rounded-lg border p-4"
       >
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-white">
+          <h2 className="text-brand-900 text-sm font-semibold">
             {formatLong(selectedDate)}
           </h2>
           <button
             type="button"
             onClick={onViewAll}
-            className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
+            className="text-primary-600 hover:text-primary-600 text-xs font-medium transition"
           >
             View All →
           </button>
         </div>
-        <p className="mb-3 text-[11px] text-gray-500">{day.total} scheduled</p>
+        <p className="text-surface-600 mb-3 text-[11px]">
+          {day.total} scheduled
+        </p>
         <ul className={`space-y-2 ${dayLoading ? "opacity-60" : ""}`}>
           {day.rows.map((row) => (
             <li key={row.staff._id}>
               <button
                 type="button"
                 onClick={() => onView(row)}
-                className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-3 py-2 text-left transition hover:bg-[#151515]"
+                className="border-surface-200 flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left transition hover:bg-white"
               >
                 <Avatar
                   src={row.staff.photoUrl}
@@ -73,10 +77,10 @@ const ShiftCalendarTab = ({
                   size={30}
                 />
                 <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-xs font-semibold text-white">
+                  <span className="text-brand-900 block truncate text-xs font-semibold">
                     {row.staff.name}
                   </span>
-                  <span className="block truncate text-[10px] text-gray-500">
+                  <span className="text-surface-600 block truncate text-[10px]">
                     {row.department?.name ?? "-"}
                   </span>
                 </span>
@@ -88,7 +92,7 @@ const ShiftCalendarTab = ({
             </li>
           ))}
           {day.rows.length === 0 && (
-            <li className="py-6 text-center text-xs text-gray-500">
+            <li className="text-surface-600 py-6 text-center text-xs">
               {dayLoading ? "Loading..." : "Nobody is scheduled for this day."}
             </li>
           )}

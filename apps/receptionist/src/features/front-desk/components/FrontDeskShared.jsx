@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button, Input } from "@hotelos/ui/components";
 import { formatCurrency } from "@hotelos/utils";
+import { getDocumentUploadUrls, uploadToR2 } from "@hotelos/api";
 
 const EMPTY_ARRAY = Object.freeze([]);
 const DEFAULT_ARRIVAL_TABS = Object.freeze([
@@ -255,7 +256,15 @@ export function DepartureQueue({
           return (
             <div
               key={item.id}
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectDeparture(item)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectDeparture(item);
+                }
+              }}
               className={`cursor-pointer p-3.5 transition ${
                 isSelected
                   ? "border-l-brand-900 border-l-4 bg-blue-50/80"
@@ -326,45 +335,83 @@ export function IdVerificationConsole({
 
   const canAddMore = docs.length < maxDocuments;
 
-  const handleDocChange = (index, field, value) => {
+  const handleDocPatch = (index, patch) => {
     if (!onDocumentsChange) return;
-    const updated = docs.map((d, i) =>
-      i === index ? { ...d, [field]: value } : d,
-    );
-    onDocumentsChange(updated);
+    if (typeof onDocumentsChange === "function") {
+      onDocumentsChange((prev) => {
+        const current = Array.isArray(prev) ? prev : docs;
+        return current.map((d, i) => (i === index ? { ...d, ...patch } : d));
+      });
+    }
   };
+
+  const handleDocChange = (index, field, value) => {
+    handleDocPatch(index, { [field]: value });
+  };
+
+  const [uploadingDoc, setUploadingDoc] = useState({});
 
   const handleAddDocument = () => {
     if (!canAddMore || !onDocumentsChange) return;
-    onDocumentsChange([
-      ...docs,
+    onDocumentsChange((prev) => [
+      ...(Array.isArray(prev) ? prev : docs),
       { idType: "Aadhaar", idNumber: "", frontImage: null, backImage: null },
     ]);
   };
 
   const handleRemoveDocument = (index) => {
     if (docs.length <= 1 || !onDocumentsChange) return;
-    onDocumentsChange(docs.filter((_, i) => i !== index));
+    onDocumentsChange((prev) =>
+      (Array.isArray(prev) ? prev : docs).filter((_, i) => i !== index),
+    );
+  };
+
+  const handleFileChange = async (docIndex, side, file) => {
+    if (!file) return;
+    const keyId = `${docIndex}_${side}`;
+    setUploadingDoc((prev) => ({ ...prev, [keyId]: true }));
+
+    const localPreview = URL.createObjectURL(file);
+    handleDocPatch(docIndex, {
+      [side]: localPreview,
+      [`${side}Url`]: localPreview,
+    });
+
+    try {
+      const docType = docs[docIndex]?.idType || "Aadhaar";
+      const [upload] = await getDocumentUploadUrls([
+        {
+          filename: file.name || `doc-${docIndex}-${side}.png`,
+          mimeType: file.type || "image/png",
+          size: file.size || 0,
+          docType,
+        },
+      ]);
+
+      if (upload?.uploadUrl) {
+        await uploadToR2(upload.uploadUrl, file);
+        const finalVal = upload.key || upload.downloadUrl || localPreview;
+        handleDocPatch(docIndex, {
+          [side]: finalVal,
+          [`${side}Url`]: upload.downloadUrl || localPreview,
+        });
+      }
+    } catch (err) {
+      console.error("Direct R2 upload failed:", err);
+    } finally {
+      setUploadingDoc((prev) => ({ ...prev, [keyId]: false }));
+    }
   };
 
   const triggerUpload = (docIndex, side) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*,application/pdf";
-    input.addEventListener(
-      "change",
-      (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.addEventListener("load", () => {
-          handleDocChange(docIndex, side, reader.result);
-        });
-        reader.readAsDataURL(file);
-      },
-      { once: true },
+    const input = document.getElementById(
+      side === "frontImage"
+        ? `doc-front-input-${docIndex}`
+        : `doc-back-input-${docIndex}`,
     );
-    input.click();
+    if (input) {
+      input.click();
+    }
   };
 
   return (
@@ -411,11 +458,7 @@ export function IdVerificationConsole({
       <div className="space-y-4">
         {docs.map((doc, index) => (
           <div
-            key={
-              doc.idNumber
-                ? `${doc.idType}_${doc.idNumber}_${index}`
-                : `doc_${index}`
-            }
+            key={`doc_${index}`}
             className="rounded-xl border border-gray-200 bg-gray-50/40 p-4 transition"
           >
             <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-2.5">
@@ -451,7 +494,11 @@ export function IdVerificationConsole({
                 </label>
                 <select
                   id={`id-type-${index}`}
-                  value={doc.idType || "Aadhaar"}
+                  value={
+                    doc.idType === "Driving Licence"
+                      ? "Driving License"
+                      : doc.idType || "Aadhaar"
+                  }
                   onChange={(e) =>
                     handleDocChange(index, "idType", e.target.value)
                   }
@@ -459,8 +506,8 @@ export function IdVerificationConsole({
                 >
                   <option value="Aadhaar">Aadhaar Card</option>
                   <option value="Passport">Passport</option>
-                  <option value="Driving Licence">Driving Licence</option>
-                  <option value="PAN Card">PAN Card</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="PAN">PAN Card</option>
                   <option value="Voter ID">Voter ID</option>
                   <option value="Other">Other</option>
                 </select>
@@ -482,14 +529,30 @@ export function IdVerificationConsole({
             <div className="grid grid-cols-2 gap-3 pt-3">
               {/* Front Side */}
               <div className="rounded-xl border border-gray-200 bg-white p-3 text-center transition">
+                <input
+                  id={`doc-front-input-${index}`}
+                  type="file"
+                  accept="image/*,application/pdf"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleFileChange(index, "frontImage", e.target.files?.[0])
+                  }
+                />
                 <div
                   onClick={() => triggerUpload(index, "frontImage")}
                   className="hover:border-brand-500 cursor-pointer"
                 >
-                  {doc.frontImage ? (
+                  {uploadingDoc[`${index}_frontImage`] ? (
+                    <div className="border-brand-300 bg-brand-50/50 text-brand-700 mb-2 flex h-24 w-full flex-col items-center justify-center rounded-lg border">
+                      <Upload className="mb-1 h-5 w-5 animate-bounce" />
+                      <span className="text-[10px] font-semibold">
+                        Uploading document...
+                      </span>
+                    </div>
+                  ) : doc.frontImage ? (
                     <div className="relative mb-2 flex h-24 w-full items-center justify-center overflow-hidden rounded-lg border border-emerald-300 bg-gray-50">
                       <img
-                        src={doc.frontImage}
+                        src={doc.frontImageUrl || doc.frontImage}
                         alt={`ID Front #${index + 1}`}
                         className="h-full w-full object-contain"
                       />
@@ -526,14 +589,30 @@ export function IdVerificationConsole({
 
               {/* Back Side */}
               <div className="rounded-xl border border-gray-200 bg-white p-3 text-center transition">
+                <input
+                  id={`doc-back-input-${index}`}
+                  type="file"
+                  accept="image/*,application/pdf"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleFileChange(index, "backImage", e.target.files?.[0])
+                  }
+                />
                 <div
                   onClick={() => triggerUpload(index, "backImage")}
                   className="hover:border-brand-500 cursor-pointer"
                 >
-                  {doc.backImage ? (
+                  {uploadingDoc[`${index}_backImage`] ? (
+                    <div className="border-brand-300 bg-brand-50/50 text-brand-700 mb-2 flex h-24 w-full flex-col items-center justify-center rounded-lg border">
+                      <Upload className="mb-1 h-5 w-5 animate-bounce" />
+                      <span className="text-[10px] font-semibold">
+                        Uploading document...
+                      </span>
+                    </div>
+                  ) : doc.backImage ? (
                     <div className="relative mb-2 flex h-24 w-full items-center justify-center overflow-hidden rounded-lg border border-emerald-300 bg-gray-50">
                       <img
-                        src={doc.backImage}
+                        src={doc.backImageUrl || doc.backImage}
                         alt={`ID Back #${index + 1}`}
                         className="h-full w-full object-contain"
                       />
@@ -890,20 +969,45 @@ export function ChargesDepositCard({
  */
 export function SignatureCaptureBox({
   signatureImage = null,
+  signatureUrl = null,
   onSignatureChange,
+  onSignatureUrlChange,
   guestName = "",
 }) {
   const fileInputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
 
-  const handleSignatureUpload = (e) => {
+  const handleSignatureUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.addEventListener(
-      "load",
-      () => onSignatureChange && onSignatureChange(reader.result),
-    );
-    reader.readAsDataURL(file);
+
+    setUploading(true);
+    const localPreview = URL.createObjectURL(file);
+    if (onSignatureChange) onSignatureChange(localPreview);
+    if (onSignatureUrlChange) onSignatureUrlChange(localPreview);
+
+    try {
+      const [upload] = await getDocumentUploadUrls([
+        {
+          filename: file.name || `signature-${Date.now()}.png`,
+          mimeType: file.type || "image/png",
+          size: file.size || 0,
+          docType: "Other",
+        },
+      ]);
+
+      if (upload?.uploadUrl) {
+        await uploadToR2(upload.uploadUrl, file);
+        if (onSignatureChange) onSignatureChange(upload.key);
+        if (onSignatureUrlChange) {
+          onSignatureUrlChange(upload.downloadUrl || localPreview);
+        }
+      }
+    } catch (err) {
+      console.error("Signature R2 upload failed:", err);
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -922,6 +1026,7 @@ export function SignatureCaptureBox({
             type="button"
             onClick={() => {
               if (onSignatureChange) onSignatureChange(null);
+              if (onSignatureUrlChange) onSignatureUrlChange(null);
               if (fileInputRef.current) fileInputRef.current.value = "";
             }}
             className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline"
@@ -939,10 +1044,15 @@ export function SignatureCaptureBox({
         className="hidden"
       />
 
-      {signatureImage ? (
+      {uploading ? (
+        <div className="border-brand-300 bg-brand-50/30 text-brand-700 flex min-h-[100px] flex-col items-center justify-center rounded-xl border p-6">
+          <Upload className="mb-1 h-6 w-6 animate-bounce" />
+          <span className="text-xs font-semibold">Uploading signature...</span>
+        </div>
+      ) : signatureImage ? (
         <div className="relative flex min-h-[100px] flex-col items-center justify-center rounded-xl border border-dashed border-emerald-300 bg-emerald-50/30 p-4">
           <img
-            src={signatureImage}
+            src={signatureUrl || signatureImage}
             alt="Guest Signature"
             className="max-h-24 max-w-full object-contain"
           />

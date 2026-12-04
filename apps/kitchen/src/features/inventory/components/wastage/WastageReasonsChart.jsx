@@ -18,7 +18,7 @@ const buildDonutSegments = (breakdown, radius = 70) => {
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
 
-  return breakdown.map((item) => {
+  return (breakdown || []).map((item) => {
     const dash = (item.percent / 100) * circumference;
     const segment = {
       ...item,
@@ -45,19 +45,24 @@ const WastageReasonsChart = ({ refreshKey }) => {
     [period, refreshKey],
   );
 
-  const segments = buildDonutSegments(data.breakdown);
+  const chartData =
+    data && !Array.isArray(data) ? data : { total: 0, breakdown: [] };
+  const breakdown = chartData.breakdown || [];
+  const segments = buildDonutSegments(breakdown);
   const radius = 70;
   const thickness = 30;
 
   return (
-    <div className="bg-slate min-h-[280px] rounded-xl border border-gray-800/70 p-5">
+    <div className="bg-slate border-surface-200/70 min-h-[280px] rounded-xl border p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-white">Wastage Reasons</h2>
+        <h2 className="text-brand-900 text-base font-semibold">
+          Wastage Reasons
+        </h2>
 
         <select
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
-          className="rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-1.5 text-xs text-gray-300 outline-none"
+          className="border-surface-200 bg-background-50 text-surface-600 rounded-lg border px-3 py-1.5 text-xs outline-none"
         >
           {PERIOD_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>
@@ -95,18 +100,20 @@ const WastageReasonsChart = ({ refreshKey }) => {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-white">{data.total}</span>
-            <span className="text-[10px] text-gray-500">Total</span>
+            <span className="text-brand-900 text-2xl font-bold">
+              {chartData.total}
+            </span>
+            <span className="text-surface-600 text-[10px]">Total</span>
           </div>
         </div>
 
         <div className="w-full flex-1 space-y-2">
-          {data.breakdown.length === 0 ? (
-            <p className="text-sm text-gray-500">
+          {breakdown.length === 0 ? (
+            <p className="text-surface-600 text-sm">
               No wastage recorded for this period.
             </p>
           ) : (
-            data.breakdown.map((item) => (
+            breakdown.map((item) => (
               <div
                 key={item.reason}
                 className="flex items-center justify-between text-sm"
@@ -118,9 +125,9 @@ const WastageReasonsChart = ({ refreshKey }) => {
                       backgroundColor: COLORS[item.reason] || "#9ca3af",
                     }}
                   />
-                  <span className="text-gray-300">{item.label}</span>
+                  <span className="text-surface-600">{item.label}</span>
                 </div>
-                <span className="font-medium text-gray-400">
+                <span className="text-surface-600 font-medium">
                   {item.percent}%
                 </span>
               </div>

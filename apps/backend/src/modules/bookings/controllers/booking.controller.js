@@ -77,17 +77,19 @@ async function generateGuestUsername(hotelCode) {
   return username;
 }
 
-// Documents arrive as JSON metadata referencing R2 objects the client has
-// already uploaded. Each entry: { key, filename, docType, size, mimeType }.
+// Documents arrive as canonical JSON metadata referencing R2 objects the
+// client has already uploaded: { idType, idNumber, frontImage, backImage }.
 function resolveDocuments(req) {
   if (!Array.isArray(req.body.documents)) {
     return [];
   }
 
   return req.body.documents.map((doc) => ({
-    docType: doc.docType || null,
-    filename: doc.filename,
-    path: doc.key,
+    idType: doc.idType,
+    idNumber: doc.idNumber,
+    frontImage: doc.frontImage,
+    backImage: doc.backImage || null,
+    uploadedAt: doc.uploadedAt || new Date(),
   }));
 }
 
@@ -475,7 +477,7 @@ export const createReservation = async (req, res) => {
     // =================================================
 
     const documents = resolveDocuments(req);
-    uploadedPaths = documents.map((d) => d.path);
+    uploadedPaths = documents.map((d) => d.frontImage).filter(Boolean);
 
     const {
       user: guestUser,
@@ -2084,7 +2086,11 @@ export const deleteBooking = async (req, res) => {
       await User.deleteOne({ _id: guest._id });
       await UserInvite.deleteMany({ userId: guest._id });
 
-      await removeFilesQuietly(guest.documents.map((d) => d.path));
+      await removeFilesQuietly(
+        guest.documents.flatMap((d) =>
+          [d.frontImage, d.backImage].filter(Boolean),
+        ),
+      );
     }
 
     await booking.deleteOne();

@@ -1,5 +1,5 @@
+import { X as FiX } from "lucide-react";
 import { useState } from "react";
-import { FiX } from "react-icons/fi";
 import API_BASE_URL from "@/config/api.js";
 
 const LowStockItemsReorderModal = ({ item, onClose }) => {
@@ -44,8 +44,6 @@ const LowStockItemsReorderModal = ({ item, onClose }) => {
         throw new Error(data.message || "Failed to reorder item");
       }
 
-      
-
       onClose(true);
     } catch (error) {
       console.error("Reorder error:", error);
@@ -53,13 +51,15 @@ const LowStockItemsReorderModal = ({ item, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-lg rounded-xl border border-gray-800 bg-[#111111] shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-800 px-5 py-4">
+    <div className="bg-background-100/60 fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div className="border-surface-200 bg-background-100 w-full max-w-lg rounded-xl border shadow-xl">
+        <div className="border-surface-200 flex items-center justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-white">Reorder Item</h2>
+            <h2 className="text-brand-900 text-base font-semibold">
+              Reorder Item
+            </h2>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="text-surface-600 mt-1 text-xs">
               Create a reorder request for this item
             </p>
           </div>
@@ -67,43 +67,45 @@ const LowStockItemsReorderModal = ({ item, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
           >
             <FiX size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5">
-          <div className="rounded-lg border border-gray-800 bg-[#0f0f0f] p-4">
-            <p className="text-xs text-gray-500">Item</p>
+          <div className="border-surface-200 bg-background-50 rounded-lg border p-4">
+            <p className="text-surface-600 text-xs">Item</p>
 
-            <p className="mt-1 text-sm font-semibold text-white">{item.name}</p>
+            <p className="text-brand-900 mt-1 text-sm font-semibold">
+              {item.name}
+            </p>
 
-            <p className="mt-1 text-xs text-gray-500">{item.category}</p>
+            <p className="text-surface-600 mt-1 text-xs">{item.category}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-gray-500">Current Stock</p>
+              <p className="text-surface-600 text-xs">Current Stock</p>
 
-              <p className="mt-1 text-sm text-white">
+              <p className="text-brand-900 mt-1 text-sm">
                 {item.currentStock} {item.unit}
               </p>
             </div>
 
             <div>
-              <p className="text-xs text-gray-500">Recommended Quantity</p>
+              <p className="text-surface-600 text-xs">Recommended Quantity</p>
 
-              <p className="mt-1 text-sm font-medium text-yellow-400">
+              <p className="text-primary-600 mt-1 text-sm font-medium">
                 {item.reorderQuantity} {item.unit}
               </p>
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-medium text-gray-400">
+            <label className="text-surface-600 text-xs font-medium">
               Order Quantity
-              <span className="ml-1 text-red-400">*</span>
+              <span className="ml-1 text-rose-600">*</span>
             </label>
 
             <div className="mt-1 flex items-center gap-2">
@@ -112,43 +114,43 @@ const LowStockItemsReorderModal = ({ item, onClose }) => {
                 min="1"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="focus:border-white-400 w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 text-sm text-white outline-none"
+                className="focus:border-white-400 border-surface-200 bg-background-50 text-brand-900 w-full rounded-lg border px-3 py-2 text-sm outline-none"
               />
 
-              <span className="text-sm text-gray-500">{item.unit}</span>
+              <span className="text-surface-600 text-sm">{item.unit}</span>
             </div>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500">Cost Per Unit</p>
+            <p className="text-surface-600 text-xs">Cost Per Unit</p>
 
-            <p className="mt-1 text-sm text-white">
+            <p className="text-brand-900 mt-1 text-sm">
               ₹{Number(item.costPerUnit || 0).toLocaleString("en-IN")}
             </p>
           </div>
 
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3">
+          <div className="bg-primary-500/5 rounded-lg border border-emerald-500/20 px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-gray-400">Estimated Total</span>
+              <span className="text-surface-600 text-xs">Estimated Total</span>
 
-              <span className="text-base font-semibold text-emerald-400">
+              <span className="text-primary-600 text-base font-semibold">
                 ₹{totalCost.toLocaleString("en-IN")}
               </span>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-gray-800 pt-4">
+          <div className="border-surface-200 flex justify-end gap-2 border-t pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-gray-700 px-4 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-800"
+              className="border-surface-200 text-surface-600 hover:bg-background-100 rounded-lg border px-4 py-2 text-xs font-medium transition"
             >
               Cancel
             </button>
 
             <button
               type="submit"
-              className="hover:bg-white-400 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-black transition"
+              className="hover:bg-white-400 bg-primary-500 rounded-lg px-4 py-2 text-xs font-semibold text-white transition"
             >
               Confirm Reorder
             </button>

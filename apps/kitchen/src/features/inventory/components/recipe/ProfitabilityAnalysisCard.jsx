@@ -1,5 +1,8 @@
-import { FiInfo, FiCheckCircle, FiAlertTriangle } from "react-icons/fi";
-
+import {
+  Info as FiInfo,
+  CheckCircle2 as FiCheckCircle,
+  AlertTriangle as FiAlertTriangle,
+} from "lucide-react";
 const ProfitabilityAnalysisCard = ({ form }) => {
   const totalIngredientCost = (form.ingredients || []).reduce(
     (sum, i) => sum + Number(i.totalCost || 0),
@@ -21,53 +24,53 @@ const ProfitabilityAnalysisCard = ({ form }) => {
   const hasData = sellingPrice > 0 && totalFoodCost > 0;
 
   return (
-    <div className="bg-slate rounded-xl border border-gray-800/70 p-4">
-      <h3 className="mb-4 text-sm font-semibold text-gray-200">
+    <div className="bg-slate border-surface-200/70 rounded-xl border p-4">
+      <h3 className="text-surface-600 mb-4 text-sm font-semibold">
         Profitability Analysis
       </h3>
 
       <div className="space-y-3 text-sm">
         <div className="flex items-center justify-between">
-          <span className="text-gray-500">Selling Price (per serving)</span>
-          <span className="font-medium text-gray-200">
+          <span className="text-surface-600">Selling Price (per serving)</span>
+          <span className="text-surface-600 font-medium">
             ₹{sellingPrice.toFixed(2)}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-gray-500">Food Cost</span>
-          <span className="font-medium text-gray-200">
+          <span className="text-surface-600">Food Cost</span>
+          <span className="text-surface-600 font-medium">
             ₹{totalFoodCost.toFixed(2)}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-gray-200">
+          <span className="text-surface-600 font-semibold">
             Profit per Serving
           </span>
           <span
-            className={`text-base font-bold ${profitPerServing >= 0 ? "text-emerald-400" : "text-red-400"}`}
+            className={`text-base font-bold ${profitPerServing >= 0 ? "text-primary-600" : "text-rose-600"}`}
           >
             ₹{profitPerServing.toFixed(2)}
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-gray-500">
+          <span className="text-surface-600 flex items-center gap-1">
             Food Cost %
-            <FiInfo size={11} className="text-gray-600" />
+            <FiInfo size={11} className="text-surface-600" />
           </span>
-          <span className="font-medium text-gray-200">
+          <span className="text-surface-600 font-medium">
             {foodCostPercent.toFixed(1)}%
           </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-gray-500">
+          <span className="text-surface-600 flex items-center gap-1">
             Profit Margin %
-            <FiInfo size={11} className="text-gray-600" />
+            <FiInfo size={11} className="text-surface-600" />
           </span>
-          <span className="font-medium text-gray-200">
+          <span className="text-surface-600 font-medium">
             {profitMarginPercent.toFixed(1)}%
           </span>
         </div>
@@ -77,8 +80,8 @@ const ProfitabilityAnalysisCard = ({ form }) => {
         <div
           className={`mt-4 flex items-start gap-2 rounded-lg border p-3 text-xs ${
             isGoodMargin
-              ? "border-emerald-900 bg-emerald-950/40 text-emerald-400"
-              : "border-yellow-900 bg-yellow-950/40 text-yellow-400"
+              ? "text-primary-600 border-emerald-900 bg-emerald-50/40"
+              : "bg-primary-50/40 text-primary-600 border-yellow-900"
           }`}
         >
           {isGoodMargin ? (

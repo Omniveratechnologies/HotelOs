@@ -1,6 +1,5 @@
+import { Check as FiCheck, Copy as FiCopy } from "lucide-react";
 import { useState } from "react";
-import { FiCheck, FiCopy } from "react-icons/fi";
-
 import Modal from "@/components/ui/Modal";
 import ActionButton from "@/components/ui/button/ActionButton";
 
@@ -23,11 +22,11 @@ const DeviceTokenModal = ({ open, device, token, onClose }) => {
       maxWidth="max-w-md"
       footer={<ActionButton onClick={onClose}>I have saved it</ActionButton>}
     >
-      <p className="text-sm text-gray-300">
-        <span className="font-medium text-white">{device?.name}</span> (
+      <p className="text-surface-600 text-sm">
+        <span className="text-brand-900 font-medium">{device?.name}</span> (
         {device?.deviceCode}) uses this token to talk to the server.
       </p>
-      <p className="mt-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-300">
+      <p className="bg-primary-500/10 text-primary-600 mt-2 rounded-lg border border-yellow-500/30 px-3 py-2 text-xs">
         This is the only time the token is shown. Copy it into the device now. A
         lost token can be replaced with "New device token".
       </p>
@@ -38,12 +37,12 @@ const DeviceTokenModal = ({ open, device, token, onClose }) => {
           value={token || ""}
           aria-label="Device token"
           onFocus={(event) => event.target.select()}
-          className="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2 font-mono text-xs text-emerald-300 outline-none"
+          className="border-surface-200 bg-background-50 text-primary-600 min-w-0 flex-1 rounded-lg border px-3 py-2 font-mono text-xs outline-none"
         />
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800"
+          className="border-surface-200 text-surface-600 hover:bg-background-100 inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs"
         >
           {copied ? <FiCheck size={13} /> : <FiCopy size={13} />}{" "}
           {copied ? "Copied" : "Copy"}

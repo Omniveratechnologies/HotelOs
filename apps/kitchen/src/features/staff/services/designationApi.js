@@ -1,6 +1,6 @@
-import API_BASE_URL from "@/config/api.js";
+import { apiFetch } from "@hotelos/api";
 
-const DESIGNATIONS_API = `${API_BASE_URL}/v1/staffManagement/designations`;
+const DESIGNATIONS_API = "/api/v1/staffManagement/designations";
 
 const buildQuery = (params = {}) => {
   const query = new URLSearchParams();
@@ -11,24 +11,11 @@ const buildQuery = (params = {}) => {
   return query.toString();
 };
 
-const request = async (path = "", options = {}) => {
-  const response = await fetch(`${DESIGNATIONS_API}${path}`, options);
-  let body = null;
-
-  try {
-    body = await response.json();
-  } catch {}
-
-  if (!response.ok || body?.success === false) {
-    throw new Error(body?.message || `Request failed (${response.status})`);
-  }
-
-  return body;
-};
+const request = (path = "", options = {}) =>
+  apiFetch(`${DESIGNATIONS_API}${path}`, { ...options, auth: true });
 
 const jsonOptions = (method, body) => ({
   method,
-  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 

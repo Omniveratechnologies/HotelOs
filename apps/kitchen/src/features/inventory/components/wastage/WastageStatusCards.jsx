@@ -1,5 +1,9 @@
-import { FiTrash2, FiFileText, FiBarChart2 } from "react-icons/fi";
-import { FaRupeeSign } from "react-icons/fa";
+import {
+  Trash2 as FiTrash2,
+  FileText as FiFileText,
+  BarChart3 as FiBarChart2,
+  Circle as FaRupeeSign,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard.jsx";
 import API_BASE_URL from "@/config/api.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
@@ -9,7 +13,10 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 const WastageStatusCards = ({ refreshKey }) => {
   const { data: summary } = useAsyncData(
     async (signal) => {
-      const res = await fetch(`${API_BASE_URL}/inventory/wastage/summary?period=This Month`, { signal });
+      const res = await fetch(
+        `${API_BASE_URL}/inventory/wastage/summary?period=This Month`,
+        { signal },
+      );
       const data = await res.json();
       return data.data;
     },
@@ -30,9 +37,9 @@ const WastageStatusCards = ({ refreshKey }) => {
             ? `${qtyChange >= 0 ? "↑" : "↓"} ${Math.abs(qtyChange)}% from last month`
             : undefined
         }
-        iconColor="text-red-400"
-        iconBg="bg-red-950"
-        subtitleColor={qtyChange >= 0 ? "text-red-400" : "text-emerald-400"}
+        iconColor="text-rose-600"
+        iconBg="bg-rose-50"
+        subtitleColor={qtyChange >= 0 ? "text-rose-600" : "text-primary-600"}
       />
 
       <StatusCard
@@ -44,17 +51,17 @@ const WastageStatusCards = ({ refreshKey }) => {
             ? `${costChange >= 0 ? "↑" : "↓"} ${Math.abs(costChange)}% from last month`
             : undefined
         }
-        iconColor="text-yellow-400"
-        iconBg="bg-yellow-950"
-        subtitleColor={costChange >= 0 ? "text-red-400" : "text-emerald-400"}
+        iconColor="text-primary-600"
+        iconBg="bg-primary-50"
+        subtitleColor={costChange >= 0 ? "text-rose-600" : "text-primary-600"}
       />
 
       <StatusCard
         icon={<FiFileText size={18} />}
         title="Wastage Records"
         value={fmt(summary?.totalRecords)}
-        iconColor="text-purple-400"
-        iconBg="bg-purple-950"
+        iconColor="text-purple-600"
+        iconBg="bg-purple-50"
       />
 
       <StatusCard
@@ -66,8 +73,8 @@ const WastageStatusCards = ({ refreshKey }) => {
             ? `${summary.topReason.percentOfTotal}% of total wastage`
             : undefined
         }
-        iconColor="text-emerald-400"
-        iconBg="bg-emerald-950"
+        iconColor="text-primary-600"
+        iconBg="bg-emerald-50"
       />
     </div>
   );

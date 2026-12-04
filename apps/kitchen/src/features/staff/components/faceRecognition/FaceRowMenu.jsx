@@ -1,6 +1,10 @@
+import {
+  Image as FiImage,
+  MoreVertical as FiMoreVertical,
+  Trash2 as FiTrash2,
+  Camera as FiCamera,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiImage, FiMoreVertical, FiTrash2, FiCamera } from "react-icons/fi";
-
 const FaceRowMenu = ({ row, onSelect, onView, onDelete }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -25,7 +29,7 @@ const FaceRowMenu = ({ row, onSelect, onView, onDelete }) => {
   }, [open]);
 
   const item =
-    "flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-gray-300 hover:bg-[#1f1f1f]";
+    "flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-surface-600 hover:bg-white";
   const run = (fn) => () => {
     setOpen(false);
     fn(row);
@@ -39,14 +43,14 @@ const FaceRowMenu = ({ row, onSelect, onView, onDelete }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md p-1.5 text-gray-400 hover:bg-[#1a1a1a] hover:text-white"
+        className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 hover:bg-white"
       >
         <FiMoreVertical size={15} />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg border border-gray-700 bg-[#151515] py-1 shadow-xl"
+          className="border-surface-200 absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg border bg-white py-1 shadow-xl"
         >
           <button
             type="button"
@@ -70,7 +74,7 @@ const FaceRowMenu = ({ row, onSelect, onView, onDelete }) => {
               <button
                 type="button"
                 role="menuitem"
-                className={`${item} text-red-400`}
+                className={`${item} text-rose-600`}
                 onClick={run(onDelete)}
               >
                 <FiTrash2 size={13} /> Delete face data

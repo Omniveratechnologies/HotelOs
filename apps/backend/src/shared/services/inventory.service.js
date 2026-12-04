@@ -4,6 +4,7 @@ import { ACTIVE_STAY_STATUSES } from "#/modules/bookings/constants.js";
 import RatePlan from "#/modules/rate-plans/models/RatePlan.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
 import aiosell from "#/shared/services/aiosell.service.js";
+import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
 
 // Date-based availability and rate calculation, bridging HotelOS models to
@@ -240,8 +241,12 @@ export async function aiosellBuildRatePayload(hotelId, startDate, endDate) {
 
 export async function aiosellSyncInventory(hotelId, startDate, endDate) {
   try {
-    const hotel = await Hotel.findById(hotelId).select("aiosellHotelCode");
-    if (!hotel?.aiosellHotelCode) {
+    const hotel = await Hotel.findById(hotelId).select(
+      "aiosellHotelCode hotelCode",
+    );
+    const aiosellHotelCode =
+      hotel?.aiosellHotelCode || env.aiosell?.hotelCode || hotel?.hotelCode;
+    if (!aiosellHotelCode) {
       logger.warn(
         { hotelId },
         "Aiosell sync skipped — hotel has no aiosellHotelCode",
@@ -259,12 +264,12 @@ export async function aiosellSyncInventory(hotelId, startDate, endDate) {
     }
 
     const result = await aiosell.pushInventory(
-      hotel.aiosellHotelCode,
+      aiosellHotelCode,
       payload.updates,
     );
     if (result.ok) {
       logger.info(
-        { hotelId, hotelCode: hotel.aiosellHotelCode },
+        { hotelId, hotelCode: aiosellHotelCode },
         "Inventory synced to Aiosell",
       );
     }
@@ -277,8 +282,12 @@ export async function aiosellSyncInventory(hotelId, startDate, endDate) {
 
 export async function aiosellSyncRates(hotelId, startDate, endDate) {
   try {
-    const hotel = await Hotel.findById(hotelId).select("aiosellHotelCode");
-    if (!hotel?.aiosellHotelCode) {
+    const hotel = await Hotel.findById(hotelId).select(
+      "aiosellHotelCode hotelCode",
+    );
+    const aiosellHotelCode =
+      hotel?.aiosellHotelCode || env.aiosell?.hotelCode || hotel?.hotelCode;
+    if (!aiosellHotelCode) {
       logger.warn(
         { hotelId },
         "Aiosell sync skipped — hotel has no aiosellHotelCode",
@@ -292,13 +301,10 @@ export async function aiosellSyncRates(hotelId, startDate, endDate) {
       return { ok: false, error: "No rate plans to push" };
     }
 
-    const result = await aiosell.pushRates(
-      hotel.aiosellHotelCode,
-      payload.updates,
-    );
+    const result = await aiosell.pushRates(aiosellHotelCode, payload.updates);
     if (result.ok) {
       logger.info(
-        { hotelId, hotelCode: hotel.aiosellHotelCode },
+        { hotelId, hotelCode: aiosellHotelCode },
         "Rates synced to Aiosell",
       );
     }

@@ -1,6 +1,5 @@
+import { X as FiX } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { FiX } from "react-icons/fi";
-
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -69,7 +68,7 @@ const Modal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
+      className="bg-background-100/30 fixed inset-0 z-[60] flex items-center justify-center p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -79,16 +78,16 @@ const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`max-h-[90vh] w-full ${maxWidth} overflow-y-auto rounded-xl border border-gray-800 bg-[#151515] text-white shadow-2xl`}
+        className={`max-h-[90vh] w-full ${maxWidth} border-surface-200 text-brand-900 overflow-y-auto rounded-xl border bg-white shadow-2xl`}
       >
-        <div className="flex items-center justify-between border-b border-gray-800 px-4 py-3 sm:px-5 sm:py-4">
+        <div className="border-surface-200 flex items-center justify-between border-b px-4 py-3 sm:px-5 sm:py-4">
           <h2 className="text-sm font-semibold">{title}</h2>
           <button
             type="button"
             data-close
             onClick={onClose}
             aria-label="Close"
-            className="rounded-md p-1 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-1 transition"
           >
             <FiX size={16} />
           </button>
@@ -97,7 +96,7 @@ const Modal = ({
         <div className="px-4 py-3 sm:px-5 sm:py-4">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-gray-800 px-5 py-3">
+          <div className="border-surface-200 flex items-center justify-end gap-2 border-t px-5 py-3">
             {footer}
           </div>
         )}

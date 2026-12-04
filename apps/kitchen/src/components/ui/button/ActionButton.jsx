@@ -1,8 +1,9 @@
 const VARIANTS = {
-  primary: "bg-emerald-600 text-white hover:bg-emerald-500",
-  outline: "border border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white",
-  danger: "bg-red-600 text-white hover:bg-red-500",
-  ghost: "text-gray-300 hover:bg-gray-800 hover:text-white",
+  primary: "bg-primary-500 text-white hover:bg-primary-500",
+  outline:
+    "border border-surface-200 text-surface-600 hover:bg-background-100 hover:text-brand-900",
+  danger: "bg-rose-600 text-white hover:bg-rose-600",
+  ghost: "text-surface-600 hover:bg-background-100 hover:text-brand-900",
 };
 
 const ActionButton = ({

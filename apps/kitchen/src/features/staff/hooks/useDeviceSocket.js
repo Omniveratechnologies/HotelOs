@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
+import { getSocket } from "@hotelos/socket";
 
 import { SOCKET_ORIGIN } from "../services/deviceApi.js";
 
@@ -12,9 +12,7 @@ const useDeviceSocket = ({ onEvent, onCommand }) => {
   });
 
   useEffect(() => {
-    const socket = io(`${SOCKET_ORIGIN}/admin`, {
-      transports: ["websocket", "polling"],
-    });
+    const socket = getSocket(`${SOCKET_ORIGIN}/admin`);
 
     socket.on("connect", () => setConnected(true));
     socket.on("disconnect", () => setConnected(false));
@@ -24,8 +22,10 @@ const useDeviceSocket = ({ onEvent, onCommand }) => {
     );
 
     return () => {
-      socket.removeAllListeners();
-      socket.close();
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("device:event");
+      socket.off("device:command");
     };
   }, []);
 

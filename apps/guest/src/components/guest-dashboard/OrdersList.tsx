@@ -16,7 +16,7 @@ import type { Order, ServiceRequest } from "@/types/guest-dashboard";
 import { SERVICE_ICON } from "./service-icons";
 import { useTicker } from "@/hooks/useTicker";
 
-const ORDER_TERMINAL = new Set(["DELIVERED", "REJECTED", "CANCELLED"]);
+const ORDER_TERMINAL = new Set(["SERVED", "REJECTED", "CANCELLED"]);
 const REQUEST_TERMINAL = new Set(["COMPLETED", "CANCELLED"]);
 
 function formatRequestType(type: string) {

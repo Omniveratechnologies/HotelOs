@@ -1,6 +1,9 @@
+import {
+  Package as FiPackage,
+  Pencil as FiEdit2,
+  Trash2 as FiTrash2,
+} from "lucide-react";
 import { useMemo } from "react";
-import { FiPackage, FiEdit2, FiTrash2 } from "react-icons/fi";
-
 import Table from "@/components/ui/Table";
 
 const ReceiveStockTable = ({ items, handleEdit, handleRemove }) => {
@@ -39,7 +42,7 @@ const ReceiveStockTable = ({ items, handleEdit, handleRemove }) => {
       key: "totalCost",
       label: "Total (₹)",
       render: (row) => (
-        <span className="font-semibold text-white">
+        <span className="text-brand-900 font-semibold">
           ₹{row.totalCost.toLocaleString("en-IN")}
         </span>
       ),
@@ -65,7 +68,7 @@ const ReceiveStockTable = ({ items, handleEdit, handleRemove }) => {
           <button
             type="button"
             onClick={() => handleEdit(row)}
-            className="hover:bg-white-500/10 flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition"
+            className="hover:bg-white-500/10 text-surface-600 flex h-9 w-9 items-center justify-center rounded-lg transition"
             title="Edit"
           >
             <FiEdit2 size={16} />
@@ -74,7 +77,7 @@ const ReceiveStockTable = ({ items, handleEdit, handleRemove }) => {
           <button
             type="button"
             onClick={() => handleRemove(row.id)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-500/10 hover:text-red-500"
+            className="text-surface-600 flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-rose-600/10 hover:text-red-500"
             title="Remove"
           >
             <FiTrash2 size={16} />
@@ -88,32 +91,36 @@ const ReceiveStockTable = ({ items, handleEdit, handleRemove }) => {
     return items.reduce((total, item) => total + item.totalCost, 0);
   }, [items]);
   return (
-    <div className="mt-6 rounded-2xl border border-gray-800 bg-[#0f0f0f] p-6">
+    <div className="border-surface-200 bg-background-50 mt-6 rounded-2xl border p-6">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-white">Items to Receive</h2>
+          <h2 className="text-brand-900 text-lg font-semibold">
+            Items to Receive
+          </h2>
 
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="text-surface-600 mt-1 text-sm">
             {items.length} item{items.length !== 1 ? "s" : ""} added
           </p>
         </div>
 
         <div className="text-right">
-          <p className="text-gray-400">Total Cost</p>
+          <p className="text-surface-600">Total Cost</p>
 
-          <p className="text-xl font-semibold text-emerald-500">
+          <p className="text-primary-600 text-xl font-semibold">
             ₹{totalCost.toLocaleString("en-IN")}
           </p>
         </div>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-700 px-6 py-12 text-center">
-          <FiPackage className="mx-auto mb-3 text-gray-500" size={34} />
+        <div className="border-surface-200 rounded-xl border border-dashed px-6 py-12 text-center">
+          <FiPackage className="text-surface-600 mx-auto mb-3" size={34} />
 
-          <p className="text-sm font-medium text-white">No items added yet</p>
+          <p className="text-brand-900 text-sm font-medium">
+            No items added yet
+          </p>
 
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="text-surface-600 mt-1 text-xs">
             Add stock details using the form above
           </p>
         </div>

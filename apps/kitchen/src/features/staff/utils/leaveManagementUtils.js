@@ -70,10 +70,10 @@ export const request = async (path, options = {}) => {
 };
 
 export const inputCls =
-  "w-full rounded-lg border border-gray-700 bg-[#151515] px-3 py-2 text-xs text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-400";
+  "w-full rounded-lg border border-surface-200 bg-white px-3 py-2 text-xs text-surface-600 outline-none placeholder:text-surface-600 focus:border-primary-400";
 
 export const buttonPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-xs font-semibold text-black transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const buttonGhost =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-gray-700 px-4 py-2 text-xs font-semibold text-gray-300 transition hover:bg-[#1a1a1a] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-surface-200 px-4 py-2 text-xs font-semibold text-surface-600 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50";

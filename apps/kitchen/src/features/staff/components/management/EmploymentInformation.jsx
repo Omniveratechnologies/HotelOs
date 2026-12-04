@@ -1,5 +1,5 @@
 import { BriefcaseBusiness, RefreshCw } from "lucide-react";
-import FormField from "@/components/ui/FormField.jsx";
+import FormField from "@/components/FormField.jsx";
 import AddStaffCard from "./AddStaffCard.jsx";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
@@ -15,11 +15,11 @@ const STATUSES = [
   { value: "INACTIVE", label: "Inactive" },
 ];
 
-const labelClass = "mb-1.5 block text-xs font-medium text-gray-300";
+const labelClass = "mb-1.5 block text-xs font-medium text-surface-600";
 const inputClass =
-  "w-full rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-gray-200 outline-none placeholder:text-gray-600 focus:border-emerald-600";
+  "w-full rounded-lg border border-surface-200 bg-background-50 px-3 py-2.5 text-sm text-surface-600 outline-none placeholder:text-surface-600 focus:border-emerald-600";
 
-const Required = () => <span className="text-red-400"> *</span>;
+const Required = () => <span className="text-rose-600"> *</span>;
 
 const RadioGroup = ({ label, name, options, register, error }) => (
   <fieldset>
@@ -32,7 +32,7 @@ const RadioGroup = ({ label, name, options, register, error }) => (
       {options.map((option) => (
         <label
           key={option.value}
-          className="flex cursor-pointer items-center gap-2 text-sm text-gray-300"
+          className="text-surface-600 flex cursor-pointer items-center gap-2 text-sm"
         >
           <input
             type="radio"
@@ -45,7 +45,7 @@ const RadioGroup = ({ label, name, options, register, error }) => (
       ))}
     </div>
 
-    {error && <p className="mt-1 text-xs text-red-400">{error.message}</p>}
+    {error && <p className="mt-1 text-xs text-rose-600">{error.message}</p>}
   </fieldset>
 );
 
@@ -86,7 +86,7 @@ const EmploymentInformation = ({
             value={staffCode}
             readOnly
             placeholder="Auto-generated"
-            className={`${inputClass} cursor-not-allowed bg-gray-900 text-gray-400`}
+            className={`${inputClass} bg-background-100 text-surface-600 cursor-not-allowed`}
           />
 
           {canRefreshStaffCode && (
@@ -96,7 +96,7 @@ const EmploymentInformation = ({
               disabled={refreshingStaffCode}
               title="Generate a new Staff ID"
               aria-label="Generate a new Staff ID"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-700 text-emerald-400 transition hover:bg-gray-800 disabled:opacity-50"
+              className="border-surface-200 text-primary-600 hover:bg-background-100 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition disabled:opacity-50"
             >
               <RefreshCw
                 size={16}
@@ -136,7 +136,7 @@ const EmploymentInformation = ({
           //required
         />
         {designationHint && (
-          <p className="mt-1 text-xs text-amber-400">{designationHint}</p>
+          <p className="text-primary-600 mt-1 text-xs">{designationHint}</p>
         )}
       </div>
 
@@ -193,7 +193,7 @@ const EmploymentInformation = ({
 
       <div className="sm:col-span-2 lg:col-span-3">
         <label htmlFor="notes" className={labelClass}>
-          Notes <span className="text-gray-500">(Optional)</span>
+          Notes <span className="text-surface-600">(Optional)</span>
         </label>
 
         <textarea

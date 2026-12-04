@@ -1,18 +1,26 @@
-import { FiPlus, FiRefreshCw, FiSettings, FiZap } from "react-icons/fi";
-
+import {
+  Plus as FiPlus,
+  RefreshCw as FiRefreshCw,
+  Settings as FiSettings,
+  Zap as FiZap,
+} from "lucide-react";
 const Action = ({ icon, label, hint, onClick, busy }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={busy}
-    className="flex w-full items-center gap-3 rounded-lg border border-gray-800 px-3 py-2.5 text-left transition hover:bg-gray-800/60 disabled:opacity-60"
+    className="border-surface-200 hover:bg-background-100/60 flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition disabled:opacity-60"
   >
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-400">
+    <span className="bg-primary-500/10 text-primary-600 flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
       {icon}
     </span>
     <span className="min-w-0">
-      <span className="block text-xs font-medium text-gray-200">{label}</span>
-      <span className="block truncate text-[10px] text-gray-500">{hint}</span>
+      <span className="text-surface-600 block text-xs font-medium">
+        {label}
+      </span>
+      <span className="text-surface-600 block truncate text-[10px]">
+        {hint}
+      </span>
     </span>
   </button>
 );
@@ -26,9 +34,9 @@ const DeviceQuickActions = ({
 }) => (
   <section
     aria-label="Quick actions"
-    className="flex h-full flex-col rounded-xl border border-gray-800 bg-[#111111] p-4"
+    className="border-surface-200 bg-background-100 flex h-full flex-col rounded-xl border p-4"
   >
-    <h2 className="mb-3 text-sm font-semibold text-white">Quick Actions</h2>
+    <h2 className="text-brand-900 mb-3 text-sm font-semibold">Quick Actions</h2>
     <div className="grid flex-1 content-start gap-2 sm:grid-cols-2">
       <Action
         icon={<FiPlus size={15} />}

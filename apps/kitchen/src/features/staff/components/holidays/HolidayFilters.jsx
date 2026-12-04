@@ -1,5 +1,4 @@
-import { FiRotateCcw, FiSearch } from "react-icons/fi";
-
+import { RotateCcw as FiRotateCcw, Search as FiSearch } from "lucide-react";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import { fieldCls, inputCls } from "../../utils/holidayUtils.js";
 
@@ -15,7 +14,7 @@ const HolidayFilters = ({
     <div className="relative min-w-[200px] flex-1 lg:min-w-0">
       <FiSearch
         size={14}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+        className="text-surface-600 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
       />
       <input
         type="text"

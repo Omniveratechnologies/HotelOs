@@ -1,10 +1,9 @@
-import { FiArrowDown, FiArrowUp } from "react-icons/fi";
-
+import { ArrowDown as FiArrowDown, ArrowUp as FiArrowUp } from "lucide-react";
 import { formatClockTime } from "../../../dashboard/utils/dashboardUtils.js";
 
 const Tile = ({ icon, tone, label, entry }) => (
   <div
-    className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-gray-800 bg-[#111] p-2"
+    className="border-surface-200 bg-background-100 flex min-w-0 flex-1 items-center gap-2 rounded-lg border p-2"
     title={entry?.staff?.name || ""}
   >
     <span
@@ -13,8 +12,8 @@ const Tile = ({ icon, tone, label, entry }) => (
       {icon}
     </span>
     <div className="min-w-0">
-      <p className="truncate text-[10px] text-gray-400">{label}</p>
-      <p className="text-xs font-semibold text-white">
+      <p className="text-surface-600 truncate text-[10px]">{label}</p>
+      <p className="text-brand-900 text-xs font-semibold">
         {entry ? formatClockTime(entry.at) : "-"}
       </p>
     </div>
@@ -26,9 +25,9 @@ const TodayStatusCard = ({ todayStatus }) => {
   return (
     <section
       aria-label="Today's attendance status"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-2 text-sm font-semibold">
         Today&apos;s Attendance Status
       </h2>
 
@@ -80,13 +79,13 @@ const TodayStatusCard = ({ todayStatus }) => {
       <div className="mt-2 flex gap-2">
         <Tile
           icon={<FiArrowUp size={13} />}
-          tone="bg-emerald-950 text-emerald-400"
+          tone="bg-emerald-50 text-primary-600"
           label="First Check-In"
           entry={todayStatus?.firstCheckIn}
         />
         <Tile
           icon={<FiArrowDown size={13} />}
-          tone="bg-red-950 text-red-400"
+          tone="bg-rose-50 text-rose-600"
           label="Last Check-Out"
           entry={todayStatus?.lastCheckOut}
         />

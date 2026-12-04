@@ -1,3 +1,5 @@
+import { authenticate } from "#/shared/middleware/auth.middleware.js";
+import { authorize } from "#/shared/middleware/role.middleware.js";
 import express from "express";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
@@ -42,6 +44,7 @@ import {
   updateRecipeController,
   deleteRecipeController,
   duplicateRecipeController,
+  getInventoryItemCategories,
   getInventoryItemById,
   updateInventoryItem,
   deleteInventoryItem,
@@ -68,6 +71,7 @@ import {
   updateWastageBodySchema,
   getWastageRecordsQuerySchema,
   getWastageSummaryQuerySchema,
+  getWastageReasonsQuerySchema,
   getTopWastedItemsQuerySchema,
   getMonthlyWastageTrendQuerySchema,
   getExpiringBatchesQuerySchema,
@@ -87,6 +91,11 @@ import {
 } from "../schemas.js";
 
 const inventoryRoutes = express.Router();
+
+inventoryRoutes.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+);
 
 // ------------------------------------------------------------
 // General inventory
@@ -230,7 +239,11 @@ inventoryRoutes.get(
   validate({ query: getWastageSummaryQuerySchema }),
   getWastageSummary,
 );
-inventoryRoutes.get("/wastage/reasons", getWastageReasonsBreakdown);
+inventoryRoutes.get(
+  "/wastage/reasons",
+  validate({ query: getWastageReasonsQuerySchema }),
+  getWastageReasonsBreakdown,
+);
 inventoryRoutes.get(
   "/wastage/top-items",
   validate({ query: getTopWastedItemsQuerySchema }),
@@ -309,6 +322,7 @@ inventoryRoutes.post(
   validate({ body: createInventoryItemBodySchema }),
   createInventoryItem,
 );
+inventoryRoutes.get("/items/categories", getInventoryItemCategories);
 inventoryRoutes.get(
   "/items/:id",
   validate({ params: inventoryItemIdParamsSchema }),

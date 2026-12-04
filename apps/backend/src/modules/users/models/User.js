@@ -128,18 +128,22 @@ const userSchema = new mongoose.Schema(
 
     documents: [
       {
-        docType: {
+        idType: {
           type: String,
           enum: GUEST_ID_TYPES,
           required: true,
         },
-        filename: {
+        idNumber: {
           type: String,
-          required: true,
+          default: null,
         },
-        path: {
+        frontImage: {
           type: String,
-          required: true,
+          default: null,
+        },
+        backImage: {
+          type: String,
+          default: null,
         },
         uploadedAt: {
           type: Date,

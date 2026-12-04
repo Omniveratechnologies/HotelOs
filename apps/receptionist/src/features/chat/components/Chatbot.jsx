@@ -13,7 +13,7 @@ function buildContext(hotelName, rooms, guests, serviceRequests, foodOrders) {
   const available = rooms.filter((r) => r.status === "available");
   const reserved = rooms.filter((r) => r.status === "reserved");
   const pending = serviceRequests.filter((r) => r.status === "requested");
-  const activeOrders = foodOrders.filter((o) => o.status !== "delivered");
+  const activeOrders = foodOrders.filter((o) => o.status !== "served");
   const checkedIn = guests.filter((g) => g.status === "checked-in");
   const upcoming = guests.filter((g) => g.status === "reserved");
 

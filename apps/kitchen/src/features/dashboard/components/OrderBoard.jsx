@@ -10,14 +10,14 @@ const OrderBoard = ({ orders, updateStatus }) => {
       },
       {
         title: "PREPARING",
-        color: "bg-yellow-400",
+        color: "bg-primary-500",
       },
       {
         title: "READY",
-        color: "bg-green-500",
+        color: "bg-primary-500",
       },
       {
-        title: "OUT FOR DELIVERY",
+        title: "READY TO SERVE",
         color: "bg-blue-500",
       },
     ];
@@ -27,7 +27,7 @@ const OrderBoard = ({ orders, updateStatus }) => {
     if (hasRejected) {
       base.push({
         title: "REJECTED",
-        color: "bg-red-500",
+        color: "bg-rose-600",
       });
     }
 

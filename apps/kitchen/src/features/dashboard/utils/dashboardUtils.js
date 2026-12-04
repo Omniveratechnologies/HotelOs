@@ -117,12 +117,12 @@ export const displayStatus = (row) =>
 export const STATUS_LOOK = {
   PRESENT: {
     label: "Present",
-    tone: "border-green-500/30 bg-green-500/10 text-green-400",
+    tone: "border-green-500/30 bg-primary-500/10 text-primary-600",
     dot: "#22c55e",
   },
   WORKING: {
     label: "Working",
-    tone: "border-amber-500/30 bg-amber-500/10 text-amber-400",
+    tone: "border-amber-500/30 bg-primary-500/10 text-primary-600",
     dot: "#f59e0b",
   },
   LATE: {
@@ -132,17 +132,17 @@ export const STATUS_LOOK = {
   },
   ABSENT: {
     label: "Absent",
-    tone: "border-red-500/30 bg-red-500/10 text-red-400",
+    tone: "border-red-500/30 bg-rose-600/10 text-rose-600",
     dot: "#ef4444",
   },
   EARLY_LEAVE: {
     label: "Early Leave",
-    tone: "border-purple-500/30 bg-purple-500/10 text-purple-400",
+    tone: "border-purple-500/30 bg-purple-500/10 text-purple-600",
     dot: "#a855f7",
   },
   ON_LEAVE: {
     label: "On Leave",
-    tone: "border-blue-500/30 bg-blue-500/10 text-blue-400",
+    tone: "border-blue-500/30 bg-blue-500/10 text-brand-700",
     dot: "#3b82f6",
   },
   HOLIDAY: {

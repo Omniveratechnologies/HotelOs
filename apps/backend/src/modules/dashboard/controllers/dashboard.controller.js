@@ -98,7 +98,7 @@ export const getDashboardStats = async (req, res) => {
         {
           $match: {
             hotelId,
-            status: "DELIVERED",
+            status: "SERVED",
             createdAt: { $gte: startOfToday, $lt: endOfToday },
           },
         },

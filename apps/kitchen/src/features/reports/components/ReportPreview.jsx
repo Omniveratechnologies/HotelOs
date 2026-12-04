@@ -1,4 +1,4 @@
-import { FiEye } from "react-icons/fi";
+import { Eye as FiEye } from "lucide-react";
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import StatusBadge from "@/components/ui/StatusBadge.jsx";
 import { formatRange, REPORT_META } from "../utils/exportReport.constants.js";
@@ -26,11 +26,13 @@ const ReportPreview = ({
   const rangeText = formatRange(range);
 
   return (
-    <section className="rounded-xl border border-gray-800 bg-[#0b1117] p-4">
+    <section className="border-surface-200 bg-background-50 rounded-xl border p-4">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <FiEye size={15} className="text-gray-400" />
-          <h3 className="text-sm font-semibold text-white">Report Preview</h3>
+          <FiEye size={15} className="text-surface-600" />
+          <h3 className="text-brand-900 text-sm font-semibold">
+            Report Preview
+          </h3>
         </div>
 
         <ActionButton
@@ -44,20 +46,22 @@ const ReportPreview = ({
       </div>
 
       <div className="mb-3 border-l-2 border-emerald-500 pl-3">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        {rangeText && <p className="text-[11px] text-gray-500">{rangeText}</p>}
+        <p className="text-brand-900 text-sm font-semibold">{title}</p>
+        {rangeText && (
+          <p className="text-surface-600 text-[11px]">{rangeText}</p>
+        )}
       </div>
 
       {error ? (
-        <p role="alert" className="py-10 text-center text-xs text-red-400">
+        <p role="alert" className="py-10 text-center text-xs text-rose-600">
           {error}
         </p>
       ) : loading ? (
-        <p className="py-10 text-center text-xs text-gray-500">
+        <p className="text-surface-600 py-10 text-center text-xs">
           Loading preview...
         </p>
       ) : rows.length === 0 ? (
-        <p className="py-10 text-center text-xs text-gray-500">
+        <p className="text-surface-600 py-10 text-center text-xs">
           Choose your filters and click Preview to see the records.
         </p>
       ) : (
@@ -65,7 +69,7 @@ const ReportPreview = ({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-500">
+                <tr className="border-surface-200 text-surface-600 border-b">
                   <th className="px-2 py-2 font-medium">#</th>
                   {columns.map((column) => (
                     <th
@@ -82,9 +86,11 @@ const ReportPreview = ({
                 {rows.map((row, index) => (
                   <tr
                     key={row._id || row.id || index}
-                    className="border-b border-gray-800/60 text-gray-300"
+                    className="border-surface-200/60 text-surface-600 border-b"
                   >
-                    <td className="px-2 py-2.5 text-gray-500">{index + 1}</td>
+                    <td className="text-surface-600 px-2 py-2.5">
+                      {index + 1}
+                    </td>
 
                     {columns.map((column) => {
                       const value = row[column.key];
@@ -97,7 +103,7 @@ const ReportPreview = ({
                           {column.key === "status" && value ? (
                             <StatusBadge status={statusKey(value)} />
                           ) : value === "" || value == null ? (
-                            <span className="text-gray-600">-</span>
+                            <span className="text-surface-600">-</span>
                           ) : (
                             String(value)
                           )}
@@ -110,7 +116,7 @@ const ReportPreview = ({
             </table>
           </div>
 
-          <p className="mt-3 text-[11px] text-gray-500">
+          <p className="text-surface-600 mt-3 text-[11px]">
             Showing {rows.length} of {total} records
           </p>
         </>

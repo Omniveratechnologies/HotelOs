@@ -1,6 +1,6 @@
+import { Pencil as FiEdit2, Eye as FiEye } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { FiEdit2, FiEye } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import API_BASE_URL from "@/config/api.js";
 import Table from "@/components/ui/Table";
@@ -166,8 +166,8 @@ const SuppliersTable = ({
         <span
           className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
             row.status === "ACTIVE"
-              ? "bg-emerald-500/10 text-emerald-400"
-              : "bg-red-500/10 text-red-400"
+              ? "bg-primary-500/10 text-primary-600"
+              : "bg-rose-600/10 text-rose-600"
           }`}
         >
           {row.status}
@@ -183,7 +183,7 @@ const SuppliersTable = ({
           <button
             type="button"
             onClick={() => handleView(row)}
-            className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
             title="View supplier"
           >
             <FiEye size={14} />
@@ -192,7 +192,7 @@ const SuppliersTable = ({
           <button
             type="button"
             onClick={() => handleEdit(row)}
-            className="rounded-md p-2 text-gray-400 transition hover:bg-gray-800 hover:text-white"
+            className="text-surface-600 hover:bg-background-100 hover:text-brand-900 rounded-md p-2 transition"
             title="Edit supplier"
           >
             <FiEdit2 size={14} />
@@ -204,7 +204,7 @@ const SuppliersTable = ({
 
   if (loading) {
     return (
-      <div className="px-4 py-10 text-center text-sm text-gray-500">
+      <div className="text-surface-600 px-4 py-10 text-center text-sm">
         Loading suppliers...
       </div>
     );

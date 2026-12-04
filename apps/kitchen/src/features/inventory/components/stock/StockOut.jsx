@@ -360,13 +360,13 @@ const StockOut = () => {
       </div>
 
       {message && (
-        <div className="rounded-lg border border-emerald-900 bg-emerald-950/40 px-4 py-3 text-xs text-emerald-400">
+        <div className="text-primary-600 rounded-lg border border-emerald-900 bg-emerald-50/40 px-4 py-3 text-xs">
           {message}
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-900 bg-red-950/40 px-4 py-3 text-xs text-red-400">
+        <div className="rounded-lg border border-red-900 bg-rose-50/40 px-4 py-3 text-xs text-rose-600">
           {error}
         </div>
       )}
@@ -384,7 +384,7 @@ const StockOut = () => {
             setItems([]);
             handleClear();
           }}
-          className="rounded-lg border border-gray-700 px-6 py-2.5 text-xs font-medium text-gray-300 transition hover:border-gray-600 hover:text-white"
+          className="border-surface-200 text-surface-600 hover:border-surface-200 hover:text-brand-900 rounded-lg border px-6 py-2.5 text-xs font-medium transition"
         >
           Cancel
         </button>
@@ -393,7 +393,7 @@ const StockOut = () => {
           type="button"
           onClick={handleRecordUsage}
           disabled={loading || items.length === 0}
-          className="rounded-lg bg-emerald-400 px-6 py-2.5 text-xs font-semibold text-black transition disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-primary-500 rounded-lg px-6 py-2.5 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? "Recording..." : "Record Usage"}
         </button>

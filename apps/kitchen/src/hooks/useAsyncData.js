@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export function useAsyncData(load, deps = [], opts = {}) {
   const { enabled = true, keepPreviousData = false } = opts;
 
-  const [state, setState] = useState({ key: null, data: null, error: "" });
+  const [state, setState] = useState({ key: null, data: [], error: "" });
   const [version, setVersion] = useState(0);
   const key = `${version}:${JSON.stringify(deps)}`;
 
@@ -28,7 +28,7 @@ export function useAsyncData(load, deps = [], opts = {}) {
       })
       .catch((err) => {
         if (active && err.name !== "AbortError") {
-          setState({ key, data: null, error: err.message });
+          setState({ key, data: [], error: err.message });
         }
       });
 
@@ -42,7 +42,7 @@ export function useAsyncData(load, deps = [], opts = {}) {
     if (refreshOpts.silent) {
       setVersion((v) => v + 1);
     } else {
-      setState((prev) => ({ ...prev, data: null, error: "" }));
+      setState((prev) => ({ ...prev, data: [], error: "" }));
       setVersion((v) => v + 1);
     }
   }, []);
@@ -58,7 +58,9 @@ export function useAsyncData(load, deps = [], opts = {}) {
     setState((prev) => ({ ...prev, error: message }));
   }, []);
 
-  const isLoading = keepPreviousData ? state.key !== key && state.data === null : state.key !== key;
+  const isLoading = keepPreviousData
+    ? state.key !== key && state.data === null
+    : state.key !== key;
 
   return {
     data: state.data,

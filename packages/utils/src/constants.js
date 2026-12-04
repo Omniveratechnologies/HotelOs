@@ -2,8 +2,8 @@ export const ORDER_STATUS_MAP = {
   NEW: "new",
   PREPARING: "preparing",
   READY: "ready",
-  OUT_FOR_DELIVERY: "out-for-delivery",
-  DELIVERED: "delivered",
+  READY_TO_SERVE: "ready-to-serve",
+  SERVED: "served",
   REJECTED: "rejected",
   CANCELLED: "cancelled",
 };
@@ -12,8 +12,8 @@ export const UI_TO_ORDER_STATUS = {
   new: "NEW",
   preparing: "PREPARING",
   ready: "READY",
-  "out-for-delivery": "OUT_FOR_DELIVERY",
-  delivered: "DELIVERED",
+  "ready-to-serve": "READY_TO_SERVE",
+  served: "SERVED",
   rejected: "REJECTED",
   cancelled: "CANCELLED",
 };

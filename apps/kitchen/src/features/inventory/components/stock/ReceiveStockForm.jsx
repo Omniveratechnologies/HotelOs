@@ -1,6 +1,5 @@
-import FormField from "@/components/ui/FormField";
-import { FiPlus } from "react-icons/fi";
-
+import { Plus as FiPlus } from "lucide-react";
+import FormField from "@/components/FormField.jsx";
 const PREDEFINED_CATEGORIES = [
   { value: "Vegetables", label: "Vegetables" },
   { value: "Fruits", label: "Fruits" },
@@ -230,7 +229,9 @@ const ReceiveStockForm = ({
 
       {/* Notes */}
       <div className="mt-5">
-        <label className="mb-1.5 block font-medium text-gray-300">Notes</label>
+        <label className="text-surface-600 mb-1.5 block font-medium">
+          Notes
+        </label>
 
         <textarea
           name="notes"
@@ -238,7 +239,7 @@ const ReceiveStockForm = ({
           onChange={handleChange}
           rows={3}
           placeholder="Add any notes about this stock..."
-          className="w-full resize-none rounded-lg border border-gray-700 bg-[#0f0f0f] px-3 py-2.5 text-sm text-white outline-none placeholder:text-gray-600"
+          className="border-surface-200 bg-background-50 text-brand-900 placeholder:text-surface-600 w-full resize-none rounded-lg border px-3 py-2.5 text-sm outline-none"
         />
       </div>
 
@@ -246,7 +247,7 @@ const ReceiveStockForm = ({
       <div className="mt-6 flex justify-end">
         <button
           type="submit"
-          className="hover:bg-white-500 flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition"
+          className="hover:bg-white-500 bg-primary-500 text-brand-900 flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition"
         >
           <FiPlus size={18} />
 

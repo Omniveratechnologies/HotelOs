@@ -1,6 +1,5 @@
+import { MoreVertical as FiMoreVertical } from "lucide-react";
 import { useMemo } from "react";
-import { FiMoreVertical } from "react-icons/fi";
-
 import Table from "@/components/ui/Table.jsx";
 import { StaffAvatar } from "../../../reports/components/ReportBadges.jsx";
 import {
@@ -12,7 +11,7 @@ import {
 export const DashboardStatusPill = ({ status }) => {
   const look = STATUS_LOOK[status] || {
     label: status,
-    tone: "border-gray-600/40 bg-gray-700/40 text-gray-300",
+    tone: "border-surface-200/40 bg-background-100/40 text-surface-600",
     dot: "#9ca3af",
   };
   return (
@@ -44,10 +43,10 @@ const RecentAttendanceCard = ({ rows, loading, onViewAll, onOpen }) => {
               size="h-9 w-9"
             />
             <span className="min-w-0">
-              <span className="block truncate font-medium text-white">
+              <span className="text-brand-900 block truncate font-medium">
                 {row.staff.name}
               </span>
-              <span className="block text-[10px] text-gray-500">
+              <span className="text-surface-600 block text-[10px]">
                 {row.staff.staffCode}
               </span>
             </span>
@@ -89,7 +88,7 @@ const RecentAttendanceCard = ({ rows, loading, onViewAll, onOpen }) => {
             type="button"
             onClick={() => onOpen(row)}
             aria-label={`Details of ${row.staff.name}`}
-            className="rounded-md p-1.5 text-gray-400 hover:bg-[#1a1a1a] hover:text-white"
+            className="text-surface-600 hover:text-brand-900 rounded-md p-1.5 hover:bg-white"
           >
             <FiMoreVertical size={15} />
           </button>
@@ -102,14 +101,16 @@ const RecentAttendanceCard = ({ rows, loading, onViewAll, onOpen }) => {
   return (
     <section
       aria-label="Recent attendance"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="flex items-center justify-between px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">Recent Attendance</h2>
+        <h2 className="text-brand-900 text-sm font-semibold">
+          Recent Attendance
+        </h2>
         <button
           type="button"
           onClick={onViewAll}
-          className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300"
+          className="text-primary-600 hover:text-primary-600 text-[11px] font-medium"
         >
           View All →
         </button>

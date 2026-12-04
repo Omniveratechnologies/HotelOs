@@ -1,6 +1,8 @@
+import {
+  ChevronLeft as FiChevronLeft,
+  ChevronRight as FiChevronRight,
+} from "lucide-react";
 import { useMemo } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
 import StatusBadge from "@/components/ui/StatusBadge.jsx";
 import Table from "@/components/ui/Table.jsx";
 import FaceAvatar from "./FaceAvatar.jsx";
@@ -8,7 +10,7 @@ import FaceRowMenu from "./FaceRowMenu.jsx";
 import { fieldCls, registerBtn, updateBtn } from "../../utils/faceUtils.js";
 
 const arrow =
-  "rounded-md border border-gray-700 p-1.5 text-gray-400 transition hover:bg-[#1a1a1a] hover:text-white disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-md border border-surface-200 p-1.5 text-surface-600 transition hover:bg-white hover:text-brand-900 disabled:cursor-not-allowed disabled:opacity-40";
 const pageList = (page, total) => {
   if (total <= 6) return Array.from({ length: total }, (_, i) => i + 1);
   const set = new Set(
@@ -48,7 +50,7 @@ const FaceStaffListCard = ({
         key: "name",
         label: "Name",
         render: (row) => (
-          <span className="font-medium text-white">{row.name}</span>
+          <span className="text-brand-900 font-medium">{row.name}</span>
         ),
       },
       { key: "staffId", label: "Staff ID", render: (row) => row.staffId },
@@ -101,10 +103,10 @@ const FaceStaffListCard = ({
     <section
       ref={sectionRef}
       aria-label="Staff list"
-      className="rounded-lg border border-gray-800"
+      className="border-surface-200 rounded-lg border"
     >
       <div className="px-4 py-3">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-brand-900 text-sm font-semibold">
           Staff List ({pagination.total})
         </h2>
       </div>
@@ -124,7 +126,7 @@ const FaceStaffListCard = ({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-gray-400">
+      <div className="text-surface-600 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
         <label className="flex items-center gap-2">
           Show
           <select
@@ -165,7 +167,7 @@ const FaceStaffListCard = ({
                 type="button"
                 onClick={() => onPageChange(n)}
                 aria-current={n === page ? "page" : undefined}
-                className={`min-w-[28px] rounded-md border px-2 py-1 text-[11px] transition ${n === page ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-700 text-gray-300 hover:bg-[#1a1a1a]"}`}
+                className={`min-w-[28px] rounded-md border px-2 py-1 text-[11px] transition ${n === page ? "bg-primary-500 border-emerald-600 text-white" : "border-surface-200 text-surface-600 hover:bg-white"}`}
               >
                 {n}
               </button>

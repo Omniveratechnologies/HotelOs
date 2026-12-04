@@ -30,8 +30,33 @@ import logger from "#/utils/logger.js";
 // HELPERS
 // =====================================================
 
-// Documents arrive as JSON metadata referencing R2 objects the client has
-// already uploaded. Each entry: { key, filename, docType, size, mimeType }.
+// Documents are canonical metadata for R2 objects the client already uploaded:
+// { idType, idNumber, frontImage, backImage, uploadedAt }.
+const resolveDocumentUrl = async (key) => {
+  if (!key) return null;
+  if (/^(data:|https?:\/\/)/i.test(key)) return key;
+  return generateDownloadUrl(key);
+};
+
+async function toDocumentDTO(doc) {
+  const frontKey = String(doc.frontImage || "");
+  const backKey = String(doc.backImage || "");
+
+  return {
+    id: doc._id,
+    idType: doc.idType || null,
+    idNumber: doc.idNumber || "",
+    frontImage: frontKey || null,
+    backImage: backKey || null,
+    frontUrl: await resolveDocumentUrl(frontKey),
+    backUrl: await resolveDocumentUrl(backKey),
+    uploadedAt: doc.uploadedAt || null,
+  };
+}
+
+function documentKeys(doc) {
+  return [doc.frontImage, doc.backImage].filter(Boolean);
+}
 
 // Best-effort removal of R2 objects referenced by their keys
 async function removeFilesQuietly(keys) {
@@ -88,10 +113,12 @@ export const getDocumentUploadUrls = async (req, res) => {
         const uploadUrl = await generateUploadUrl(key, {
           contentType: file.mimeType,
         });
+        const downloadUrl = await generateDownloadUrl(key);
 
         return {
           key,
           uploadUrl,
+          downloadUrl,
           filename: file.filename,
           docType: file.docType || null,
           mimeType: file.mimeType,
@@ -142,7 +169,7 @@ export const updateGuest = async (req, res) => {
     });
 
     if (!guest) {
-      uploadedPaths = (documents || []).map((d) => d.path);
+      uploadedPaths = (documents || []).flatMap(documentKeys);
 
       await removeFilesQuietly(uploadedPaths);
 
@@ -168,7 +195,7 @@ export const updateGuest = async (req, res) => {
       });
 
       if (clash && String(clash._id) !== String(guest._id)) {
-        uploadedPaths = (documents || []).map((d) => d.path);
+        uploadedPaths = (documents || []).flatMap(documentKeys);
 
         await removeFilesQuietly(uploadedPaths);
 
@@ -184,7 +211,7 @@ export const updateGuest = async (req, res) => {
     // Optional new documents (JSON edit)
     const newDocuments = documents || [];
 
-    uploadedPaths = newDocuments.map((d) => d.path);
+    uploadedPaths = newDocuments.flatMap(documentKeys);
 
     if (newDocuments.length > 0) {
       guest.documents.push(...newDocuments);
@@ -326,7 +353,7 @@ export const deleteGuestDocument = async (req, res) => {
 
     await guest.save();
 
-    await removeFilesQuietly([document.path]);
+    await removeFilesQuietly(documentKeys(document));
 
     return res.status(200).json({
       success: true,
@@ -658,16 +685,7 @@ export const getGuests = async (req, res) => {
           null;
 
         const docs = await Promise.all(
-          (guest.documents || []).map(async (doc) => {
-            const key = String(doc.path || "");
-            return {
-              id: doc._id,
-              docType: doc.docType,
-              filename: doc.filename,
-              url: key ? await generateDownloadUrl(key) : null,
-              uploadedAt: doc.uploadedAt,
-            };
-          }),
+          (guest.documents || []).map(toDocumentDTO),
         );
 
         const roomObj =
@@ -797,18 +815,7 @@ export const getGuestById = async (req, res) => {
       };
     });
 
-    const docs = await Promise.all(
-      (guest.documents || []).map(async (doc) => {
-        const key = String(doc.path || "");
-        return {
-          id: doc._id,
-          docType: doc.docType,
-          filename: doc.filename,
-          url: key ? await generateDownloadUrl(key) : null,
-          uploadedAt: doc.uploadedAt,
-        };
-      }),
-    );
+    const docs = await Promise.all((guest.documents || []).map(toDocumentDTO));
 
     const activeBooking =
       stays.find((b) => b.status === "checked-in") ||

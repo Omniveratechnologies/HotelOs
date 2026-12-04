@@ -1,6 +1,5 @@
+import { X as FiX } from "lucide-react";
 import { useEffect, useState } from "react";
-import { FiX } from "react-icons/fi";
-
 import { LeaveStatusBadge, LeaveTypeBadge } from "./LeaveBadges.jsx";
 import {
   buttonGhost,
@@ -13,30 +12,30 @@ import {
 
 const Modal = ({ title, onClose, children, footer }) => (
   <div
-    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
+    className="bg-background-100/30 fixed inset-0 z-[60] flex items-center justify-center p-4"
     onClick={onClose}
   >
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-gray-800 bg-[#111111] shadow-2xl"
+      className="border-surface-200 bg-background-100 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border shadow-2xl"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between border-b border-gray-800 px-5 py-3">
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
+      <div className="border-surface-200 flex items-center justify-between border-b px-5 py-3">
+        <h3 className="text-brand-900 text-sm font-semibold">{title}</h3>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="text-gray-500 transition hover:text-white"
+          className="text-surface-600 hover:text-brand-900 transition"
         >
           <FiX size={16} />
         </button>
       </div>
       <div className="space-y-4 px-5 py-4">{children}</div>
       {footer && (
-        <div className="flex justify-end gap-2 border-t border-gray-800 px-5 py-3">
+        <div className="border-surface-200 flex justify-end gap-2 border-t px-5 py-3">
           {footer}
         </div>
       )}
@@ -46,15 +45,15 @@ const Modal = ({ title, onClose, children, footer }) => (
 
 const Field = ({ label, children }) => (
   <label className="block space-y-1.5">
-    <span className="text-[11px] font-medium text-gray-400">{label}</span>
+    <span className="text-surface-600 text-[11px] font-medium">{label}</span>
     {children}
   </label>
 );
 
 const DetailRow = ({ label, children }) => (
   <div className="flex items-start justify-between gap-4 text-xs">
-    <span className="shrink-0 text-gray-500">{label}</span>
-    <span className="text-right text-gray-200">{children}</span>
+    <span className="text-surface-600 shrink-0">{label}</span>
+    <span className="text-surface-600 text-right">{children}</span>
   </div>
 );
 
@@ -205,7 +204,7 @@ export const ApplyLeaveModal = ({ leaveTypes, onClose, onSuccess }) => {
       </div>
 
       {totalDays > 0 && (
-        <p className="text-xs text-emerald-400">
+        <p className="text-primary-600 text-xs">
           {totalDays} {totalDays === 1 ? "day" : "days"} requested
         </p>
       )}
@@ -222,7 +221,7 @@ export const ApplyLeaveModal = ({ leaveTypes, onClose, onSuccess }) => {
       </Field>
 
       {error && (
-        <p className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200">
+        <p className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200">
           {error}
         </p>
       )}
@@ -250,8 +249,10 @@ export const LeaveDetailsModal = ({ leaveId, onClose }) => {
         </button>
       }
     >
-      {error && <p className="text-xs text-red-300">{error}</p>}
-      {!leave && !error && <p className="text-xs text-gray-500">Loading...</p>}
+      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {!leave && !error && (
+        <p className="text-surface-600 text-xs">Loading...</p>
+      )}
       {leave && (
         <div className="space-y-3">
           <DetailRow label="Employee">
@@ -323,14 +324,14 @@ export const RejectModal = ({ leave, onClose, onConfirm }) => {
             type="button"
             onClick={confirm}
             disabled={submitting || !valid}
-            className="inline-flex items-center justify-center rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-400 disabled:opacity-50"
+            className="text-brand-900 inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold transition hover:bg-rose-600 disabled:opacity-50"
           >
             {submitting ? "Rejecting..." : "Reject request"}
           </button>
         </>
       }
     >
-      <p className="text-xs text-gray-400">
+      <p className="text-surface-600 text-xs">
         Rejecting {leave.staff?.name}'s {leave.leaveType?.name?.toLowerCase()}{" "}
         for {leave.days} {leave.days === 1 ? "day" : "days"}.
       </p>

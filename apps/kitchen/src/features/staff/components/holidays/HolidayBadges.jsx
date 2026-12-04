@@ -1,12 +1,12 @@
 import { TYPE_COLORS } from "../../utils/holidayUtils.js";
 
 const TYPE_TONES = {
-  NATIONAL: "border-blue-500/30 bg-blue-500/10 text-blue-400",
-  CUSTOM: "border-purple-500/30 bg-purple-500/10 text-purple-400",
+  NATIONAL: "border-blue-500/30 bg-blue-500/10 text-brand-700",
+  CUSTOM: "border-purple-500/30 bg-purple-500/10 text-purple-600",
 };
 const STATUS_TONES = {
-  COMPLETED: "border-gray-600/40 bg-gray-700/40 text-gray-300",
-  UPCOMING: "border-green-500/30 bg-green-500/10 text-green-400",
+  COMPLETED: "border-surface-200/40 bg-background-100/40 text-surface-600",
+  UPCOMING: "border-green-500/30 bg-primary-500/10 text-primary-600",
 };
 
 const pill =

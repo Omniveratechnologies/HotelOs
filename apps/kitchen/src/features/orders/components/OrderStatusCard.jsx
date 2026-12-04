@@ -1,11 +1,10 @@
 import {
-  FiShoppingBag,
-  FiClock,
-  FiCheckCircle,
-  FiXCircle,
-} from "react-icons/fi";
-import { RiMoneyRupeeCircleFill } from "react-icons/ri";
-
+  ShoppingBag as FiShoppingBag,
+  Clock as FiClock,
+  CheckCircle2 as FiCheckCircle,
+  X as FiXCircle,
+  IndianRupee as RiMoneyRupeeCircleFill,
+} from "lucide-react";
 import StatusCard from "@/components/ui/StatusCard";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
 
@@ -19,36 +18,36 @@ const OrderStatusCards = ({ orders = EMPTY_ARRAY }) => {
       title: "Total Orders",
       value: orders.length,
       icon: <FiShoppingBag size={20} />,
-      iconColor: "text-blue-400",
-      iconBg: "bg-blue-950",
+      iconColor: "text-brand-700",
+      iconBg: "bg-brand-50",
     },
     {
       title: "In Progress",
       value: orders.filter((order) => order.status === "PREPARING").length,
       icon: <FiClock size={20} />,
-      iconColor: "text-yellow-400",
-      iconBg: "bg-yellow-950",
+      iconColor: "text-primary-600",
+      iconBg: "bg-primary-50",
     },
     {
-      title: "Delivered",
-      value: orders.filter((order) => order.status === "DELIVERED").length,
+      title: "Served",
+      value: orders.filter((order) => order.status === "SERVED").length,
       icon: <FiCheckCircle size={20} />,
-      iconColor: "text-emerald-400",
-      iconBg: "bg-emerald-950",
+      iconColor: "text-primary-600",
+      iconBg: "bg-emerald-50",
     },
     {
       title: "Cancelled",
       value: orders.filter((order) => order.status === "REJECTED").length,
       icon: <FiXCircle size={20} />,
-      iconColor: "text-red-400",
-      iconBg: "bg-red-950",
+      iconColor: "text-rose-600",
+      iconBg: "bg-rose-50",
     },
     {
       title: "Total Revenue",
       value: `₹${totalRevenue.toLocaleString("en-IN")}`,
       icon: <RiMoneyRupeeCircleFill size={20} />,
-      iconColor: "text-purple-400",
-      iconBg: "bg-purple-950",
+      iconColor: "text-purple-600",
+      iconBg: "bg-purple-50",
     },
   ];
 

@@ -15,12 +15,12 @@ const Field = ({ label, children, hint }) => (
   <label className="block space-y-1.5">
     <span className={labelCls}>{label}</span>
     {children}
-    {hint && <span className="block text-[10px] text-gray-500">{hint}</span>}
+    {hint && <span className="text-surface-600 block text-[10px]">{hint}</span>}
   </label>
 );
 
 const Check = ({ checked, onChange, children, hint, label }) => (
-  <label className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
+  <label className="text-surface-600 flex cursor-pointer items-start gap-2 text-xs">
     <input
       type="checkbox"
       aria-label={label}
@@ -30,7 +30,9 @@ const Check = ({ checked, onChange, children, hint, label }) => (
     />
     <span>
       {children}
-      {hint && <span className="block text-[10px] text-gray-500">{hint}</span>}
+      {hint && (
+        <span className="text-surface-600 block text-[10px]">{hint}</span>
+      )}
     </span>
   </label>
 );
@@ -172,7 +174,7 @@ const HolidayFormModal = ({ holiday, defaultDate, onClose, onSaved }) => {
               ].map(([value, label]) => (
                 <label
                   key={value}
-                  className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-xs transition ${form.type === value ? "border-emerald-400 bg-emerald-950/40 text-white" : "border-gray-700 text-gray-400 hover:bg-[#1a1a1a]"}`}
+                  className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-xs transition ${form.type === value ? "text-brand-900 border-emerald-400 bg-emerald-50/40" : "border-surface-200 text-surface-600 hover:bg-white"}`}
                 >
                   <input
                     type="radio"
@@ -204,7 +206,7 @@ const HolidayFormModal = ({ holiday, defaultDate, onClose, onSaved }) => {
         {form.type === "CUSTOM" && (
           <fieldset className="space-y-2">
             <legend className={labelCls}>Who gets the day off</legend>
-            <div className="flex gap-4 text-xs text-gray-300">
+            <div className="text-surface-600 flex gap-4 text-xs">
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="radio"
@@ -240,14 +242,14 @@ const HolidayFormModal = ({ holiday, defaultDate, onClose, onSaved }) => {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleDepartment(department._id)}
-                      className={`rounded-full border px-3 py-1 text-[11px] transition ${on ? "border-emerald-400 bg-emerald-950/40 text-white" : "border-gray-700 text-gray-400 hover:bg-[#1a1a1a]"}`}
+                      className={`rounded-full border px-3 py-1 text-[11px] transition ${on ? "text-brand-900 border-emerald-400 bg-emerald-50/40" : "border-surface-200 text-surface-600 hover:bg-white"}`}
                     >
                       {department.name}
                     </button>
                   );
                 })}
                 {departments.length === 0 && (
-                  <span className="text-[11px] text-gray-500">
+                  <span className="text-surface-600 text-[11px]">
                     No departments found.
                   </span>
                 )}
@@ -288,7 +290,7 @@ const HolidayFormModal = ({ holiday, defaultDate, onClose, onSaved }) => {
         {error && (
           <p
             role="alert"
-            className="rounded-lg border border-red-500/30 bg-red-950 px-3 py-2 text-xs text-red-200"
+            className="rounded-lg border border-red-500/30 bg-rose-50 px-3 py-2 text-xs text-red-200"
           >
             {error}
           </p>

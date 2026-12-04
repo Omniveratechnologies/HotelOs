@@ -19,10 +19,10 @@ import Coupon from "#/modules/billing/models/Coupon.js";
 function normalizeStatus(value) {
   if (!value) return value;
   const map = {
-    "out for delivery": "OUT_FOR_DELIVERY",
-    "OUT FOR DELIVERY": "OUT_FOR_DELIVERY",
-    delivered: "DELIVERED",
-    Delivered: "DELIVERED",
+    "out for serving": "READY_TO_SERVE",
+    "READY TO SERVE": "READY_TO_SERVE",
+    served: "SERVED",
+    Served: "SERVED",
     new: "NEW",
     preparing: "PREPARING",
     ready: "READY",
@@ -44,11 +44,38 @@ function formatAge(createdAt) {
   return `${Math.floor(hours / 24)}d`;
 }
 
+const SOURCE_LABELS = {
+  GUEST_APP: "Guest App",
+  TABLE_QR: "Table QR",
+  KITCHEN_MANUAL: "Kitchen Manual",
+  PHONE: "Phone",
+};
+
+const TYPE_LABELS = {
+  ROOM_SERVICE: "Room Service",
+  DINE_IN: "Dine-in",
+  TAKEAWAY: "Takeaway",
+  DELIVERY: "Delivery",
+};
+
+function buildOrderedFrom(order, room, table) {
+  const source =
+    SOURCE_LABELS[order.source] || TYPE_LABELS[order.orderType] || "Counter";
+  const location = table
+    ? `Table ${table.tableNumber}`
+    : room
+      ? `Room ${room.roomNumber}`
+      : order.orderType === "TAKEAWAY" || order.orderType === "DELIVERY"
+        ? "Counter"
+        : "Counter";
+  return `${source} · ${location}`;
+}
+
 // Kitchen-friendly payload: denormalized roomNumber, computed age, status kept
-// in the display form the kitchen UI uses ("OUT FOR DELIVERY").
-function kitchenOrderDTO(order, room, table) {
+// in the display form the kitchen UI uses ("READY TO SERVE").
+export function kitchenOrderDTO(order, room, table, foodImages = new Map()) {
   const statusDisplay =
-    order.status === "OUT_FOR_DELIVERY" ? "OUT FOR DELIVERY" : order.status;
+    order.status === "READY_TO_SERVE" ? "READY TO SERVE" : order.status;
 
   return {
     _id: order._id,
@@ -62,8 +89,15 @@ function kitchenOrderDTO(order, room, table) {
       : room
         ? `Room ${room.roomNumber}`
         : "Unknown",
+    source: order.source || "GUEST_APP",
+    orderedFrom: buildOrderedFrom(order, room, table),
     age: formatAge(order.createdAt),
     status: statusDisplay,
+    statusReason: order.statusReason || null,
+    statusChangedAt: order.statusChangedAt || null,
+    rejectedAt: order.rejectedAt || null,
+    cancelledAt: order.cancelledAt || null,
+    servedAt: order.servedAt || null,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     totalAmount: order.totalAmount,
@@ -74,12 +108,31 @@ function kitchenOrderDTO(order, room, table) {
       name: item.name,
       quantity: item.quantity,
       price: item.price,
+      image: foodImages.get(item.foodItemId?.toString())?.image || "",
+      images: foodImages.get(item.foodItemId?.toString())?.images || [],
       addons: item.addons || [],
       specialInstructions: item.specialInstructions || null,
     })),
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
   };
+}
+
+// Adds food-item thumbnails to the kitchen DTO. Kept separate so the sync DTO
+// builder stays pure and every caller can await a single lookup.
+export async function enrichKitchenOrderDTO(order, room, table) {
+  const ids = [
+    ...new Set(
+      (order.items || [])
+        .map((item) => item.foodItemId?.toString())
+        .filter(Boolean),
+    ),
+  ];
+  const foods = ids.length
+    ? await FoodItem.find({ _id: { $in: ids } }).select("image images")
+    : [];
+  const foodImages = new Map(foods.map((food) => [food._id.toString(), food]));
+  return kitchenOrderDTO(order, room, table, foodImages);
 }
 
 // Enrich an order with its room number and guest name for staff consumers, then
@@ -990,9 +1043,76 @@ export const updateHotelOrderStatus = async (req, res) => {
 // KITCHEN-FACING (public) ENDPOINTS
 // =====================================================
 
+// Manual order entered from the kitchen "+ New Order" form. The form only
+// sends a food item name and a room-number label, so resolve both to real
+// records where possible and return the same DTO as the other kitchen routes.
+export const createKitchenOrder = async (req, res) => {
+  try {
+    const { guestName, locationLabel, foodItem, quantity, source } =
+      req.validated.body;
+    const food = await FoodItem.findOne({ name: foodItem }).sort({
+      createdAt: -1,
+    });
+
+    if (!food) {
+      return res.status(400).json({
+        success: false,
+        message: `Food item not found: ${foodItem}`,
+      });
+    }
+
+    const qty = Number(quantity) || 1;
+    const roomNumber = String(locationLabel)
+      .replace(/^(room|table)\s*/i, "")
+      .trim();
+    const hotelId = req.user?.hotelId || food.hotelId;
+    const room = await Room.findOne({ roomNumber, hotelId }).select(
+      "roomNumber",
+    );
+
+    const order = await Order.create({
+      hotelId,
+      guestId: null,
+      roomId: room?._id || null,
+      items: [
+        {
+          foodItemId: food._id,
+          name: food.name,
+          price: food.price,
+          quantity: qty,
+        },
+      ],
+      totalAmount: food.price * qty,
+      paymentMethod: "COD",
+      paymentStatus: "PENDING",
+      status: "NEW",
+      orderType: "ROOM_SERVICE",
+      source: source || "KITCHEN_MANUAL",
+      notes: guestName ? `Guest: ${guestName}` : null,
+    });
+
+    const data = await enrichKitchenOrderDTO(
+      order,
+      room || { roomNumber },
+      null,
+    );
+    emitToHotel(hotelId, SOCKET_EVENTS.ORDER_CREATED, data);
+
+    return res.status(201).json(data);
+  } catch (error) {
+    logger.error(error, "Create kitchen order error");
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create order",
+    });
+  }
+};
+
 export const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 });
+    // Kitchen queue is FIFO: the longest-waiting order comes first.
+    const orders = await Order.find().sort({ createdAt: 1 });
 
     const roomIds = [
       ...new Set(orders.map((o) => o.roomId?.toString())),
@@ -1013,11 +1133,13 @@ export const getAllOrders = async (req, res) => {
     const roomMap = new Map(rooms.map((r) => [r._id.toString(), r]));
     const tableMap = new Map(tables.map((t) => [t._id.toString(), t]));
 
-    const data = orders.map((order) =>
-      kitchenOrderDTO(
-        order,
-        roomMap.get(order.roomId?.toString()),
-        tableMap.get(order.tableId?.toString()),
+    const data = await Promise.all(
+      orders.map((order) =>
+        enrichKitchenOrderDTO(
+          order,
+          roomMap.get(order.roomId?.toString()),
+          tableMap.get(order.tableId?.toString()),
+        ),
       ),
     );
 
@@ -1025,6 +1147,68 @@ export const getAllOrders = async (req, res) => {
   } catch (error) {
     logger.error(error, "Get all orders error");
     return res.status(500).json({ message: "Failed to fetch orders" });
+  }
+};
+
+// Paginated terminal orders (Completed / Rejected / Cancelled) for the kitchen
+// history tabs. Kept separate from getAllOrders so the live board stays cheap.
+export const getKitchenOrderHistory = async (req, res) => {
+  try {
+    const { status, page, limit } = req.validated.query;
+    const filter = { status };
+    const skip = (page - 1) * limit;
+
+    const [orders, total] = await Promise.all([
+      Order.find(filter)
+        .sort({ statusChangedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Order.countDocuments(filter),
+    ]);
+
+    const roomIds = [
+      ...new Set(orders.map((o) => o.roomId?.toString())),
+    ].filter(Boolean);
+    const tableIds = [
+      ...new Set(orders.map((o) => o.tableId?.toString())),
+    ].filter(Boolean);
+
+    const [rooms, tables] = await Promise.all([
+      roomIds.length
+        ? Room.find({ _id: { $in: roomIds } }).select("roomNumber")
+        : [],
+      tableIds.length
+        ? Table.find({ _id: { $in: tableIds } }).select("tableNumber")
+        : [],
+    ]);
+
+    const roomMap = new Map(rooms.map((r) => [r._id.toString(), r]));
+    const tableMap = new Map(tables.map((t) => [t._id.toString(), t]));
+
+    const data = await Promise.all(
+      orders.map((order) =>
+        enrichKitchenOrderDTO(
+          order,
+          roomMap.get(order.roomId?.toString()),
+          tableMap.get(order.tableId?.toString()),
+        ),
+      ),
+    );
+
+    return res.status(200).json({
+      success: true,
+      data,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit) || 1,
+    });
+  } catch (error) {
+    logger.error(error, "Get kitchen order history error");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch order history",
+    });
   }
 };
 
@@ -1064,14 +1248,25 @@ export const updateOrder = async (req, res) => {
   }
 };
 
+const ALLOWED_TRANSITIONS = {
+  NEW: ["PREPARING", "REJECTED", "CANCELLED"],
+  PREPARING: ["READY", "CANCELLED"],
+  READY: ["READY_TO_SERVE", "CANCELLED"],
+  READY_TO_SERVE: ["SERVED", "CANCELLED"],
+  SERVED: [],
+  REJECTED: [],
+  CANCELLED: [],
+};
+
 export const updateOrderStatus = async (req, res) => {
   try {
     const { id } = req.validated.params;
-    const { status } = req.validated.body;
+    const { status, reason } = req.validated.body;
 
-    if (!status) {
+    if (!status || !reason) {
       return res.status(400).json({
-        message: "status is required",
+        success: false,
+        message: "status and reason are required",
       });
     }
 
@@ -1081,20 +1276,40 @@ export const updateOrderStatus = async (req, res) => {
 
     if (!existingOrder) {
       return res.status(404).json({
+        success: false,
         message: "Order not found",
       });
     }
 
+    const current = existingOrder.status;
+    if (!ALLOWED_TRANSITIONS[current]?.includes(normalized)) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot change order from ${current} to ${normalized}`,
+      });
+    }
+
+    const now = new Date();
     const updateData = {
       status: normalized,
+      statusReason: reason.trim(),
+      statusChangedAt: now,
     };
 
     if (normalized === "PREPARING" && !existingOrder.acceptedAt) {
-      updateData.acceptedAt = new Date();
+      updateData.acceptedAt = now;
     }
-
-    if (normalized === "OUT_FOR_DELIVERY") {
-      updateData.outForDeliveryAt = new Date();
+    if (normalized === "READY_TO_SERVE") {
+      updateData.readyToServeAt = now;
+    }
+    if (normalized === "SERVED") {
+      updateData.servedAt = now;
+    }
+    if (normalized === "REJECTED") {
+      updateData.rejectedAt = now;
+    }
+    if (normalized === "CANCELLED") {
+      updateData.cancelledAt = now;
     }
 
     const order = await Order.findByIdAndUpdate(id, updateData, {
@@ -1113,19 +1328,17 @@ export const updateOrderStatus = async (req, res) => {
       table = await Table.findById(order.tableId).select("tableNumber");
     }
 
-    emitToHotel(
-      order.hotelId,
-      SOCKET_EVENTS.ORDER_UPDATED,
-      kitchenOrderDTO(order, room, table),
-    );
+    const data = await enrichKitchenOrderDTO(order, room, table);
 
+    emitToHotel(order.hotelId, SOCKET_EVENTS.ORDER_UPDATED, data);
     emitToGuest(order.guestId, SOCKET_EVENTS.ORDER_UPDATED, orderDTO(order));
 
-    return res.status(200).json(kitchenOrderDTO(order, room, table));
+    return res.status(200).json(data);
   } catch (error) {
     logger.error(error, "Update order status error");
 
     return res.status(500).json({
+      success: false,
       message: "Failed to update order status",
       error: error.message,
     });

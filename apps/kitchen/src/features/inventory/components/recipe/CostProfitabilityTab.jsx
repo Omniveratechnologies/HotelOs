@@ -1,4 +1,4 @@
-import { FiPieChart } from "react-icons/fi";
+import { PieChart as FiPieChart } from "lucide-react";
 import CostSummaryCard from "./CostSummaryCard.jsx";
 import ProfitabilityAnalysisCard from "./ProfitabilityAnalysisCard.jsx";
 
@@ -17,14 +17,14 @@ const CostProfitabilityTab = ({ form, onChange }) => {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
-      <div className="bg-slate rounded-xl border border-gray-800/70 p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-white">
-          <FiPieChart size={16} className="text-emerald-400" />
+      <div className="bg-slate border-surface-200/70 rounded-xl border p-5">
+        <h2 className="text-brand-900 mb-4 flex items-center gap-2 text-base font-semibold">
+          <FiPieChart size={16} className="text-primary-600" />
           Ingredient Cost Breakdown
         </h2>
 
         {ingredients.length === 0 ? (
-          <p className="py-10 text-center text-sm text-gray-500">
+          <p className="text-surface-600 py-10 text-center text-sm">
             Add ingredients in the Recipe Details tab to see the cost breakdown.
           </p>
         ) : (
@@ -44,20 +44,20 @@ const CostProfitabilityTab = ({ form, onChange }) => {
                   key={ingredient._id || index}
                   className="flex items-center gap-3"
                 >
-                  <span className="w-32 shrink-0 truncate text-xs text-gray-300">
+                  <span className="text-surface-600 w-32 shrink-0 truncate text-xs">
                     {itemName}
                   </span>
 
-                  <div className="h-2 flex-1 rounded-full bg-gray-800">
+                  <div className="bg-background-100 h-2 flex-1 rounded-full">
                     <div
-                      className="h-2 rounded-full bg-emerald-500"
+                      className="bg-primary-500 h-2 rounded-full"
                       style={{
                         width: `${percentage}%`,
                       }}
                     />
                   </div>
 
-                  <span className="w-16 shrink-0 text-right text-xs text-gray-400">
+                  <span className="text-surface-600 w-16 shrink-0 text-right text-xs">
                     ₹{totalCost.toFixed(2)}
                   </span>
                 </div>
@@ -66,10 +66,10 @@ const CostProfitabilityTab = ({ form, onChange }) => {
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between border-t border-gray-800 pt-4 text-sm">
-          <span className="text-gray-400">Total Ingredient Cost</span>
+        <div className="border-surface-200 mt-5 flex items-center justify-between border-t pt-4 text-sm">
+          <span className="text-surface-600">Total Ingredient Cost</span>
 
-          <span className="font-semibold text-white">
+          <span className="text-brand-900 font-semibold">
             ₹{totalIngredientCost.toFixed(2)}
           </span>
         </div>

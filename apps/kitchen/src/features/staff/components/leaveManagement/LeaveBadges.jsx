@@ -15,15 +15,15 @@ export const EmployeeCell = ({ staff }) => {
           className="h-8 w-8 shrink-0 rounded-full object-cover"
         />
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-800 text-[10px] font-semibold text-gray-300">
+        <span className="bg-background-100 text-surface-600 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold">
           {initials}
         </span>
       )}
       <div className="text-left leading-tight">
-        <p className="text-[13px] font-semibold text-white">
+        <p className="text-brand-900 text-[13px] font-semibold">
           {staff?.name ?? "-"}
         </p>
-        <p className="text-[10px] text-gray-500">{staff?.staffCode}</p>
+        <p className="text-surface-600 text-[10px]">{staff?.staffCode}</p>
       </div>
     </div>
   );
@@ -48,22 +48,22 @@ export const LeaveTypeBadge = ({ type }) => {
 const STATUS_TONE = {
   APPROVED: {
     label: "Approved",
-    pill: "bg-green-500/10 text-green-400",
-    dot: "bg-green-400",
+    pill: "bg-primary-500/10 text-primary-600",
+    dot: "bg-primary-500",
   },
   PENDING: {
     label: "Pending",
-    pill: "bg-yellow-500/10 text-yellow-400",
-    dot: "bg-yellow-400",
+    pill: "bg-primary-500/10 text-primary-600",
+    dot: "bg-primary-500",
   },
   REJECTED: {
     label: "Rejected",
-    pill: "bg-red-500/10 text-red-400",
-    dot: "bg-red-400",
+    pill: "bg-rose-600/10 text-rose-600",
+    dot: "bg-rose-600",
   },
   CANCELLED: {
     label: "Cancelled",
-    pill: "bg-gray-700/40 text-gray-400",
+    pill: "bg-background-100/40 text-surface-600",
     dot: "bg-gray-500",
   },
 };

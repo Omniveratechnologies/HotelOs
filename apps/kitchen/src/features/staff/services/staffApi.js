@@ -1,6 +1,6 @@
-import API_BASE_URL from "@/config/api.js";
+import { apiFetch } from "@hotelos/api";
 
-const STAFF_API = `${API_BASE_URL}/v1/staffManagement`;
+const STAFF_API = "/api/v1/staffManagement";
 
 const buildQuery = (params) => {
   const query = new URLSearchParams();
@@ -11,27 +11,15 @@ const buildQuery = (params) => {
   return query.toString();
 };
 
-const readError = async (response) => {
-  let message = `Request failed (${response.status})`;
-  try {
-    const body = await response.json();
-    if (body?.errors?.length) message = body.errors.join(", ");
-    else if (body?.message) message = body.message;
-  } catch {}
-  return new Error(message);
-};
-
-const request = async (path, options = {}) => {
-  const response = await fetch(`${STAFF_API}${path}`, options);
-  if (!response.ok) throw await readError(response);
-  return response.json();
-};
+const request = (path, options = {}) =>
+  apiFetch(`${STAFF_API}${path}`, { ...options, auth: true });
 
 const downloadFile = async (path, filename) => {
-  const response = await fetch(`${STAFF_API}${path}`);
-  if (!response.ok) throw await readError(response);
-
-  const url = URL.createObjectURL(await response.blob());
+  const blob = await apiFetch(`${STAFF_API}${path}`, {
+    auth: true,
+    responseType: "blob",
+  });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -57,7 +45,6 @@ const pickFilters = (filters) =>
 
 const jsonOptions = (method, body) => ({
   method,
-  headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 

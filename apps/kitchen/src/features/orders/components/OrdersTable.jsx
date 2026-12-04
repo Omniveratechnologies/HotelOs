@@ -1,4 +1,8 @@
-import { FiEdit2, FiEye, FiTrash2 } from "react-icons/fi";
+import {
+  Pencil as FiEdit2,
+  Eye as FiEye,
+  Trash2 as FiTrash2,
+} from "lucide-react";
 import Table from "@/components/ui/Table";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { EMPTY_ARRAY } from "@/constants/defaults.js";
@@ -15,7 +19,7 @@ const OrdersTable = ({
       key: "orderNumber",
       label: "#",
       render: (order) => (
-        <span className="font-medium text-white">
+        <span className="text-brand-900 font-medium">
           {order.orderNumber || "-"}
         </span>
       ),
@@ -28,7 +32,7 @@ const OrdersTable = ({
         if (!order.createdAt) return "-";
 
         return (
-          <span className="text-gray-400">
+          <span className="text-surface-600">
             {new Date(order.createdAt).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -42,7 +46,7 @@ const OrdersTable = ({
       key: "locationLabel",
       label: "Room",
       render: (order) => (
-        <span className="text-gray-300">{order.locationLabel || "-"}</span>
+        <span className="text-surface-600">{order.locationLabel || "-"}</span>
       ),
     },
 
@@ -50,7 +54,7 @@ const OrdersTable = ({
       key: "guestId",
       label: "Guest Name",
       render: (order) => (
-        <span className="text-gray-300">{order.guestName || "-"}</span>
+        <span className="text-surface-600">{order.guestName || "-"}</span>
       ),
     },
 
@@ -59,9 +63,9 @@ const OrdersTable = ({
       label: "Menu Items",
       render: (order) => (
         <div>
-          <p className="font-medium text-white">{order.foodItem || "-"}</p>
+          <p className="text-brand-900 font-medium">{order.foodItem || "-"}</p>
 
-          <p className="mt-0.5 text-[10px] text-gray-500">
+          <p className="text-surface-600 mt-0.5 text-[10px]">
             Qty: {order.quantity || 0}
           </p>
         </div>
@@ -72,7 +76,7 @@ const OrdersTable = ({
       key: "totalAmount",
       label: "Total Amount",
       render: (order) => (
-        <span className="font-medium text-emerald-400">
+        <span className="text-primary-600 font-medium">
           ₹{order.totalAmount ?? 0}
         </span>
       ),
@@ -85,8 +89,8 @@ const OrdersTable = ({
         <span
           className={`text-xs font-medium ${
             order.paymentStatus === "PAID"
-              ? "text-emerald-400"
-              : "text-yellow-400"
+              ? "text-primary-600"
+              : "text-primary-600"
           }`}
         >
           {order.paymentStatus || "-"}
@@ -111,7 +115,7 @@ const OrdersTable = ({
                   <button
                     type="button"
                     onClick={() => onView(order)}
-                    className="rounded-md text-gray-400 transition hover:bg-gray-800 hover:text-blue-400"
+                    className="text-surface-600 hover:bg-background-100 hover:text-brand-700 rounded-md transition"
                     title="View"
                   >
                     <FiEye size={15} />
@@ -121,7 +125,7 @@ const OrdersTable = ({
                   <button
                     type="button"
                     onClick={() => onEdit(order)}
-                    className="rounded-md text-gray-400 transition hover:bg-blue-400/10"
+                    className="text-surface-600 rounded-md transition hover:bg-blue-400/10"
                     title="Edit"
                   >
                     <FiEdit2 size={15} />
@@ -132,7 +136,7 @@ const OrdersTable = ({
                   <button
                     type="button"
                     onClick={() => onDelete(order._id)}
-                    className="rounded-md text-gray-400 transition hover:bg-gray-800 hover:text-red-400"
+                    className="text-surface-600 hover:bg-background-100 rounded-md transition hover:text-rose-600"
                     title="Delete"
                   >
                     <FiTrash2 size={15} />

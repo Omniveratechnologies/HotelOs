@@ -41,10 +41,10 @@ const MonthlyStaffModal = ({ row, onClose }) => {
           size="h-11 w-11"
         />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
+          <p className="text-brand-900 truncate text-sm font-semibold">
             {row.staff.name}
           </p>
-          <p className="text-[11px] text-gray-400">
+          <p className="text-surface-600 text-[11px]">
             {row.staff.staffCode} · {formatMonthLabel(row.month)}
           </p>
         </div>
@@ -55,7 +55,7 @@ const MonthlyStaffModal = ({ row, onClose }) => {
           >
             {percentText(row.attendancePercent)}
           </p>
-          <p className="text-[10px] text-gray-500">
+          <p className="text-surface-600 text-[10px]">
             {BAND_LABEL[row.band] || "No working days"}
           </p>
         </div>
@@ -63,8 +63,8 @@ const MonthlyStaffModal = ({ row, onClose }) => {
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
         {items.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-gray-500">{label}</dt>
-            <dd className="text-gray-200">{value}</dd>
+            <dt className="text-surface-600">{label}</dt>
+            <dd className="text-surface-600">{value}</dd>
           </div>
         ))}
       </dl>

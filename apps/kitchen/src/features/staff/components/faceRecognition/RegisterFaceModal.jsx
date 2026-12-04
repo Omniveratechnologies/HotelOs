@@ -1,6 +1,10 @@
+import {
+  Camera as FiCamera,
+  Plus as FiPlus,
+  Upload as FiUpload,
+  X as FiX,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FiCamera, FiPlus, FiUpload, FiX } from "react-icons/fi";
-
 import ActionButton from "@/components/ui/button/ActionButton.jsx";
 import FaceCamera from "./FaceCamera.jsx";
 import FaceStaffSelect from "./FaceStaffSelect.jsx";
@@ -161,14 +165,14 @@ const RegisterFacePanel = ({
   return (
     <section
       aria-label="Register new face"
-      className="rounded-lg border border-gray-800 p-4"
+      className="border-surface-200 rounded-lg border p-4"
     >
-      <h2 className="mb-3 text-sm font-semibold text-white">
+      <h2 className="text-brand-900 mb-3 text-sm font-semibold">
         {updating ? "Update Face" : "Register New Face"}
       </h2>
 
-      <label className="mb-1.5 block text-[11px] font-medium text-gray-400">
-        Select Staff <span className="text-red-400">*</span>
+      <label className="text-surface-600 mb-1.5 block text-[11px] font-medium">
+        Select Staff <span className="text-rose-600">*</span>
       </label>
       <FaceStaffSelect
         value={staff}
@@ -177,10 +181,10 @@ const RegisterFacePanel = ({
       />
 
       <div className="mt-3 rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
-        <p className="mb-1 text-[11px] font-semibold text-gray-200">
+        <p className="text-surface-600 mb-1 text-[11px] font-semibold">
           Instructions
         </p>
-        <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-gray-400">
+        <ul className="text-surface-600 list-disc space-y-0.5 pl-4 text-[11px]">
           {INSTRUCTIONS.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -219,14 +223,14 @@ const RegisterFacePanel = ({
             <img
               src={photo.url}
               alt={`Captured photo ${i + 1}`}
-              className="h-14 w-14 rounded-md border border-gray-700 object-cover"
+              className="border-surface-200 h-14 w-14 rounded-md border object-cover"
             />
             {!saving && (
               <button
                 type="button"
                 aria-label={`Remove photo ${i + 1}`}
                 onClick={() => removePhoto(photo.id)}
-                className="absolute -top-1.5 -right-1.5 rounded-full bg-gray-900 p-0.5 text-gray-300 ring-1 ring-gray-600 hover:text-white"
+                className="bg-background-100 text-surface-600 hover:text-brand-900 absolute -top-1.5 -right-1.5 rounded-full p-0.5 ring-1 ring-gray-600"
               >
                 <FiX size={11} />
               </button>
@@ -239,14 +243,14 @@ const RegisterFacePanel = ({
             aria-label="Add another photo"
             onClick={capture}
             disabled={!staff || !cameraReady || busy || saving}
-            className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-gray-600 text-gray-500 hover:text-white disabled:opacity-40"
+            className="border-surface-200 text-surface-600 hover:text-brand-900 flex h-14 w-14 items-center justify-center rounded-md border border-dashed disabled:opacity-40"
           >
             <FiPlus size={18} />
           </button>
         )}
       </div>
 
-      <p className="mt-2 text-[11px] text-gray-500">
+      <p className="text-surface-600 mt-2 text-[11px]">
         {photos.length} of {min}–{max} photos
         {!enough && photos.length > 0
           ? ` · ${min - photos.length} more needed`
@@ -267,14 +271,14 @@ const RegisterFacePanel = ({
           type="button"
           disabled={!staff || busy || full || saving}
           onClick={() => fileInput.current?.click()}
-          className="inline-flex items-center gap-1.5 text-[11px] text-gray-400 underline-offset-2 hover:text-white hover:underline disabled:opacity-40"
+          className="text-surface-600 hover:text-brand-900 inline-flex items-center gap-1.5 text-[11px] underline-offset-2 hover:underline disabled:opacity-40"
         >
           <FiUpload size={12} /> No camera? Upload photos instead
         </button>
       </div>
 
       {needConsent && (
-        <label className="mt-3 flex cursor-pointer items-start gap-2 text-[11px] text-gray-300">
+        <label className="text-surface-600 mt-3 flex cursor-pointer items-start gap-2 text-[11px]">
           <input
             type="checkbox"
             checked={consent}
@@ -293,7 +297,7 @@ const RegisterFacePanel = ({
       {error && (
         <p
           role="alert"
-          className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] text-red-300"
+          className="mt-3 rounded-md border border-red-500/30 bg-rose-600/10 px-3 py-2 text-[11px] text-rose-600"
         >
           {error}
         </p>

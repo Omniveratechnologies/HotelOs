@@ -1,6 +1,9 @@
+import {
+  ChevronDown as FiChevronDown,
+  Search as FiSearch,
+  X as FiX,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiSearch, FiX } from "react-icons/fi";
-
 import useDebounce from "@/hooks/useDebounce.js";
 import FaceAvatar from "./FaceAvatar.jsx";
 import { api, inputCls, query } from "../../utils/faceUtils.js";
@@ -15,9 +18,12 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
   const { data: options = [], loading } = useAsyncData(
     async (signal) => {
       if (!open) throw new Error("Not open");
-      const res = await api(`/staff-options?${query({ q: search, limit: 20 })}`, {
-        signal,
-      });
+      const res = await api(
+        `/staff-options?${query({ q: search, limit: 20 })}`,
+        {
+          signal,
+        },
+      );
       return res.data;
     },
     [open, search],
@@ -49,7 +55,7 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
 
   return (
     <div ref={ref} className="relative">
-      <div className="flex items-center rounded-lg border border-gray-700 bg-[#151515] focus-within:border-emerald-400">
+      <div className="border-surface-200 flex items-center rounded-lg border bg-white focus-within:border-emerald-400">
         <button
           type="button"
           disabled={disabled}
@@ -57,7 +63,7 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label="Select staff"
-          className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-xs text-gray-200 disabled:opacity-60"
+          className="text-surface-600 flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-xs disabled:opacity-60"
         >
           {value ? (
             <>
@@ -71,7 +77,7 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
               </span>
             </>
           ) : (
-            <span className="text-gray-500">Choose a staff member</span>
+            <span className="text-surface-600">Choose a staff member</span>
           )}
 
           {value && !disabled && (
@@ -79,21 +85,21 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
               type="button"
               aria-label="Clear selection"
               onClick={() => onChange(null)}
-              className="p-2 text-gray-500 hover:text-white"
+              className="text-surface-600 hover:text-brand-900 p-2"
             >
               <FiX size={14} />
             </button>
           )}
         </button>
-        <FiChevronDown size={14} className="mr-3 text-gray-500" />
+        <FiChevronDown size={14} className="text-surface-600 mr-3" />
       </div>
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full rounded-lg border border-gray-700 bg-[#151515] p-2 shadow-xl">
+        <div className="border-surface-200 absolute z-30 mt-1 w-full rounded-lg border bg-white p-2 shadow-xl">
           <div className="relative mb-2">
             <FiSearch
               size={13}
-              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-gray-500"
+              className="text-surface-600 pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2"
             />
             <input
               autoFocus
@@ -118,7 +124,7 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
                 <button
                   type="button"
                   onClick={() => pick(option)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-200 hover:bg-[#1f1f1f]"
+                  className="text-surface-600 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-white"
                 >
                   <FaceAvatar
                     src={option.photoUrl}
@@ -127,10 +133,10 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
                   />
                   <span className="min-w-0 flex-1 truncate">
                     {option.name}{" "}
-                    <span className="text-gray-500">({option.staffId})</span>
+                    <span className="text-surface-600">({option.staffId})</span>
                   </span>
                   {option.faceStatus === "REGISTERED" && (
-                    <span className="text-[10px] text-emerald-400">
+                    <span className="text-primary-600 text-[10px]">
                       Registered
                     </span>
                   )}
@@ -138,7 +144,7 @@ const FaceStaffSelect = ({ value, onChange, disabled }) => {
               </li>
             ))}
             {!options.length && (
-              <li className="px-2 py-3 text-center text-[11px] text-gray-500">
+              <li className="text-surface-600 px-2 py-3 text-center text-[11px]">
                 {loading ? "Searching..." : "No staff found."}
               </li>
             )}

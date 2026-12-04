@@ -1,5 +1,8 @@
-import { FiCalendar, FiRotateCcw, FiSearch } from "react-icons/fi";
-
+import {
+  Calendar as FiCalendar,
+  RotateCcw as FiRotateCcw,
+  Search as FiSearch,
+} from "lucide-react";
 import { buttonGhost, inputCls } from "../../utils/leaveManagementUtils.js";
 import { EMPTY_ARRAY, EMPTY_OBJECT } from "@/constants/defaults.js";
 
@@ -19,7 +22,7 @@ const LeaveManagementFilters = ({
       <div className="relative min-w-[200px] flex-1 lg:min-w-0">
         <FiSearch
           size={14}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500"
+          className="text-surface-600 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
         />
         <input
           type="text"
@@ -71,22 +74,22 @@ const LeaveManagementFilters = ({
         <option value="CANCELLED">Cancelled</option>
       </select>
 
-      <div className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-gray-700 bg-[#151515] px-3 focus-within:border-emerald-400">
-        <FiCalendar size={14} className="shrink-0 text-gray-500" />
+      <div className="border-surface-200 flex h-10 shrink-0 items-center gap-2 rounded-lg border bg-white px-3 focus-within:border-emerald-400">
+        <FiCalendar size={14} className="text-surface-600 shrink-0" />
         <input
           type="date"
           value={filters.from}
           onChange={(e) => onFilterChange("from", e.target.value)}
-          className="w-[108px] bg-transparent text-xs text-gray-200 [color-scheme:dark] outline-none"
+          className="text-surface-600 w-[108px] bg-transparent text-xs [color-scheme:dark] outline-none"
           aria-label="Leave from"
         />
-        <span className="text-xs text-gray-500">–</span>
+        <span className="text-surface-600 text-xs">–</span>
         <input
           type="date"
           value={filters.to}
           min={filters.from || undefined}
           onChange={(e) => onFilterChange("to", e.target.value)}
-          className="w-[108px] bg-transparent text-xs text-gray-200 [color-scheme:dark] outline-none"
+          className="text-surface-600 w-[108px] bg-transparent text-xs [color-scheme:dark] outline-none"
           aria-label="Leave until"
         />
       </div>
