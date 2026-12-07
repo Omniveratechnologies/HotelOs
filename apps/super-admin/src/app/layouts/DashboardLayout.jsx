@@ -97,11 +97,33 @@ const NAV_ITEMS = [
     ),
   },
   {
+    label: "Leads",
+    path: "/leads",
+    icon: icon(
+      <path
+        d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
+  {
     label: "Service Requests",
     path: "/service-requests",
     icon: icon(
       <path
         d="M12 22v-8M5 12l7-7 7 7M5 12v8a2 2 0 002 2h10a2 2 0 002-2v-8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
+  {
+    label: "Content",
+    path: "/content",
+    icon: icon(
+      <path
+        d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M4 5h11a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"
         strokeLinecap="round"
         strokeLinejoin="round"
       />,

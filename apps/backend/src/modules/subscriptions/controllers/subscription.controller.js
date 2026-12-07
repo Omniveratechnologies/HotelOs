@@ -55,6 +55,28 @@ async function activatePaidInvoice(invoice, cfPaymentId) {
   const endDate =
     invoice.periodEnd || computePeriodEnd(startDate, invoice.billingCycle);
 
+  if (invoice.intent === "DOWNGRADE") {
+    // A downgrade is paid now but applied at the existing paid expiry. Current
+    // access and features are untouched until then; no prorated credit is given.
+    await HotelSubscription.findOneAndUpdate(
+      { hotelId: invoice.hotelId },
+      {
+        $set: {
+          queuedPlan: {
+            pmsPlanCode: invoice.pmsPlanCode,
+            posPlanCode: invoice.posPlanCode,
+            posOutletCount: invoice.posOutletCount || 0,
+            billingCycle: invoice.billingCycle,
+            effectiveFrom: startDate,
+            invoiceId: invoice._id,
+          },
+        },
+      },
+      { upsert: true, new: true },
+    );
+    return invoice;
+  }
+
   const sub = await HotelSubscription.findOneAndUpdate(
     { hotelId: invoice.hotelId },
     {
@@ -67,6 +89,8 @@ async function activatePaidInvoice(invoice, cfPaymentId) {
         startDate,
         endDate,
         appliedOfferCode: invoice.offerCode || null,
+        activeInvoiceId: invoice._id,
+        queuedPlan: undefined,
       },
     },
     { upsert: true, new: true },
@@ -117,6 +141,29 @@ async function activatePaidInvoice(invoice, cfPaymentId) {
 export async function getFeatureCatalog(req, res, next) {
   try {
     res.json({ catalog: FEATURE_CATALOG, keys: FEATURE_KEYS });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Minimal, public, read-only status used by guest/QR portals to render the
+ * friendly renewal screen. Owner contact is only exposed when access is lost.
+ */
+export async function getPublicHotelStatus(req, res, next) {
+  try {
+    const { hotelId } = req.params;
+    const entitlements = await getHotelEntitlements(hotelId);
+    if (!entitlements)
+      return res.status(404).json({ message: "Hotel not found" });
+    res.json({
+      hotelId,
+      status: entitlements.status,
+      isActive: entitlements.isActive,
+      daysRemaining: entitlements.daysRemaining,
+      expiringSoon: entitlements.expiringSoon,
+      ownerContact: entitlements.isActive ? null : entitlements.ownerContact,
+    });
   } catch (err) {
     next(err);
   }
@@ -190,6 +237,13 @@ export async function handleCashfreeWebhook(req, res, next) {
         return res.json({ received: true, duplicate: true });
       }
       throw err;
+    }
+
+    if (orderId && orderId.startsWith("onb_")) {
+      const { handleOnboardingWebhook } =
+        await import("#/modules/onboarding/services/onboarding.service.js");
+      await handleOnboardingWebhook(payload);
+      return res.json({ received: true });
     }
 
     if (orderId) {
@@ -304,7 +358,7 @@ async function resolveBillingIntent({ hotelId, body }) {
     intent === "UPGRADE" ? await computeUpgradeCredit(hotelId) : 0;
   let periodStart = new Date();
   if (
-    intent === "EXTEND" &&
+    (intent === "EXTEND" || intent === "DOWNGRADE") &&
     current?.endDate &&
     new Date(current.endDate) > periodStart
   ) {
@@ -316,6 +370,49 @@ async function resolveBillingIntent({ hotelId, body }) {
     periodStart,
     periodEnd: computePeriodEnd(periodStart, body.billingCycle),
   };
+}
+
+async function validateDowngrade({ hotelId, body }) {
+  const current = await HotelSubscription.findOne({ hotelId }).lean();
+  if (!current?.endDate || new Date(current.endDate) <= new Date()) {
+    const err = new Error("A downgrade requires an active paid period");
+    err.statusCode = 400;
+    throw err;
+  }
+  if (current.queuedPlan?.effectiveFrom && !current.queuedPlan.invoiceId) {
+    const err = new Error("A downgrade is already queued for this property");
+    err.statusCode = 409;
+    throw err;
+  }
+  const codesOf = (sub) =>
+    [sub?.pmsPlanCode, sub?.posPlanCode]
+      .filter(Boolean)
+      .map((c) => c.toUpperCase());
+  const monthlyTotal = async (codes, outlets) => {
+    if (!codes.length) return 0;
+    const plans = await SubscriptionPlan.find({ code: { $in: codes } }).lean();
+    return plans.reduce((sum, plan) => {
+      const quantity = plan.isPerOutlet ? Math.max(1, Number(outlets || 1)) : 1;
+      return sum + Number(plan.monthlyPrice || 0) * quantity;
+    }, 0);
+  };
+  const currentCost = await monthlyTotal(
+    codesOf(current),
+    current.posOutletCount,
+  );
+  const nextCost = await monthlyTotal(
+    [body.pmsPlanCode, body.posPlanCode]
+      .filter(Boolean)
+      .map((c) => c.toUpperCase()),
+    body.posOutletCount,
+  );
+  if (!(nextCost < currentCost)) {
+    const err = new Error(
+      "Choose a lower-cost plan to downgrade. Use Extend or Upgrade for other changes.",
+    );
+    err.statusCode = 400;
+    throw err;
+  }
 }
 
 /**
@@ -353,6 +450,9 @@ async function buildCashfreeCheckout({ hotel, user, body }) {
       throw err;
     }
     await validatePlanCodes({ pmsPlanCode, posPlanCode });
+    if (body.intent === "DOWNGRADE") {
+      await validateDowngrade({ hotelId, body });
+    }
     const billing = await resolveBillingIntent({ hotelId, body });
 
     // Reuse an existing payable invoice: repeated requests must not create
@@ -555,6 +655,71 @@ export async function downloadInvoicePdf(req, res, next) {
 // SUPER ADMIN ENDPOINTS
 // ==========================================
 
+export async function getPlatformGatewaySettings(req, res, next) {
+  try {
+    const { getCachedPlatformGateway } =
+      await import("#/config/platformGateway.js");
+    res.json({ settings: getCachedPlatformGateway() });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updatePlatformGatewaySettings(req, res, next) {
+  try {
+    const { savePlatformGatewaySettings } =
+      await import("#/config/platformGateway.js");
+    const settings = await savePlatformGatewaySettings(req.validated.body);
+    res.json({ settings, message: "Gateway settings saved" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function testPlatformGateway(req, res, next) {
+  try {
+    const { getEffectivePlatformCashfreeConfig, recordGatewayTest } =
+      await import("#/config/platformGateway.js");
+    const { createCashfreeClient } = await import("#/config/cashfree.js");
+    const cfg = getEffectivePlatformCashfreeConfig();
+    if (!cfg.appId || !cfg.secretKey) {
+      const msg = "App ID or secret key is missing";
+      await recordGatewayTest({ ok: false, message: msg });
+      return res.json({ ok: false, environment: cfg.env, message: msg });
+    }
+    const client = createCashfreeClient({
+      appId: cfg.appId,
+      secretKey: cfg.secretKey,
+      cfEnv: cfg.env,
+      apiVersion: cfg.apiVersion,
+    });
+    let ok = false;
+    let message = "Credentials rejected by Cashfree";
+    try {
+      // A deliberately non-existent order proves authentication without
+      // creating any real payment or order.
+      await client.PGFetchOrder("hotelos_connectivity_check_000000");
+      ok = true;
+      message = "Connected successfully";
+    } catch (err) {
+      const status = err?.response?.status;
+      if (status === 404) {
+        ok = true;
+        message = "Connected successfully (test order not found, as expected)";
+      } else if (status === 401 || status === 403) {
+        message = "Invalid credentials for this environment";
+      } else {
+        message =
+          err?.response?.data?.message || err.message || "Connection failed";
+      }
+    }
+    await recordGatewayTest({ ok, message });
+    res.json({ ok, environment: cfg.env, message });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function listAllPlans(req, res, next) {
   try {
     const plans = await SubscriptionPlan.find().sort({ sortOrder: 1 }).lean();
@@ -576,9 +741,21 @@ export async function createPlan(req, res, next) {
   }
 }
 
+export function onlySuppliedFields(validated, raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  return Object.fromEntries(
+    Object.entries(validated).filter(([key]) =>
+      Object.prototype.hasOwnProperty.call(source, key),
+    ),
+  );
+}
+
 export async function updatePlan(req, res, next) {
   try {
-    const body = { ...req.validated.body };
+    // `.partial()` schemas still apply Zod defaults for absent keys. Only
+    // persist fields the caller actually sent, or a feature-only edit would
+    // silently reset pricing and limits to defaults.
+    const body = onlySuppliedFields(req.validated.body, req.body);
     if (body.code) body.code = body.code.toUpperCase();
     const plan = await SubscriptionPlan.findByIdAndUpdate(
       req.params.planId,
@@ -646,7 +823,7 @@ export async function createOffer(req, res, next) {
 
 export async function updateOffer(req, res, next) {
   try {
-    const body = { ...req.validated.body };
+    const body = onlySuppliedFields(req.validated.body, req.body);
     if (body.code) body.code = body.code.toUpperCase();
     const offer = await SubscriptionOffer.findByIdAndUpdate(
       req.params.offerId,
@@ -802,6 +979,22 @@ export async function upsertHotelSubscription(req, res, next) {
 
     const entitlements = await getHotelEntitlements(hotelId);
     res.json({ subscription: sub, entitlements, pendingInvoice });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function cancelQueuedDowngrade(req, res, next) {
+  try {
+    const { hotelId } = req.params;
+    const sub = await HotelSubscription.findOneAndUpdate(
+      { hotelId },
+      { $set: { queuedPlan: undefined } },
+      { new: true },
+    ).lean();
+    if (!sub)
+      return res.status(404).json({ message: "Subscription not found" });
+    res.json({ message: "Queued downgrade cancelled", subscription: sub });
   } catch (err) {
     next(err);
   }

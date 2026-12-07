@@ -62,6 +62,8 @@ import subscriptionRoutes, {
   handleCashfreeWebhook,
 } from "#/modules/subscriptions/index.js";
 import outletRoutes from "#/modules/outlets/index.js";
+import onboardingRoutes from "#/modules/onboarding/index.js";
+import contentRoutes from "#/modules/content/index.js";
 
 const app = express();
 
@@ -134,6 +136,7 @@ app.use(
 // CORS - only allow configured frontend origins
 const allowedOrigins = new Set(
   [
+    env.frontendUrls.marketing,
     env.frontendUrls.superAdmin,
     env.frontendUrls.subAdmin,
     env.frontendUrls.receptionist,
@@ -226,6 +229,8 @@ app.get("/api/v1/version", (req, res) => {
 });
 
 app.use("/api/v1/leads", leadRoutes);
+app.use("/api/v1/onboarding", onboardingRoutes);
+app.use("/api/v1/content", contentRoutes);
 app.use("/api/v1/subscriptions", subscriptionRoutes);
 app.use("/api/v1/outlets", outletRoutes);
 app.use("/api/v1/hotels", hotelRoutes);

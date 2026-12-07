@@ -9,6 +9,8 @@ import {
   changePassword,
   getResetPasswordAccounts,
   selectResetPasswordAccount,
+  listAccessibleHotels,
+  switchHotel,
 } from "../controllers/auth.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
@@ -20,6 +22,7 @@ import {
   changePasswordBodySchema,
   getResetAccountsQuerySchema,
   selectResetAccountBodySchema,
+  switchHotelBodySchema,
 } from "../schemas.js";
 
 const router = express.Router();
@@ -54,6 +57,15 @@ export const loginLimiter = rateLimit({
 router.post("/login", loginLimiter, validate({ body: loginBodySchema }), login);
 
 router.post("/logout", authenticate, logout);
+
+// Multi-property owners: list and switch the active property scope.
+router.get("/hotels", authenticate, listAccessibleHotels);
+router.post(
+  "/switch-hotel",
+  authenticate,
+  validate({ body: switchHotelBodySchema }),
+  switchHotel,
+);
 
 // Password / username recovery
 router.post(

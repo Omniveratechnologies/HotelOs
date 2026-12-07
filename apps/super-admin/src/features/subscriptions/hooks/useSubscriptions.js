@@ -67,6 +67,50 @@ export function useMarkSubscriptionPaid() {
   });
 }
 
+export function useCancelQueuedDowngrade() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    /** @param {string} hotelId */
+    mutationFn: (hotelId) => subscriptionsApi.cancelQueuedDowngrade(hotelId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.hotels.all });
+    },
+  });
+}
+
+export function useGatewaySettings() {
+  const query = useQuery({
+    queryKey: queryKeys.subscriptions.gatewaySettings(),
+    queryFn: () => subscriptionsApi.fetchGatewaySettings(),
+  });
+
+  return {
+    ...query,
+    settings: query.data || {},
+  };
+}
+
+export function useGatewayMutations() {
+  const queryClient = useQueryClient();
+  const invalidate = () =>
+    queryClient.invalidateQueries({
+      queryKey: queryKeys.subscriptions.gatewaySettings(),
+    });
+
+  const saveSettings = useMutation({
+    mutationFn: (payload) => subscriptionsApi.saveGatewaySettings(payload),
+    onSuccess: invalidate,
+  });
+
+  const testConnection = useMutation({
+    mutationFn: () => subscriptionsApi.testGatewayConnection(),
+    onSuccess: invalidate,
+  });
+
+  return { saveSettings, testConnection };
+}
+
 export function useFeatureCatalog() {
   const query = useQuery({
     queryKey: queryKeys.subscriptions.featureCatalog(),

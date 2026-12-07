@@ -47,7 +47,6 @@ const hotelSubscriptionSchema = new mongoose.Schema(
       ref: "Hotel",
       required: true,
       unique: true,
-      index: true,
     },
     pmsPlanCode: {
       type: String,
@@ -77,6 +76,7 @@ const hotelSubscriptionSchema = new mongoose.Schema(
         "PENDING_PAYMENT",
         "TRIAL",
         "ACTIVE",
+        "GRACE",
         "EXPIRED",
         "SUSPENDED",
         "CANCELLED",
@@ -106,8 +106,32 @@ const hotelSubscriptionSchema = new mongoose.Schema(
       default: null,
     },
     notes: { type: String, default: "" },
+    // Queued downgrade: the lower plan starts at the current paid expiry.
+    queuedPlan: {
+      pmsPlanCode: { type: String, default: null },
+      posPlanCode: { type: String, default: null },
+      posOutletCount: { type: Number, default: 0 },
+      billingCycle: { type: String, default: null },
+      effectiveFrom: { type: Date, default: null },
+      invoiceId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "SubscriptionInvoice",
+        default: null,
+      },
+    },
+    activeInvoiceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "SubscriptionInvoice",
+      default: null,
+    },
+    renewalNotifiedAt: { type: Date, default: null },
+    expiryNotifiedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
+
+// `hotelId` is unique on the field itself: one subscription document per hotel.
+// The CAS guard in activatePaidInvoice prevents concurrent webhook/verify/retry
+// calls from activating it twice.
 
 export default mongoose.model("HotelSubscription", hotelSubscriptionSchema);

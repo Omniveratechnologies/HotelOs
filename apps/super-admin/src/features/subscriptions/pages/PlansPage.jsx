@@ -48,6 +48,7 @@ export default function PlansPage() {
       name: plan.name,
       monthlyPrice: plan.monthlyPrice,
       annualDiscountPercent: plan.annualDiscountPercent,
+      graceDays: plan.graceDays ?? 0,
       isActive: plan.isActive,
       isPublic: plan.isPublic,
       maxRooms: plan.limits?.maxRooms ?? "",
@@ -62,12 +63,17 @@ export default function PlansPage() {
     event.preventDefault();
     try {
       setMessage("");
+      const graceDays = Math.min(
+        365,
+        Math.max(0, Math.round(Number(form.graceDays || 0))),
+      );
       await updatePlan.mutateAsync({
         planId: editing._id,
         payload: {
           name: form.name,
           monthlyPrice: Number(form.monthlyPrice || 0),
           annualDiscountPercent: Number(form.annualDiscountPercent || 0),
+          graceDays,
           isActive: Boolean(form.isActive),
           isPublic: Boolean(form.isPublic),
           limits: {
@@ -180,7 +186,19 @@ export default function PlansPage() {
                   <span className="font-semibold text-slate-900">
                     {plan.devicesIncluded ? "Included" : "Not included"}
                   </span>
+                  <span className="text-slate-500">Grace after expiry</span>
+                  <span className="font-semibold text-slate-900">
+                    {Number(plan.graceDays || 0)} day
+                    {Number(plan.graceDays || 0) === 1 ? "" : "s"}
+                  </span>
                 </div>
+                <p className="mt-2 text-[11px] text-slate-500">
+                  {Number(plan.graceDays || 0) > 0
+                    ? `Hotels keep access for ${Number(plan.graceDays)} day${
+                        Number(plan.graceDays) === 1 ? "" : "s"
+                      } after expiry; access is gated when grace ends.`
+                    : "Access is gated immediately when the subscription expires."}
+                </p>
                 <div className="mt-4 flex-1">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold text-slate-600">
@@ -255,6 +273,17 @@ export default function PlansPage() {
                 }
               />
             </div>
+
+            <Input
+              label="Grace days after expiry"
+              type="number"
+              min={0}
+              max={365}
+              step={1}
+              value={form.graceDays}
+              onChange={(e) => setForm({ ...form, graceDays: e.target.value })}
+              hint="Extra days hotels keep access after the subscription ends (0–365)."
+            />
 
             <div className="grid gap-3 sm:grid-cols-4">
               {[

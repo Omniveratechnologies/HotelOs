@@ -45,6 +45,25 @@ export const clearAuth = () => {
  * @param {string} [token]
  * @param {object} [user]
  */
+export async function listAccessibleHotels() {
+  return api.get("/api/v1/auth/hotels", { auth: true });
+}
+
+export async function switchHotel(hotelId) {
+  const res = await api.post(
+    "/api/v1/auth/switch-hotel",
+    { hotelId },
+    { auth: true },
+  );
+  if (res?.data?.token)
+    storeAuth(res.data.token, {
+      ...getStoredUser(),
+      hotelId: res.data.hotelId,
+      entitlements: res.data.entitlements,
+    });
+  return res.data;
+}
+
 export const storeAuth = (token, user) => {
   if (typeof window === "undefined") return;
   if (token) localStorage.setItem("auth_token", token);

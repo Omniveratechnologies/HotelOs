@@ -78,6 +78,9 @@ const subscriptionPlanSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     isPublic: { type: Boolean, default: true },
     sortOrder: { type: Number, default: 0 },
+    // Days after the paid period ends during which the property keeps access
+    // but shows a renewal warning. After this window the hotel is deactivated.
+    graceDays: { type: Number, default: 0, min: 0, max: 365 },
   },
   { timestamps: true },
 );

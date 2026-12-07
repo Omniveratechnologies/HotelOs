@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Cashfree, CFEnvironment } from "cashfree-pg";
 import { env } from "#/config/env.js";
+import { getEffectivePlatformCashfreeConfig } from "#/config/platformGateway.js";
 
 /**
  * Create a Cashfree SDK v6 client for either platform SaaS or per-hotel credentials.
@@ -28,7 +29,7 @@ export function getPlatformCashfreeConfig() {
     env: cfEnv,
     webhookSecret,
     apiVersion,
-  } = env.cashfree;
+  } = getEffectivePlatformCashfreeConfig();
   if (
     !appId ||
     !secretKey ||

@@ -29,6 +29,7 @@ router.use(
   authenticate,
   authorize("SUB_ADMIN", "RECEPTIONIST"),
   requireActiveSubscription(),
+  requireFeature("room_management"),
 );
 
 // Sync all rates to Aiosell (before parameterized routes)

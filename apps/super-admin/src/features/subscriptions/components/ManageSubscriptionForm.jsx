@@ -14,6 +14,33 @@ import {
 const FIELD = "border-surface-200 w-full rounded-xl border px-3 py-2 text-sm";
 const LABEL = "text-brand-700 mb-1 block text-xs font-semibold";
 
+const INTENT_OPTIONS = [
+  {
+    key: "NEW",
+    label: "New",
+    description:
+      "Start a fresh term from the selected start date, charged in full.",
+  },
+  {
+    key: "EXTEND",
+    label: "Extend",
+    description:
+      "Adds a new term at the current expiry, charged in full with no credit.",
+  },
+  {
+    key: "UPGRADE",
+    label: "Upgrade",
+    description:
+      "Starts immediately and credits the unused part of the current period.",
+  },
+  {
+    key: "DOWNGRADE",
+    label: "Downgrade",
+    description:
+      "Takes effect at current expiry, no credit/refund. The lower-cost plan is queued until the current term ends.",
+  },
+];
+
 function Select({ label, value, onChange, children, id }) {
   return (
     <div>
@@ -55,12 +82,38 @@ export default function ManageSubscriptionForm({
   const isNexus =
     String(form.pmsPlanCode).startsWith("NEXUS") ||
     String(form.posPlanCode).startsWith("NEXUS");
+  const selectedIntents = Array.isArray(form.intent)
+    ? form.intent
+    : [form.intent].filter(Boolean);
+  const selectedIntent =
+    INTENT_OPTIONS.find((option) => option.key === selectedIntents[0]) ||
+    INTENT_OPTIONS[0];
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
   const validate = () => {
     if (!form.pmsPlanCode && !form.posPlanCode) {
       return "Select at least a PMS plan or a POS plan.";
+    }
+    if (
+      selectedIntents.includes("DOWNGRADE") &&
+      selectedIntents.includes("UPGRADE")
+    ) {
+      return "DOWNGRADE cannot be combined with UPGRADE. Choose one billing intent.";
+    }
+    if (selectedIntents.includes("DOWNGRADE")) {
+      if (
+        !subscription?.endDate ||
+        new Date(subscription.endDate) <= new Date()
+      ) {
+        return "A downgrade requires an active paid period that has not expired.";
+      }
+      if (subscription?.queuedPlan?.effectiveFrom) {
+        return "A downgrade is already queued for this property.";
+      }
+      if (form.paymentMethod === "DIRECT") {
+        return "A downgrade requires payment: use a Cashfree link or record an offline payment.";
+      }
     }
     if (form.startDate && form.endDate && form.endDate < form.startDate) {
       return "End date must be after the start date.";
@@ -90,55 +143,95 @@ export default function ManageSubscriptionForm({
     setResult(null);
 
     try {
-      const requiresInvoice = form.paymentMethod !== "DIRECT";
-      const payload = formToSubscriptionPayload({
-        ...form,
-        status: requiresInvoice ? "PENDING_PAYMENT" : "ACTIVE",
-        activationMode: requiresInvoice ? "CASHFREE_CHECKOUT" : "DIRECT_ADMIN",
-      });
-
+      const isDowngrade = selectedIntents.includes("DOWNGRADE");
       const hotelId = subscription?.hotelId || hotel?._id || hotel?.id;
-      const saved = await saveMutation.mutateAsync({ hotelId, data: payload });
+      const offlinePayload = {
+        transactionId: form.transactionId.trim(),
+        paymentMode: form.paymentNotes || "OFFLINE",
+        notes: [form.paymentNotes, form.paymentNotesDetail]
+          .filter(Boolean)
+          .join(" — "),
+        ...(Number(form.agreedMonthlyAmount) > 0
+          ? { amount: Number(form.agreedMonthlyAmount) }
+          : {}),
+      };
+      let saved = null;
       let successMessage = "";
 
-      if (form.paymentMethod === "CASHFREE") {
+      if (isDowngrade) {
+        // A downgrade must not overwrite the current term: the lower-cost plan
+        // is paid now and queued until the current expiry. The payment-link
+        // endpoint is the only one that carries the DOWNGRADE intent.
         const link = await linkMutation.mutateAsync({
           hotelId,
           payload: {
-            pmsPlanCode: payload.pmsPlanCode,
-            posPlanCode: payload.posPlanCode,
-            billingCycle: payload.billingCycle,
+            pmsPlanCode: form.pmsPlanCode || null,
+            posPlanCode: form.posPlanCode || null,
+            posOutletCount: form.posPlanCode
+              ? Math.max(1, Number(form.posOutletCount || 1))
+              : 0,
+            billingCycle: form.billingCycle,
+            intent: "DOWNGRADE",
           },
         });
         const linkValue = link?.paymentUrl || link?.paymentSessionId || "";
-        successMessage = `Payment link generated for ${hotel?.name || "this hotel"}. The subscription activates automatically when the owner pays.${
-          linkValue ? ` Link: ${linkValue}` : ""
-        }`;
-        setResult({
-          ok: true,
-          message: successMessage,
-          detail: link?.paymentUrl || link?.paymentSessionId || null,
-        });
-      } else if (form.paymentMethod === "OFFLINE") {
-        await paidMutation.mutateAsync({
-          hotelId,
-          payload: {
-            transactionId: form.transactionId.trim(),
-            paymentMode: form.paymentNotes || "OFFLINE",
-            notes: [form.paymentNotes, form.paymentNotesDetail]
-              .filter(Boolean)
-              .join(" — "),
-            ...(Number(form.agreedMonthlyAmount) > 0
-              ? { amount: Number(form.agreedMonthlyAmount) }
-              : {}),
-          },
-        });
-        successMessage = `Payment recorded offline by Super Admin (Ref: ${form.transactionId.trim()}). Subscription activated.`;
-        setResult({ ok: true, message: successMessage });
+        if (form.paymentMethod === "OFFLINE") {
+          await paidMutation.mutateAsync({ hotelId, payload: offlinePayload });
+          successMessage = `Downgrade queued for the current expiry after offline payment (Ref: ${form.transactionId.trim()}). No credit or refund was applied.`;
+          setResult({ ok: true, message: successMessage });
+        } else {
+          successMessage = `Payment link generated for ${hotel?.name || "this hotel"}. After payment the lower-cost plan is queued for the current expiry (no credit or refund).${
+            linkValue ? ` Link: ${linkValue}` : ""
+          }`;
+          setResult({
+            ok: true,
+            message: successMessage,
+            detail: linkValue || null,
+          });
+        }
       } else {
-        successMessage =
-          "Subscription activated directly. No payment invoice was created.";
-        setResult({ ok: true, message: successMessage });
+        const requiresInvoice = form.paymentMethod !== "DIRECT";
+        const payload = formToSubscriptionPayload({
+          ...form,
+          status: requiresInvoice ? "PENDING_PAYMENT" : "ACTIVE",
+          activationMode: requiresInvoice
+            ? "CASHFREE_CHECKOUT"
+            : "DIRECT_ADMIN",
+        });
+
+        saved = await saveMutation.mutateAsync({ hotelId, data: payload });
+
+        if (form.paymentMethod === "CASHFREE") {
+          const link = await linkMutation.mutateAsync({
+            hotelId,
+            payload: {
+              pmsPlanCode: payload.pmsPlanCode,
+              posPlanCode: payload.posPlanCode,
+              billingCycle: payload.billingCycle,
+              intent: payload.intent,
+            },
+          });
+          const linkValue = link?.paymentUrl || link?.paymentSessionId || "";
+          successMessage = `Payment link generated for ${hotel?.name || "this hotel"}. The subscription activates automatically when the owner pays.${
+            linkValue ? ` Link: ${linkValue}` : ""
+          }`;
+          setResult({
+            ok: true,
+            message: successMessage,
+            detail: link?.paymentUrl || link?.paymentSessionId || null,
+          });
+        } else if (form.paymentMethod === "OFFLINE") {
+          await paidMutation.mutateAsync({
+            hotelId,
+            payload: offlinePayload,
+          });
+          successMessage = `Payment recorded offline by Super Admin (Ref: ${form.transactionId.trim()}). Subscription activated.`;
+          setResult({ ok: true, message: successMessage });
+        } else {
+          successMessage =
+            "Subscription activated directly. No payment invoice was created.";
+          setResult({ ok: true, message: successMessage });
+        }
       }
 
       onSaved?.({ ...saved, message: successMessage });
@@ -246,7 +339,38 @@ export default function ManageSubscriptionForm({
         </section>
 
         <section className="space-y-3">
-          <h4 className="text-brand-900 text-sm font-bold">2. Term & limits</h4>
+          <h4 className="text-brand-900 text-sm font-bold">
+            2. Billing intent
+          </h4>
+          <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1">
+            {INTENT_OPTIONS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                onClick={() => set("intent", option.key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  selectedIntent.key === option.key
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p
+            className={`rounded-lg p-3 text-xs ${
+              selectedIntent.key === "DOWNGRADE"
+                ? "bg-amber-50 text-amber-800"
+                : "bg-sky-50 text-sky-800"
+            }`}
+          >
+            {selectedIntent.description}
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h4 className="text-brand-900 text-sm font-bold">3. Term & limits</h4>
           <div className="grid gap-3 sm:grid-cols-3">
             <Input
               label="Start date"
@@ -301,7 +425,7 @@ export default function ManageSubscriptionForm({
         {isNexus && (
           <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
             <h4 className="text-sm font-bold text-amber-900">
-              3. Nexus custom quote & devices
+              4. Nexus custom quote & devices
             </h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
@@ -364,7 +488,7 @@ export default function ManageSubscriptionForm({
 
         <section className="space-y-3">
           <h4 className="text-brand-900 text-sm font-bold">
-            4. How is payment collected?
+            5. How is payment collected?
           </h4>
           <div className="grid gap-3 sm:grid-cols-3">
             {[

@@ -6,6 +6,10 @@ export async function fetchPublicPlans() {
   return res.plans || [];
 }
 
+export async function fetchPublicHotelSubscriptionStatus(hotelId) {
+  return api.get(`/api/v1/subscriptions/public-status/${hotelId}`);
+}
+
 // Sub-Admin self-service
 export async function fetchMySubscription() {
   return api.get("/api/v1/subscriptions/me", { auth: true });
@@ -149,4 +153,33 @@ export async function markSubscriptionPaid(hotelId, payload) {
 export async function fetchAllSubscriptionInvoices() {
   const res = await api.get("/api/v1/subscriptions/invoices", { auth: true });
   return res.invoices || [];
+}
+
+export async function cancelQueuedDowngrade(hotelId) {
+  return api.delete(
+    `/api/v1/subscriptions/hotels/${hotelId}/queued-downgrade`,
+    { auth: true },
+  );
+}
+
+export async function fetchGatewaySettings() {
+  const res = await api.get("/api/v1/subscriptions/gateway-settings", {
+    auth: true,
+  });
+  return res.settings;
+}
+
+export async function saveGatewaySettings(payload) {
+  const res = await api.patch(
+    "/api/v1/subscriptions/gateway-settings",
+    payload,
+    {
+      auth: true,
+    },
+  );
+  return res.settings;
+}
+
+export async function testGatewayConnection() {
+  return api.post("/api/v1/subscriptions/gateway-test", {}, { auth: true });
 }

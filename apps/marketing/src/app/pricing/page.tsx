@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import CtaBanner from "@/components/marketing/CtaBanner";
-import { ROUTES } from "@/data/siteContent";
+import { ROUTES, purposeUrl } from "@/data/siteContent";
 import useSiteImages from "@/hooks/useSiteImages";
 import ComparisonTable from "./_components/ComparisonTable";
 import CustomPricingSection from "./_components/CustomPricingSection";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: "Pricing Plans - HotelOS & Nexus Solutions",
   description:
     "HotelOS fixed-price software subscriptions (Starter, Growth, Enterprise, POS) without devices, and Nexus custom solutions with hardware devices included.",
+  alternates: { canonical: ROUTES.pricing },
 };
 
 export default function PricingPage() {
@@ -50,7 +51,7 @@ export default function PricingPage() {
         subtitle="Complete hardware-and-software solutions tailored to your property."
         description="Unlike standard HotelOS subscriptions, Nexus packages include physical devices (workstations, POS terminals, printers, KDS, housekeeping tablets, network equipment) along with custom integrations and dedicated onboarding."
         points={CUSTOM_POINTS}
-        cta={{ label: "Request Custom Quote", to: ROUTES.requestDemo }}
+        cta={{ label: "Request Custom Quote", to: purposeUrl("NEXUS_QUOTE") }}
         cards={[
           {
             icon: "bed",
@@ -59,7 +60,7 @@ export default function PricingPage() {
             description:
               "Front Desk Workstation, Monitor, Printers, Housekeeping Tablets & Network Equipment.",
             image: { src: images.nexusPms, label: "Nexus PMS" },
-            cta: { label: "Get Custom Quote", to: ROUTES.requestDemo },
+            cta: { label: "Get Custom Quote", to: purposeUrl("NEXUS_QUOTE") },
           },
           {
             icon: "utensils",
@@ -68,7 +69,7 @@ export default function PricingPage() {
             description:
               "POS Terminal / Touchscreen, Receipt Printer, Kitchen Printer or KDS, Cash Drawer & Network Equipment.",
             image: { src: images.nexusPos, label: "Nexus POS" },
-            cta: { label: "Get Custom Quote", to: ROUTES.requestDemo },
+            cta: { label: "Get Custom Quote", to: purposeUrl("NEXUS_QUOTE") },
           },
         ]}
       />
@@ -98,7 +99,11 @@ export default function PricingPage() {
       <CtaBanner
         title="Ready to launch with HotelOS or Nexus?"
         description="Subscribe directly via Cashfree or request a custom Nexus hardware + software quotation."
-        primaryCta={{ label: "Get Started", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "Buy Now", to: ROUTES.checkout }}
+        secondaryCta={{
+          label: "Request a Quote",
+          to: purposeUrl("NEXUS_QUOTE"),
+        }}
       />
     </>
   );

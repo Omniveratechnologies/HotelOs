@@ -15,6 +15,7 @@ import {
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import {
   updateGuestBodySchema,
   updateGuestCredentialsBodySchema,
@@ -40,7 +41,11 @@ router.patch(
 );
 
 // Admin-scoped guest profile management
-router.use(authenticate, authorize("SUB_ADMIN", "RECEPTIONIST"));
+router.use(
+  authenticate,
+  authorize("SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("guest_crm"),
+);
 
 router.get("/", validate({ query: getGuestsQuerySchema }), getGuests);
 

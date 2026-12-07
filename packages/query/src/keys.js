@@ -120,6 +120,12 @@ export const queryKeys = {
       "hotel-invoices",
       hotelId,
     ],
+    gatewaySettings: () => [...queryKeys.subscriptions.all, "gateway-settings"],
+  },
+  leads: {
+    all: ["leads"],
+    lists: () => [...queryKeys.leads.all, "list"],
+    list: (filters) => [...queryKeys.leads.lists(), filters || {}],
   },
   outlets: {
     all: ["outlets"],

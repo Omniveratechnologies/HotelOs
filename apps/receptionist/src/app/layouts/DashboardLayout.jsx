@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { Sidebar } from "@hotelos/ui/components/Sidebar";
+import { SubscriptionExpiredScreen } from "@hotelos/ui/SubscriptionExpiredScreen";
+import { useSubscriptionBlock } from "@hotelos/ui/useSubscriptionBlock";
 import { useSidebarStore } from "@hotelos/stores";
 import { clearAuth, getStoredUser, subscriptionsApi } from "@hotelos/api";
 import { useQuery, queryKeys } from "@hotelos/query";
@@ -393,8 +395,22 @@ const items = [
 ];
 
 function DashboardShell() {
-  const { rooms, serviceRequests, foodOrders, chatOpen, setChatOpen, stats } =
-    useHotelOS();
+  const {
+    rooms,
+    serviceRequests,
+    foodOrders,
+    chatOpen,
+    setChatOpen,
+    stats,
+    roomsError,
+    reservationsError,
+    guestsError,
+    statsError,
+    ordersError,
+    requestsError,
+    ratePlansError,
+    reportsError,
+  } = useHotelOS();
   const navigate = useNavigate();
 
   const isSidebarOpen = useSidebarStore((s) => s.isSidebarOpen);
@@ -411,6 +427,32 @@ function DashboardShell() {
     enabled: !user?.entitlements,
   });
   const entitlements = subData?.entitlements || user?.entitlements;
+
+  const operationalError = [
+    roomsError,
+    reservationsError,
+    guestsError,
+    statsError,
+    ordersError,
+    requestsError,
+    ratePlansError,
+    reportsError,
+  ].find((err) =>
+    ["SUBSCRIPTION_EXPIRED", "SUBSCRIPTION_INACTIVE"].some(
+      (code) =>
+        err?.errorCode === code ||
+        err?.code === code ||
+        err?.message?.includes(code),
+    ),
+  );
+  const subscriptionGate = useSubscriptionBlock({
+    hotelId: user?.hotelId,
+    fetchStatus: subscriptionsApi.fetchPublicHotelSubscriptionStatus,
+    entitlements,
+    error: operationalError,
+    hotelName: stats?.hotelName || user?.hotelName,
+    enabled: !subLoading,
+  });
 
   const visibleItems = useMemo(() => {
     const features = Array.isArray(entitlements?.features)
@@ -438,6 +480,16 @@ function DashboardShell() {
       })
       .filter(Boolean);
   }, [entitlements, subLoading]);
+
+  if (subscriptionGate.blocked) {
+    return (
+      <SubscriptionExpiredScreen
+        ownerContact={subscriptionGate.ownerContact}
+        hotelName={subscriptionGate.hotelName}
+        message={subscriptionGate.message}
+      />
+    );
+  }
 
   const hotelName = stats?.hotelName || "Grand Residency";
   const pendingRequests = serviceRequests.filter(

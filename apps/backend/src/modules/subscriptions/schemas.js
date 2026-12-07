@@ -29,9 +29,18 @@ export const createPlanBodySchema = z.object({
   isActive: z.boolean().default(true),
   isPublic: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
+  graceDays: z.number().int().min(0).max(365).default(0),
 });
 
 export const updatePlanBodySchema = createPlanBodySchema.partial();
+
+export const platformGatewayBodySchema = z.object({
+  cashfreeAppId: z.string().trim().max(120).optional(),
+  cashfreeSecretKey: z.string().trim().max(300).optional(),
+  cashfreeWebhookSecret: z.string().trim().max(300).optional(),
+  cashfreeEnv: z.enum(["sandbox", "production"]).optional(),
+  cashfreeApiVersion: z.string().trim().max(30).optional(),
+});
 
 export const createOfferBodySchema = z.object({
   code: z.string().trim().min(2).max(40),
@@ -58,6 +67,7 @@ export const upsertHotelSubscriptionBodySchema = z.object({
       "PENDING_PAYMENT",
       "TRIAL",
       "ACTIVE",
+      "GRACE",
       "EXPIRED",
       "SUSPENDED",
       "CANCELLED",
@@ -96,7 +106,12 @@ export const upsertHotelSubscriptionBodySchema = z.object({
 export const paymentLinkBodySchema = z.object({
   pmsPlanCode: z.string().trim().nullable().optional(),
   posPlanCode: z.string().trim().nullable().optional(),
+  posOutletCount: z.number().int().min(0).default(0),
   billingCycle: z.enum(["MONTHLY", "ANNUAL", "CUSTOM"]).default("MONTHLY"),
+  offerCode: z.string().trim().nullable().optional(),
+  intent: z
+    .enum(["NEW", "RENEW", "EXTEND", "UPGRADE", "DOWNGRADE"])
+    .default("NEW"),
 });
 
 export const markPaidBodySchema = z.object({
@@ -118,7 +133,9 @@ export const checkoutSubscriptionBodySchema = z.object({
   billingCycle: z.enum(["MONTHLY", "ANNUAL"]).default("MONTHLY"),
   offerCode: z.string().trim().nullable().optional(),
   invoiceId: mongoIdSchema.optional(),
-  intent: z.enum(["NEW", "RENEW", "EXTEND", "UPGRADE"]).default("NEW"),
+  intent: z
+    .enum(["NEW", "RENEW", "EXTEND", "UPGRADE", "DOWNGRADE"])
+    .default("NEW"),
 });
 
 export const verifySubscriptionPaymentBodySchema = z.object({
@@ -132,5 +149,7 @@ export const validateOfferBodySchema = z.object({
   posOutletCount: z.number().int().min(0).default(0),
   billingCycle: z.enum(["MONTHLY", "ANNUAL"]).default("MONTHLY"),
   offerCode: z.string().trim().optional(),
-  intent: z.enum(["NEW", "RENEW", "EXTEND", "UPGRADE"]).default("NEW"),
+  intent: z
+    .enum(["NEW", "RENEW", "EXTEND", "UPGRADE", "DOWNGRADE"])
+    .default("NEW"),
 });

@@ -30,6 +30,7 @@ export const PLAN_FEATURES = {
   ONLINE_ORDERING: "online_ordering",
   PAYMENT_INTEGRATIONS: "payment_integrations",
   STAFF_MANAGEMENT: "staff_management",
+  RECEPTIONIST_ACCESS: "receptionist_access",
 };
 
 export const FEATURE_KEYS = Object.values(PLAN_FEATURES);
@@ -70,6 +71,11 @@ export const FEATURE_CATALOG = [
         key: PLAN_FEATURES.BASIC_REPORTS,
         label: "Basic Reports",
         description: "Standard operational reports.",
+      },
+      {
+        key: PLAN_FEATURES.RECEPTIONIST_ACCESS,
+        label: "Receptionist Access",
+        description: "Front desk team and the receptionist app.",
       },
     ],
   },

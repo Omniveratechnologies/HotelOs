@@ -290,43 +290,73 @@ export async function getHotelEntitlements(hotelId) {
 
   if (!hotel) return null;
 
-  const [pmsPlan, posPlan, roomsUsed, outletsUsed, usersUsed, propertiesUsed] =
-    await Promise.all([
-      sub?.pmsPlanCode
-        ? SubscriptionPlan.findOne({ code: sub.pmsPlanCode }).lean()
-        : null,
-      sub?.posPlanCode
-        ? SubscriptionPlan.findOne({ code: sub.posPlanCode }).lean()
-        : null,
-      Room.countDocuments({ hotelId }),
-      // Count every outlet, including deactivated ones: otherwise hotels can
-      // bypass maxOutlets by creating inactive outlets and reactivating later.
-      Outlet.countDocuments({ hotelId }),
-      User.countDocuments({
-        hotelId,
-        isDeleted: { $ne: true },
-        role: { $in: [ROLES.SUB_ADMIN, ROLES.RECEPTIONIST, ROLES.KITCHEN] },
-      }),
-      hotel.ownerKey ? Hotel.countDocuments({ ownerKey: hotel.ownerKey }) : 1,
-    ]);
+  const [
+    pmsPlan,
+    posPlan,
+    roomsUsed,
+    outletsUsed,
+    usersUsed,
+    propertiesUsed,
+    owner,
+  ] = await Promise.all([
+    sub?.pmsPlanCode
+      ? SubscriptionPlan.findOne({ code: sub.pmsPlanCode }).lean()
+      : null,
+    sub?.posPlanCode
+      ? SubscriptionPlan.findOne({ code: sub.posPlanCode }).lean()
+      : null,
+    Room.countDocuments({ hotelId }),
+    // Count every outlet, including deactivated ones: otherwise hotels can
+    // bypass maxOutlets by creating inactive outlets and reactivating later.
+    Outlet.countDocuments({ hotelId }),
+    User.countDocuments({
+      hotelId,
+      isDeleted: { $ne: true },
+      role: { $in: [ROLES.SUB_ADMIN, ROLES.RECEPTIONIST, ROLES.KITCHEN] },
+    }),
+    hotel.ownerKey ? Hotel.countDocuments({ ownerKey: hotel.ownerKey }) : 1,
+    User.findOne({
+      role: ROLES.SUB_ADMIN,
+      isActive: true,
+      $or: [
+        { hotelId },
+        ...(hotel.ownerKey ? [{ ownerKey: hotel.ownerKey }] : []),
+      ],
+    })
+      .select("name email phone")
+      .lean(),
+  ]);
 
   const now = new Date();
   const endDate = sub?.endDate || hotel.subscriptionEndDate || null;
   let effectiveStatus =
     sub?.status || (hotel.status === "ACTIVE" ? "ACTIVE" : "SUSPENDED");
 
+  const graceDays = Math.max(
+    0,
+    Number(pmsPlan?.graceDays ?? posPlan?.graceDays ?? 0),
+  );
+  let graceEndsAt = null;
+  if (endDate) {
+    graceEndsAt = new Date(endDate);
+    graceEndsAt.setDate(graceEndsAt.getDate() + graceDays);
+  }
+
   if (
     (effectiveStatus === "ACTIVE" || effectiveStatus === "TRIAL") &&
     endDate &&
     new Date(endDate) < now
   ) {
-    effectiveStatus = "EXPIRED";
+    effectiveStatus = graceEndsAt && now < graceEndsAt ? "GRACE" : "EXPIRED";
   }
   if (hotel.status !== "ACTIVE" && effectiveStatus === "ACTIVE") {
     effectiveStatus = "SUSPENDED";
   }
 
-  const isActive = effectiveStatus === "ACTIVE" || effectiveStatus === "TRIAL";
+  const isActive = ["ACTIVE", "TRIAL", "GRACE"].includes(effectiveStatus);
+  const daysRemaining = endDate
+    ? Math.ceil((new Date(endDate).getTime() - now.getTime()) / 86_400_000)
+    : null;
 
   // Merge features from PMS + POS plans
   const featureSet = new Set([
@@ -378,6 +408,23 @@ export async function getHotelEntitlements(hotelId) {
     subscriptionId: sub ? String(sub._id) : null,
     status: effectiveStatus,
     isActive,
+    isInGrace: effectiveStatus === "GRACE",
+    expiringSoon:
+      daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 14,
+    daysRemaining,
+    graceDays,
+    graceEndsAt,
+    ownerContact: owner
+      ? {
+          name: owner.name || "Property owner",
+          email: owner.email || hotel.email,
+          phone: owner.phone || hotel.phone || "",
+        }
+      : {
+          name: "Property owner",
+          email: hotel.email,
+          phone: hotel.phone || "",
+        },
     activationMode: sub?.activationMode || "DIRECT_ADMIN",
     billingCycle: sub?.billingCycle || "MONTHLY",
     startDate: sub?.startDate || hotel.subscriptionStartDate || null,

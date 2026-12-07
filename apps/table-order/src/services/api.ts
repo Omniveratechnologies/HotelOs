@@ -100,7 +100,22 @@ export interface SessionData {
   expiresAt: string;
 }
 
+export interface PublicHotelSubscriptionStatus {
+  hotelId: string;
+  status: string;
+  isActive: boolean;
+  daysRemaining?: number;
+  expiringSoon?: boolean;
+  ownerContact?: { name?: string; email?: string; phone?: string } | null;
+}
+
 export const api = {
+  // Public subscription status (no session required)
+  fetchPublicSubscriptionStatus: (hotelId: string) =>
+    request<PublicHotelSubscriptionStatus>(
+      `/subscriptions/public-status/${encodeURIComponent(hotelId)}`,
+    ),
+
   // Session Authentication APIs
   createQrGuestSession: (payload: {
     hotelId: string;

@@ -11,6 +11,10 @@ import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
+  requireActiveSubscription,
+  requireFeature,
+} from "#/shared/middleware/subscription.middleware.js";
+import {
   createRoomTypeBodySchema,
   updateRoomTypeBodySchema,
   roomTypeIdParamsSchema,
@@ -19,7 +23,12 @@ import {
 const router = express.Router();
 
 // Read + manage — SUB_ADMIN + RECEPTIONIST
-router.use(authenticate, authorize("SUB_ADMIN", "RECEPTIONIST"));
+router.use(
+  authenticate,
+  authorize("SUB_ADMIN", "RECEPTIONIST"),
+  requireActiveSubscription(),
+  requireFeature("room_management"),
+);
 
 router.get("/", getRoomTypes);
 router.post("/", validate({ body: createRoomTypeBodySchema }), createRoomType);

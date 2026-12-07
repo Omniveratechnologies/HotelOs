@@ -165,12 +165,22 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I combine HotelOS PMS and HotelOS POS?",
     answer:
-      "Yes! For example, PMS Starter (₹4,999) + 1 POS Outlet (₹2,999) is ₹7,998/month; PMS Growth + 1 POS Outlet is ₹10,998/month; PMS Enterprise + 1 POS Outlet is ₹17,998/month.",
+      "Yes! For example, PMS Starter (₹4,999) + 1 POS Outlet (₹2,999) is ₹7,998/month; PMS Growth + 1 POS Outlet is ₹10,998/month; PMS Enterprise + 1 POS Outlet is ₹17,998/month. All totals exclude GST, which is added on the invoice at checkout.",
+  },
+  {
+    question: "Can I buy a HotelOS plan online without talking to sales?",
+    answer:
+      "Yes. All fixed-price HotelOS plans (PMS Starter, Growth, Enterprise and HotelOS POS) support self-serve checkout — choose your plans, add your property details and pay securely through Cashfree. Custom-priced Nexus packages with devices still require a sales conversation, so those CTAs go to Contact Us.",
   },
   {
     question: "Which payment gateways are supported?",
     answer:
-      "HotelOS subscription billing is powered securely by Cashfree Payment Gateway. For your own property's guest food orders and dining bills, you can configure either Cashfree or Razorpay in your property settings.",
+      "Self-serve subscription billing is processed securely by Cashfree Payment Gateway (UPI, cards, net banking and wallets). For your own property's guest food orders and dining bills, you can configure either Cashfree or Razorpay in your property settings.",
+  },
+  {
+    question: "Do HotelOS subscriptions renew automatically?",
+    answer:
+      "No. Self-serve checkout is prepaid via Cashfree and never auto-renews — we will not charge your card again. When your monthly or annual term ends, renew manually from your account. Each plan carries its own post-expiry grace days (standard HotelOS plans include 7 days; the exact count for your plan is shown in your plan details and invoice). During grace you can still access the system to renew without losing data; after that window, access pauses until renewal.",
   },
   {
     question: "What devices are included in Nexus packages?",

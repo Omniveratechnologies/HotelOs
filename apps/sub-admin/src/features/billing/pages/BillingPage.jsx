@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   AlertTriangle,
+  ArrowDownRight,
   CheckCircle2,
+  Clock3,
   CreditCard,
   Download,
   Loader2,
@@ -61,6 +63,25 @@ function UsageMeter({ label, used = 0, max }) {
   );
 }
 
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function daysLabel(days) {
+  if (typeof days !== "number") return "—";
+  if (days < 0)
+    return `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} ago`;
+  if (days === 0) return "today";
+  return `${days} day${days === 1 ? "" : "s"}`;
+}
+
 export default function BillingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -93,6 +114,11 @@ export default function BillingPage() {
     [availablePlans],
   );
 
+  const planLabel = (code) =>
+    [...pmsPlans, ...posPlans].find((p) => p.code === code)?.name ||
+    code ||
+    "—";
+
   // Plan Upgrade / Checkout state
   const [selectedPms, setSelectedPms] = useState("");
   const [selectedPos, setSelectedPos] = useState("");
@@ -103,6 +129,7 @@ export default function BillingPage() {
   const [checkoutError, setCheckoutError] = useState("");
   const [verifyBanner, setVerifyBanner] = useState("");
   const [intent, setIntent] = useState("NEW");
+  const [lockedFeature, setLockedFeature] = useState("");
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [lastAttempt, setLastAttempt] = useState(null);
   const [retryMessage, setRetryMessage] = useState("");
@@ -135,6 +162,15 @@ export default function BillingPage() {
     }
   }, [entitlements]);
 
+  // Sidebar upgrade links land here with the feature they want unlocked.
+  useEffect(() => {
+    const feature = searchParams.get("feature");
+    if (feature && searchParams.get("intent") === "UPGRADE") {
+      setLockedFeature(feature);
+      setIntent("UPGRADE");
+    }
+  }, [searchParams]);
+
   useEffect(() => {
     const ps = billingSettingsRes?.data?.paymentSettings;
     if (ps) {
@@ -162,6 +198,7 @@ export default function BillingPage() {
           ...(invoiceId ? { invoiceId } : {}),
         });
         setVerifyBanner("Subscription payment verified and plan activated!");
+        setIntent((current) => (current === "DOWNGRADE" ? "EXTEND" : current));
         queryClient.invalidateQueries({
           queryKey: queryKeys.subscriptions.all,
         });
@@ -217,6 +254,7 @@ export default function BillingPage() {
       setVerifyBanner("Payment successful! Your subscription is now active.");
       setCheckoutError("");
       setRetryMessage("");
+      setLastAttempt(null);
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
     }
     return verified;
@@ -287,6 +325,20 @@ export default function BillingPage() {
     },
   });
 
+  const cancelQueuedDowngradeMutation = useMutation({
+    mutationFn: () =>
+      subscriptionsApi.cancelQueuedDowngrade(entitlements?.hotelId),
+    onSuccess: () => {
+      setCheckoutError("");
+      queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
+    },
+    onError: (err) => {
+      setCheckoutError(
+        `Could not cancel the queued downgrade: ${err?.message || err}`,
+      );
+    },
+  });
+
   const handleDownloadPdf = async (invoiceId, invoiceNumber) => {
     try {
       const blob =
@@ -314,17 +366,91 @@ export default function BillingPage() {
   const subStatus = entitlements?.status;
   const isPendingPayment = subStatus === "PENDING_PAYMENT";
   const isActivePlan = subStatus === "ACTIVE" || subStatus === "TRIAL";
+  const isInGrace = Boolean(entitlements?.isInGrace) || subStatus === "GRACE";
+  const daysRemaining = entitlements?.daysRemaining;
+  const graceEndsAt = entitlements?.graceEndsAt;
+  const queuedPlan = entitlements?.queuedPlan;
+  const needsAttention = ["EXPIRED", "SUSPENDED", "CANCELLED"].includes(
+    subStatus,
+  );
+  const isCountdown =
+    !isPendingPayment &&
+    !needsAttention &&
+    (isInGrace ||
+      entitlements?.expiringSoon === true ||
+      (typeof daysRemaining === "number" &&
+        daysRemaining >= 0 &&
+        daysRemaining <= 14));
+
+  const checkoutPayload = {
+    pmsPlanCode: selectedPms || null,
+    posPlanCode: selectedPos || null,
+    posOutletCount: selectedPos ? Number(posOutlets || 1) : 0,
+    billingCycle,
+    offerCode: offerCode.trim() || null,
+    intent,
+  };
+
+  const handleCheckout = () => {
+    if (intent === "DOWNGRADE") {
+      const confirmed = window.confirm(
+        "Confirm Downgrade plan:\n\n" +
+          "• Starts at the end of your current paid period.\n" +
+          "• No refund or credit for unused time.\n" +
+          "• Your current features stay until then.\n\n" +
+          "Continue to payment?",
+      );
+      if (!confirmed) return;
+    }
+    launchCashfreeCheckout(checkoutPayload);
+  };
+
+  const handleRenew = () => {
+    setIntent(isPendingPayment ? "NEW" : "RENEW");
+    setCheckoutError("");
+    document
+      .getElementById(
+        isPendingPayment && pendingInvoice
+          ? "pending-invoice"
+          : "subscription-checkout",
+      )
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const heading = isPendingPayment
+    ? "Complete Your Subscription Payment"
+    : needsAttention
+      ? `Renew Your Subscription (${subStatus})`
+      : isInGrace
+        ? "Subscription in Grace Period"
+        : "Subscription, Billing & Payment Gateways";
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Subscription, Billing & Payment Gateways
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-900">{heading}</h1>
         <p className="text-sm text-slate-500">
-          Manage your HotelOS subscription plan via Cashfree, download GST
-          invoices, and configure guest payment gateways.
+          {needsAttention || isPendingPayment
+            ? "Your property needs attention. Renewal and billing stay available here while other modules are paused."
+            : "Manage your HotelOS subscription plan via Cashfree, download GST invoices, and configure guest payment gateways."}
         </p>
+        {subStatus && (
+          <p className="mt-1 text-xs font-medium text-slate-500">
+            Status:{" "}
+            <span className="font-semibold text-slate-700">{subStatus}</span>
+            {typeof daysRemaining === "number" && (
+              <span>
+                {" • "}
+                {daysRemaining >= 0
+                  ? `${daysLabel(daysRemaining)} remaining`
+                  : `Expired ${daysLabel(daysRemaining)}`}
+              </span>
+            )}
+            {isInGrace && graceEndsAt && (
+              <span> • Grace until {formatDate(graceEndsAt)}</span>
+            )}
+          </p>
+        )}
       </div>
 
       {verifyBanner && (
@@ -356,9 +482,99 @@ export default function BillingPage() {
         </div>
       )}
 
+      {/* 14-day countdown / grace / expired status banner */}
+      {(isCountdown || needsAttention || isPendingPayment) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
+        >
+          <div className="space-y-1 text-sm text-amber-900">
+            <div className="flex items-center gap-2 font-bold">
+              <Clock3 size={17} />
+              {isPendingPayment
+                ? "Payment pending — finish checkout to restore full access"
+                : needsAttention
+                  ? `Subscription ${String(subStatus).toLowerCase()} — renew to restore access`
+                  : isInGrace
+                    ? "Grace period active — renew to avoid losing access"
+                    : "Your subscription expires soon"}
+            </div>
+            <div className="text-xs font-medium text-amber-800">
+              {isInGrace && graceEndsAt ? (
+                <>Grace access ends {formatDate(graceEndsAt)}. </>
+              ) : null}
+              {typeof daysRemaining === "number" && (
+                <>
+                  {daysRemaining >= 0
+                    ? `${daysLabel(daysRemaining)} remaining in your current term. `
+                    : `Your term ended ${daysLabel(daysRemaining)}. `}
+                </>
+              )}
+              {entitlements?.ownerContact?.email
+                ? `Questions? Contact ${entitlements.ownerContact.name || "the owner"} at ${entitlements.ownerContact.email}.`
+                : "Only Billing remains available until renewal."}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleRenew}
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+          >
+            <CreditCard size={16} /> Renew now
+          </button>
+        </div>
+      )}
+
+      {/* Queued downgrade details */}
+      {queuedPlan && (
+        <div className="space-y-2 rounded-2xl border border-violet-200 bg-violet-50 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-violet-900">
+              <ArrowDownRight size={17} /> Downgrade queued
+            </h2>
+            {entitlements?.hotelId && (
+              <button
+                type="button"
+                disabled={cancelQueuedDowngradeMutation.isPending}
+                onClick={() => cancelQueuedDowngradeMutation.mutate()}
+                className="rounded-lg border border-violet-300 px-3 py-1 text-xs font-semibold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
+              >
+                {cancelQueuedDowngradeMutation.isPending
+                  ? "Cancelling…"
+                  : "Cancel queued downgrade"}
+              </button>
+            )}
+          </div>
+          <p className="text-xs leading-relaxed text-violet-800">
+            Your downgrade to{" "}
+            <strong>
+              {[
+                planLabel(queuedPlan.pmsPlanCode),
+                planLabel(queuedPlan.posPlanCode),
+              ]
+                .filter((name) => name && name !== "—")
+                .join(" + ") || "the selected plan"}
+            </strong>{" "}
+            starts at the end of your current paid period (
+            {formatDate(queuedPlan.effectiveFrom)}). Your current features stay
+            active until then.
+          </p>
+          <p className="text-[11px] text-violet-700">
+            {queuedPlan.billingCycle} billing
+            {Number(queuedPlan.posOutletCount) > 0
+              ? ` • ${queuedPlan.posOutletCount} POS outlet(s)`
+              : ""}
+            {queuedPlan.invoiceId ? ` • Invoice ${queuedPlan.invoiceId}` : ""}
+          </p>
+        </div>
+      )}
+
       {/* Pending Invoice Callout */}
       {pendingInvoice && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5">
+        <div
+          id="pending-invoice"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
+        >
           <div>
             <div className="text-sm font-bold text-amber-900">
               Pending Subscription Invoice: {pendingInvoice.invoiceNumber}
@@ -371,9 +587,14 @@ export default function BillingPage() {
           </div>
           <button
             type="button"
-            onClick={() =>
-              launchCashfreeCheckout({ invoiceId: pendingInvoice._id })
-            }
+            onClick={() => {
+              // Reuse the existing attempt instead of creating another invoice.
+              if (lastAttempt?.invoiceId === pendingInvoice._id) {
+                verifyExistingPayment(lastAttempt);
+              } else {
+                launchCashfreeCheckout({ invoiceId: pendingInvoice._id });
+              }
+            }}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
           >
             <CreditCard size={16} /> Complete Payment via Cashfree
@@ -405,8 +626,22 @@ export default function BillingPage() {
                 ? "Nexus (With Devices)"
                 : "HotelOS (Without Devices)"}
               {entitlements?.endDate &&
-                ` • Valid until ${new Date(entitlements.endDate).toLocaleDateString("en-IN")}`}
+                ` • Valid until ${formatDate(entitlements.endDate)}`}
             </p>
+            {(typeof daysRemaining === "number" || isInGrace) && (
+              <p className="mt-1 text-xs font-medium text-slate-500">
+                {typeof daysRemaining === "number" && (
+                  <span>
+                    {daysRemaining >= 0
+                      ? `${daysLabel(daysRemaining)} remaining`
+                      : `Expired ${daysLabel(daysRemaining)}`}
+                  </span>
+                )}
+                {isInGrace && graceEndsAt && (
+                  <span> • Grace access until {formatDate(graceEndsAt)}</span>
+                )}
+              </p>
+            )}
           </div>
         </div>
 
@@ -429,14 +664,26 @@ export default function BillingPage() {
         </div>
       </div>
 
-      {/* Extend / Upgrade / Renew (Cashfree Checkout) */}
-      {!isPendingPayment && (
-        <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      {/* Extend / Upgrade / Downgrade / Renew (Cashfree Checkout) */}
+      {(!isPendingPayment || !pendingInvoice) && (
+        <div
+          id="subscription-checkout"
+          className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          {lockedFeature && (
+            <p className="rounded-lg bg-sky-50 p-3 text-xs text-sky-800">
+              Unlock <strong>{lockedFeature.replaceAll("_", " ")}</strong>:
+              included in higher HotelOS plans and all Nexus plans. Choose an
+              upgraded plan below to enable it.
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Sparkles size={18} className="text-emerald-700" />
               <h2 className="text-lg font-bold text-slate-900">
-                {isActivePlan ? "Extend or Upgrade Plan" : "Renew Subscription"}{" "}
+                {isActivePlan
+                  ? "Extend, Upgrade or Downgrade Plan"
+                  : "Renew Subscription"}{" "}
                 (Cashfree Checkout)
               </h2>
             </div>
@@ -468,6 +715,27 @@ export default function BillingPage() {
                 >
                   Upgrade plan
                 </button>
+                <button
+                  type="button"
+                  disabled={Boolean(queuedPlan)}
+                  title={
+                    queuedPlan
+                      ? "Only one downgrade can be queued at a time"
+                      : "Move to a cheaper plan at your current expiry"
+                  }
+                  onClick={() => {
+                    setIntent("DOWNGRADE");
+                    setSelectedPms(entitlements?.pmsPlan?.code || "");
+                    setSelectedPos(entitlements?.posPlan?.code || "");
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                    intent === "DOWNGRADE"
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600"
+                  }`}
+                >
+                  Downgrade plan
+                </button>
               </div>
             )}
           </div>
@@ -485,6 +753,18 @@ export default function BillingPage() {
             <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
               Upgrading starts immediately. Credit for the unused part of your
               current period is applied before GST.
+            </p>
+          )}
+          {intent === "DOWNGRADE" && isActivePlan && (
+            <p className="space-y-1 rounded-lg bg-violet-50 p-3 text-xs text-violet-800">
+              <span className="block font-semibold">Downgrade plan</span>
+              <span className="block">
+                Your cheaper plan starts at the end of your current paid period
+                ({formatDate(entitlements?.endDate)}). There is no refund or
+                credit for unused time, and your current features stay until
+                then. Only cheaper plans can be selected, and only one downgrade
+                can be queued at a time.
+              </span>
             </p>
           )}
 
@@ -579,16 +859,7 @@ export default function BillingPage() {
             <button
               type="button"
               disabled={checkoutBusy}
-              onClick={() =>
-                launchCashfreeCheckout({
-                  pmsPlanCode: selectedPms || null,
-                  posPlanCode: selectedPos || null,
-                  posOutletCount: selectedPos ? Number(posOutlets || 1) : 0,
-                  billingCycle,
-                  offerCode: offerCode.trim() || null,
-                  intent,
-                })
-              }
+              onClick={handleCheckout}
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
             >
               <CreditCard size={16} />
@@ -598,7 +869,9 @@ export default function BillingPage() {
                   ? "Pay to Extend"
                   : intent === "UPGRADE"
                     ? "Pay to Upgrade"
-                    : "Pay with Cashfree"}
+                    : intent === "DOWNGRADE"
+                      ? "Pay to Downgrade"
+                      : "Pay with Cashfree"}
             </button>
           </div>
 
@@ -801,9 +1074,13 @@ export default function BillingPage() {
                       {inv.status === "PENDING" && (
                         <button
                           type="button"
-                          onClick={() =>
-                            launchCashfreeCheckout({ invoiceId: inv._id })
-                          }
+                          onClick={() => {
+                            if (lastAttempt?.invoiceId === inv._id) {
+                              verifyExistingPayment(lastAttempt);
+                            } else {
+                              launchCashfreeCheckout({ invoiceId: inv._id });
+                            }
+                          }}
                           className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
                         >
                           Pay Now

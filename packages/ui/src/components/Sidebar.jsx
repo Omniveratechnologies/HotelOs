@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { cn } from "@hotelos/utils";
 import { useEffect, useRef, useState } from "react";
 import { useSidebarStore } from "@hotelos/stores";
@@ -18,6 +18,8 @@ import { useSidebarStore } from "@hotelos/stores";
  * @property {SidebarItem[]} [subMenu] - Nested items in an expandable group.
  * @property {boolean} [defaultOpen] - Start the `subMenu` group expanded
  *   (uncontrolled; the checkbox keeps its own state afterwards).
+ * @property {boolean} [locked] - Render as a locked item with an upgrade action.
+ * @property {string} [lockLabel] - Tooltip explaining how to unlock the item.
  */
 
 /**
@@ -167,7 +169,7 @@ export function Sidebar({
           }
         }}
         className={cn(
-          "pointer-events-none fixed inset-y-0 left-0 z-50 flex h-full w-full justify-start transition-[width,transform] duration-300 ease-in-out lg:pointer-events-auto lg:sticky lg:top-0 lg:z-10 lg:block lg:h-screen lg:shrink-0",
+          "pointer-events-none fixed inset-y-0 left-0 z-50 flex h-full w-full justify-start transition-[width,transform] duration-300 ease-in-out lg:pointer-events-auto lg:fixed lg:z-10 lg:block lg:h-screen lg:shrink-0",
           isOpen ? "translate-x-0 lg:w-56" : "-translate-x-full lg:w-16",
           "lg:translate-x-0",
           className,
@@ -361,6 +363,7 @@ export function SidebarItem({
   onNavigate,
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const to = item.path ?? item.url;
   const end = item.end ?? to === "/";
 
@@ -667,7 +670,49 @@ export function SidebarItem({
         </>
       ) : (
         <>
-          {to ? (
+          {item.locked ? (
+            <button
+              type="button"
+              title={item.lockLabel || "Upgrade to unlock"}
+              aria-label={`${item.label} — locked`}
+              onClick={(event) => {
+                onNavigate?.();
+                if (item.onClick) item.onClick(event);
+                else if (to) navigate(to);
+              }}
+              className={cn(
+                itemClassName(() => false),
+                "cursor-pointer opacity-55 hover:opacity-100",
+              )}
+            >
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                {item.icon}
+              </span>
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap",
+                  !isOpen
+                    ? "lg:pointer-events-none lg:hidden lg:max-w-0 lg:opacity-0"
+                    : "lg:max-w-[160px] lg:opacity-100",
+                )}
+              >
+                <span className="block min-w-0 flex-1 truncate text-left">
+                  {item.label}
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="10" width="16" height="10" rx="2" />
+                  <path d="M8 10V7a4 4 0 018 0v3" />
+                </svg>
+              </div>
+            </button>
+          ) : to ? (
             <NavLink
               to={to}
               end={end}

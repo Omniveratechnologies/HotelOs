@@ -45,7 +45,7 @@ const subscriptionInvoiceSchema = new mongoose.Schema(
     offerRedeemed: { type: Boolean, default: false },
     intent: {
       type: String,
-      enum: ["NEW", "RENEW", "EXTEND", "UPGRADE"],
+      enum: ["NEW", "RENEW", "EXTEND", "UPGRADE", "DOWNGRADE"],
       default: "NEW",
     },
     creditAmount: { type: Number, default: 0 },

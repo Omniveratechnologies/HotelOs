@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import { Icon } from "@/components/ui/MarketingIcons";
-import { ROUTES } from "@/data/siteContent";
+import { ROUTES, checkoutPlanUrl } from "@/data/siteContent";
 import { THEMES } from "@/data/themes";
 
 const t = THEMES.gold;
@@ -34,17 +34,17 @@ export default function GrowthBanner({ backgroundSrc }: GrowthBannerProps) {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href={ROUTES.requestDemo}
-                className={`inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors ${t.solidButton}`}
+                href={ROUTES.pricing}
+                className={`focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${t.solidButton}`}
               >
-                Request a Demo
+                See Plans
                 <Icon name="arrowRight" className="h-4 w-4" />
               </Link>
               <Link
-                href={ROUTES.requestDemo}
-                className="inline-flex items-center rounded-lg border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                href={checkoutPlanUrl("HOTELOS_PMS_STARTER")}
+                className="focus-visible:ring-offset-brand-950 inline-flex items-center rounded-lg border border-white/40 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:outline-none"
               >
-                Contact Sales
+                Buy Now
               </Link>
             </div>
           </div>

@@ -13,6 +13,7 @@ import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
   checkResourceLimit,
   requireActiveSubscription,
+  requireFeature,
 } from "#/shared/middleware/subscription.middleware.js";
 import {
   createRoomBodySchema,
@@ -28,6 +29,7 @@ router.use(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
   requireActiveSubscription(),
+  requireFeature("room_management"),
 );
 
 router.get("/", validate({ query: getRoomsQuerySchema }), getRooms);

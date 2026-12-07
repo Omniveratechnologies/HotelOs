@@ -4,6 +4,7 @@ import { registerAllModels } from "#/config/models.js";
 import { redisConnection } from "#/config/redis.js";
 import { reconcileCheckInReminders } from "#/modules/check-ins/queues/checkInEmail.queue.js";
 import { initCheckInReminderWorker } from "./email/checkInReminder.worker.js";
+import { initSubscriptionExpiryWorker } from "./subscription/subscriptionExpiry.worker.js";
 import logger from "#/utils/logger.js";
 
 /**
@@ -29,6 +30,10 @@ async function startWorkerService() {
   // Register check-in email worker
   const checkInWorker = initCheckInReminderWorker();
   activeWorkers.push(checkInWorker);
+
+  // Marks subscriptions as GRACE/EXPIRED, applies queued downgrades and mails owners.
+  const subscriptionExpiryWorker = initSubscriptionExpiryWorker();
+  activeWorkers.push(subscriptionExpiryWorker);
 
   // NOTE: Future email/background workers can be registered here:
   // e.g.:

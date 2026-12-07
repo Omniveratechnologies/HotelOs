@@ -7,7 +7,7 @@ import { PLAN_FEATURES } from "../constants/planFeatures.js";
 
 export { PLAN_FEATURES };
 
-export const DEFAULT_SUBSCRIPTION_PLANS = [
+const DEFAULT_PLAN_DEFINITIONS = [
   {
     code: "HOTELOS_PMS_STARTER",
     name: "HotelOS PMS – Starter",
@@ -32,6 +32,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       PLAN_FEATURES.GUEST_CRM,
       PLAN_FEATURES.PMS_BILLING,
       PLAN_FEATURES.BASIC_REPORTS,
+      PLAN_FEATURES.RECEPTIONIST_ACCESS,
     ],
     includedHighlights: [
       "Reservations & Booking Management",
@@ -80,6 +81,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       PLAN_FEATURES.ADVANCED_REPORTS,
       PLAN_FEATURES.RBAC_MULTI_USER,
       PLAN_FEATURES.STAFF_MANAGEMENT,
+      PLAN_FEATURES.RECEPTIONIST_ACCESS,
     ],
     includedHighlights: [
       "All Starter Plan Features",
@@ -134,6 +136,7 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       PLAN_FEATURES.DEDICATED_ACCOUNT_MANAGER,
       PLAN_FEATURES.PRIORITY_SLA,
       PLAN_FEATURES.STAFF_MANAGEMENT,
+      PLAN_FEATURES.RECEPTIONIST_ACCESS,
     ],
     includedHighlights: [
       "All Growth Plan Features",
@@ -175,8 +178,6 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       PLAN_FEATURES.POS_BILLING_ORDERS,
       PLAN_FEATURES.MENU_MANAGEMENT,
       PLAN_FEATURES.TABLE_KOT,
-      PLAN_FEATURES.INVENTORY,
-      PLAN_FEATURES.GUEST_CRM,
       PLAN_FEATURES.BASIC_REPORTS,
       PLAN_FEATURES.ADVANCED_REPORTS,
       PLAN_FEATURES.ONLINE_ORDERING,
@@ -188,8 +189,6 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       "Billing & Orders (Dine-in, Takeaway, Delivery)",
       "Menu Management",
       "Table Management & KOT",
-      "Inventory Management",
-      "Customer Management",
       "Reports & Analytics",
       "Online Ordering & Payment Integrations",
       "Staff Management & 24/7 Support",
@@ -281,6 +280,12 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
       PLAN_FEATURES.CUSTOM_INTEGRATIONS,
       PLAN_FEATURES.DEDICATED_ACCOUNT_MANAGER,
       PLAN_FEATURES.PRIORITY_SLA,
+      // Nexus includes the full front-desk/guest experience alongside POS.
+      PLAN_FEATURES.RESERVATIONS,
+      PLAN_FEATURES.CHECKIN_OUT,
+      PLAN_FEATURES.ROOM_MANAGEMENT,
+      PLAN_FEATURES.PMS_BILLING,
+      PLAN_FEATURES.RECEPTIONIST_ACCESS,
     ],
     includedHighlights: [
       "Customized Restaurant POS Solution",
@@ -299,6 +304,13 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
     sortOrder: 6,
   },
 ];
+
+export const DEFAULT_SUBSCRIPTION_PLANS = DEFAULT_PLAN_DEFINITIONS.map(
+  (plan) => ({
+    ...plan,
+    graceDays: plan.family === "HOTELOS" ? 7 : 0,
+  }),
+);
 
 /**
  * Idempotently seed canonical plans if they don't exist yet.

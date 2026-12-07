@@ -2,9 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Sparkles, Utensils } from "lucide-react";
-import { ROUTES } from "@/data/siteContent";
+import {
+  Check,
+  LockKeyhole,
+  Receipt,
+  ShieldCheck,
+  Sparkles,
+  Utensils,
+} from "lucide-react";
+import { checkoutPlanUrl } from "@/data/siteContent";
 import { PMS_TIERS, POS_FEATURES } from "../_data/pricingData";
+
+const POS_PLAN_CODE = "HOTELOS_POS";
+
+/** A zero-price plan is negotiated, not free — never advertise it as ₹0. */
+function priceLabel(value: number) {
+  return Number(value) <= 0
+    ? "Contact sales"
+    : `₹${value.toLocaleString("en-IN")}`;
+}
 
 export default function PricingCatalogClient() {
   const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "ANNUAL">(
@@ -99,7 +115,7 @@ export default function PricingCatalogClient() {
           <button
             type="button"
             onClick={() => setBillingCycle("MONTHLY")}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+            className={`focus-visible:ring-primary-500 rounded-full px-4 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
               billingCycle === "MONTHLY"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600"
@@ -110,7 +126,7 @@ export default function PricingCatalogClient() {
           <button
             type="button"
             onClick={() => setBillingCycle("ANNUAL")}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+            className={`focus-visible:ring-primary-500 rounded-full px-4 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
               billingCycle === "ANNUAL"
                 ? "bg-slate-900 text-white shadow-xs"
                 : "text-slate-600"
@@ -169,12 +185,14 @@ export default function PricingCatalogClient() {
 
                 <div className="mt-4">
                   <span className="text-3xl font-extrabold text-slate-900">
-                    ₹{displayPrice}
+                    {Number(monthly) <= 0
+                      ? "Contact sales"
+                      : `₹${displayPrice}`}
                   </span>
                   <span className="text-sm text-slate-500">
                     {billingCycle === "ANNUAL" ? " / year" : " / month"}
                   </span>
-                  {billingCycle === "ANNUAL" && (
+                  {billingCycle === "ANNUAL" && Number(monthly) > 0 && (
                     <div className="mt-1 text-xs font-semibold text-emerald-700">
                       {discount}% annual savings applied (₹
                       {monthly.toLocaleString("en-IN")}/mo regular)
@@ -197,8 +215,8 @@ export default function PricingCatalogClient() {
 
               <div className="mt-6">
                 <Link
-                  href={`${ROUTES.requestDemo}?plan=${tier.code}`}
-                  className="block w-full rounded-xl bg-slate-900 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800"
+                  href={`/checkout?plan=${tier.code}&cycle=${billingCycle}`}
+                  className="focus-visible:ring-primary-500 block w-full rounded-xl bg-slate-900 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   Get Started
                 </Link>
@@ -207,6 +225,23 @@ export default function PricingCatalogClient() {
           );
         })}
       </div>
+
+      {/* Compact reassurance next to the plan CTAs. */}
+      <ul className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+        <li className="flex items-center gap-2">
+          <LockKeyhole size={14} className="text-emerald-700" /> Cashfree secure
+          payment
+        </li>
+        <li className="flex items-center gap-2">
+          <Receipt size={14} className="text-emerald-700" /> GST invoice
+        </li>
+        <li className="flex items-center gap-2">
+          <ShieldCheck size={14} className="text-emerald-700" /> No auto-renew
+        </li>
+        <li className="flex items-center gap-2">
+          <Check size={14} className="text-emerald-700" /> Per-plan grace period
+        </li>
+      </ul>
 
       {/* HotelOS POS + Combined Calculator */}
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -220,10 +255,12 @@ export default function PricingCatalogClient() {
             </span>
           </div>
           <div className="mt-3 text-3xl font-extrabold text-slate-900">
-            ₹{posMonthlyPrice.toLocaleString("en-IN")}{" "}
-            <span className="text-sm font-normal text-slate-600">
-              / outlet / month
-            </span>
+            {priceLabel(posMonthlyPrice)}{" "}
+            {Number(posMonthlyPrice) > 0 && (
+              <span className="text-sm font-normal text-slate-600">
+                / outlet / month
+              </span>
+            )}
           </div>
           <p className="mt-1 text-xs text-slate-600">
             Complete software-based POS for restaurants, cafés and food-service
@@ -237,6 +274,13 @@ export default function PricingCatalogClient() {
               </li>
             ))}
           </ul>
+
+          <Link
+            href={checkoutPlanUrl(POS_PLAN_CODE, billingCycle)}
+            className="focus-visible:ring-primary-500 mt-5 block w-full rounded-xl bg-slate-900 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Get Started
+          </Link>
         </div>
 
         {/* Hotel + Restaurant Combined Estimator */}
@@ -261,7 +305,7 @@ export default function PricingCatalogClient() {
                 <select
                   value={selectedPmsCode}
                   onChange={(e) => setSelectedPmsCode(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  className="focus-visible:ring-primary-500 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   {PMS_TIERS.map((t) => (
                     <option key={t.code} value={t.code}>
@@ -281,12 +325,14 @@ export default function PricingCatalogClient() {
                 <input
                   type="number"
                   min={1}
-                  max={20}
+                  max={50}
                   value={posOutlets}
                   onChange={(e) =>
-                    setPosOutlets(Math.max(1, Number(e.target.value)))
+                    setPosOutlets(
+                      Math.max(1, Math.min(50, Number(e.target.value) || 1)),
+                    )
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  className="focus-visible:ring-primary-500 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 />
               </div>
             </div>
@@ -310,8 +356,8 @@ export default function PricingCatalogClient() {
               </div>
             </div>
             <Link
-              href={`${ROUTES.requestDemo}?plan=${selectedPms.code}+HOTELOS_POS`}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              href={`/checkout?plan=${selectedPms.code},${POS_PLAN_CODE}&cycle=${billingCycle}`}
+              className="focus-visible:ring-primary-500 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Get Combined Plan
             </Link>

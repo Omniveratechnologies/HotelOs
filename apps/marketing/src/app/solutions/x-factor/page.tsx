@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import CtaBanner from "@/components/marketing/CtaBanner";
 import FeatureStrip from "@/components/marketing/FeatureStrip";
 import LogoCarousel from "@/components/marketing/LogoCarousel";
-import ProductHero from "@/components/marketing/ProductHero";
+import ProductHeroWithVideo from "@/components/marketing/ProductHeroWithVideo";
 import SectionHeading from "@/components/marketing/SectionHeading";
-import { ROUTES } from "@/data/siteContent";
+import { ROUTES, purposeUrl } from "@/data/siteContent";
 import useSiteImages from "@/hooks/useSiteImages";
 import BenefitGrid from "./_components/BenefitGrid";
 import EcosystemBand from "./_components/EcosystemBand";
@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: "HotelOS X Factor - Complete Digital Ordering & Hospitality Suite",
   description:
     "Two powerful solutions under X Factor: Nexus POS for Restaurants and Nexus PMS for Hotels.",
+  alternates: { canonical: ROUTES.xFactor },
 };
 
 export default function XFactorPage() {
@@ -28,7 +29,8 @@ export default function XFactorPage() {
 
   return (
     <>
-      <ProductHero
+      <ProductHeroWithVideo
+        videoSlot="fallback"
         theme="rose"
         eyebrow={{
           icon: "xMark",
@@ -41,7 +43,7 @@ export default function XFactorPage() {
           "to Your Business.",
         ]}
         description="Two powerful solutions under X Factor — Nexus POS for Restaurants & Nexus PMS for Hotels. Seamless operations, higher revenue and better guest experiences."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "Request a Demo", to: purposeUrl("NEXUS_QUOTE") }}
         checks={[
           "All-in-One Platform",
           "Easy to Use",
@@ -138,8 +140,8 @@ export default function XFactorPage() {
           { text: "X Factor", accent: true },
         ]}
         description="Get a personalized demo and see how Nexus POS & Nexus PMS can help you grow."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
-        secondaryCta={{ label: "Contact Sales", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "Request a Demo", to: purposeUrl("NEXUS_QUOTE") }}
+        secondaryCta={{ label: "Contact Sales", to: purposeUrl("NEXUS_QUOTE") }}
         sideImage={{ src: images.ctaDevices, label: "Kiosk and tablet" }}
         backgroundSrc={images.ctaBackground}
         backgroundLabel="Restaurant background"

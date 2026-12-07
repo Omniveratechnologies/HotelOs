@@ -16,6 +16,14 @@ const { FEATURE_KEYS, FEATURE_CATALOG } =
   await import("./constants/planFeatures.js");
 const { preparePaymentSettingsForSave, sanitizePaymentSettingsForClient } =
   await import("#/modules/billing/services/paymentGateway.service.js");
+const { onboardingCheckoutBodySchema, onboardingQuoteBodySchema } =
+  await import("#/modules/onboarding/schemas.js");
+const { publicCheckout } =
+  await import("#/modules/onboarding/services/onboarding.service.js");
+const { ONBOARDING_REASON, ONBOARDING_STATUS } =
+  await import("#/modules/onboarding/constants.js");
+const { onlySuppliedFields } =
+  await import("./controllers/subscription.controller.js");
 
 test("DEFAULT_SUBSCRIPTION_PLANS matches rate card prices and limits", () => {
   const byCode = Object.fromEntries(
@@ -45,6 +53,30 @@ test("DEFAULT_SUBSCRIPTION_PLANS matches rate card prices and limits", () => {
   assert.equal(byCode.NEXUS_POS.devicesIncluded, true);
 });
 
+test("POS-only plan excludes front-desk capabilities and Nexus includes them", () => {
+  const byCode = Object.fromEntries(
+    DEFAULT_SUBSCRIPTION_PLANS.map((p) => [p.code, p]),
+  );
+  const excluded = [
+    "receptionist_access",
+    "reservations",
+    "guest_crm",
+    "inventory",
+    "room_management",
+  ];
+  for (const key of excluded) {
+    assert.equal(byCode.HOTELOS_POS.features.includes(key), false, key);
+  }
+  for (const key of excluded) {
+    assert.equal(byCode.NEXUS_POS.features.includes(key), true, key);
+    assert.equal(byCode.NEXUS_PMS.features.includes(key), true, key);
+  }
+  assert.equal(
+    byCode.HOTELOS_PMS_STARTER.features.includes("receptionist_access"),
+    true,
+  );
+});
+
 test("feature catalog covers every canonical key and plan schemas reject unknown keys", () => {
   const catalogKeys = FEATURE_CATALOG.flatMap((group) =>
     group.features.map((feature) => feature.key),
@@ -70,6 +102,92 @@ test("feature catalog covers every canonical key and plan schemas reject unknown
     });
     assert.equal(result.success, false, `${invalid} should be rejected`);
   }
+});
+
+test("onboarding schemas enforce strong passwords, terms and HOTELOS cart shape", () => {
+  const property = {
+    businessType: "HOTEL",
+    name: "Test Property",
+    email: "property@example.com",
+    plans: [{ planCode: "HOTELOS_PMS_STARTER", outletCount: 1 }],
+  };
+  const base = {
+    billingCycle: "MONTHLY",
+    properties: [property],
+  };
+  assert.equal(onboardingQuoteBodySchema.safeParse(base).success, true);
+
+  const checkout = {
+    ...base,
+    owner: {
+      name: "Owner",
+      email: "owner@example.com",
+      username: "owner.test",
+      password: "StrongPass123!",
+      confirmPassword: "StrongPass123!",
+    },
+    acceptTerms: true,
+  };
+  assert.equal(onboardingCheckoutBodySchema.safeParse(checkout).success, true);
+
+  assert.equal(
+    onboardingCheckoutBodySchema.safeParse({
+      ...checkout,
+      acceptTerms: false,
+    }).success,
+    false,
+  );
+  assert.equal(
+    onboardingCheckoutBodySchema.safeParse({
+      ...checkout,
+      owner: { ...checkout.owner, password: "weak", confirmPassword: "weak" },
+    }).success,
+    false,
+  );
+  assert.equal(
+    onboardingCheckoutBodySchema.safeParse({
+      ...checkout,
+      owner: { ...checkout.owner, confirmPassword: "Different123!" },
+    }).success,
+    false,
+  );
+  assert.equal(
+    onboardingQuoteBodySchema.safeParse({
+      ...base,
+      properties: [{ ...property, plans: [] }],
+    }).success,
+    false,
+  );
+});
+
+test("checkout status becomes EXPIRED dynamically when its session has lapsed", () => {
+  const record = {
+    token: "a".repeat(64),
+    status: ONBOARDING_STATUS.PENDING,
+    reason: "",
+    expiresAt: new Date(Date.now() - 1000),
+    billingCycle: "MONTHLY",
+    offerCode: null,
+    owner: { name: "Owner", email: "owner@example.com", username: "owner" },
+    properties: [],
+    quote: {},
+    attempts: 1,
+    lastGatewayStatus: null,
+  };
+  const view = publicCheckout(record);
+  assert.equal(view.status, ONBOARDING_STATUS.EXPIRED);
+  assert.equal(view.reason, ONBOARDING_REASON.EXPIRED);
+});
+
+test("partial plan updates never persist Zod defaults for omitted fields", () => {
+  const validated = {
+    monthlyPrice: 0, // Zod default applied because the key was absent
+    annualDiscountPercent: 0,
+    features: [],
+    graceDays: 7,
+  };
+  const raw = { graceDays: 7 };
+  assert.deepEqual(onlySuppliedFields(validated, raw), { graceDays: 7 });
 });
 
 test("verifyCashfreeWebhookSignature validates HMAC-SHA256 base64 signature", () => {

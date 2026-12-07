@@ -53,6 +53,27 @@ export const authenticate = async (req, res, next) => {
 
     req.user = user;
 
+    // Multi-property owners use a scoped JWT. The token's hotelId is the
+    // active property for this request and must still be in the owner's
+    // allow-list; a stale or forged scope is rejected here, centrally.
+    if (
+      user.role === "SUB_ADMIN" &&
+      Array.isArray(user.allowedHotelIds) &&
+      user.allowedHotelIds.length > 0
+    ) {
+      const allowed = new Set(user.allowedHotelIds.map(String));
+      const scopedHotelId = decoded.hotelId || String(user.hotelId || "");
+      if (!allowed.has(String(scopedHotelId))) {
+        return res.status(403).json({
+          success: false,
+          code: "HOTEL_SCOPE_FORBIDDEN",
+          message: "This account is not authorized for the selected property.",
+        });
+      }
+      user.hotelId = scopedHotelId;
+      req.activeHotelId = scopedHotelId;
+    }
+
     // Attach the guest's active stay so stay-scoped fields (room, DND) can be
     // resolved from the Booking model instead of denormalized onto User.
     if (user.role === "GUEST") {

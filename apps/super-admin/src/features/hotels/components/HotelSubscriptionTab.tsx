@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Download, Plus } from "lucide-react";
+import { AlertTriangle, Clock3, Download, Plus, UserRound } from "lucide-react";
 import { Button } from "@hotelos/ui/components";
 import { subscriptionsApi } from "@hotelos/api";
 import Badge from "../../../components/ui/Badge.jsx";
 import ManageSubscriptionForm from "../../subscriptions/components/ManageSubscriptionForm.jsx";
 import {
+  useCancelQueuedDowngrade,
   useHotelSubscriptionInvoices,
   usePlans,
   useSubscriptions,
@@ -29,17 +30,33 @@ export const HotelSubscriptionTab: React.FC<HotelSubscriptionTabProps> = ({
 }) => {
   const [manageOpen, setManageOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [downgradeError, setDowngradeError] = useState("");
   const { subscriptions = [] } = useSubscriptions();
+  const cancelDowngrade = useCancelQueuedDowngrade();
   const { plans = [] } = usePlans();
-  const { invoices = [] } = useHotelSubscriptionInvoices(
-    String((hotel as { _id?: string })._id || ""),
-  );
+  const hotelId = String((hotel as { _id?: string })._id || "");
+  const { invoices = [] } = useHotelSubscriptionInvoices(hotelId);
   const [downloadError, setDownloadError] = useState("");
 
   const subscription = subscriptions.find(
-    (item: { hotelId?: string }) =>
-      String(item.hotelId) === String((hotel as { _id?: string })._id),
+    (item: { hotelId?: string }) => String(item.hotelId) === hotelId,
   );
+
+  const cancelQueuedDowngrade = async () => {
+    setDowngradeError("");
+    try {
+      await cancelDowngrade.mutateAsync(hotelId);
+      setNotice(
+        "Queued downgrade cancelled. The current plan and term are unchanged.",
+      );
+    } catch (err) {
+      setDowngradeError(
+        err instanceof Error
+          ? err.message
+          : "Could not cancel the queued downgrade.",
+      );
+    }
+  };
 
   const download = async (invoice: { _id: string; invoiceNumber: string }) => {
     setDownloadError("");
@@ -68,6 +85,11 @@ export const HotelSubscriptionTab: React.FC<HotelSubscriptionTabProps> = ({
       {notice && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
           {notice}
+        </div>
+      )}
+      {downgradeError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+          {downgradeError}
         </div>
       )}
 
@@ -117,6 +139,30 @@ export const HotelSubscriptionTab: React.FC<HotelSubscriptionTabProps> = ({
           <span className="text-brand-500 mt-2 block text-xs">
             {subscription?.billingCycle || "—"} billing
           </span>
+          {subscription?.daysRemaining !== null &&
+            subscription?.daysRemaining !== undefined && (
+              <span
+                className={`mt-1 block text-xs font-semibold ${
+                  subscription?.isInGrace || subscription?.status === "EXPIRED"
+                    ? "text-rose-600"
+                    : subscription?.expiringSoon
+                      ? "text-amber-600"
+                      : "text-brand-500"
+                }`}
+              >
+                {subscription?.isInGrace
+                  ? `GRACE — access until ${formatDate(subscription.graceEndsAt)}`
+                  : Number(subscription.daysRemaining) >= 0
+                    ? `${subscription.daysRemaining} day${
+                        Number(subscription.daysRemaining) === 1 ? "" : "s"
+                      } remaining`
+                    : `Expired ${Math.abs(Number(subscription.daysRemaining))} day${
+                        Math.abs(Number(subscription.daysRemaining)) === 1
+                          ? ""
+                          : "s"
+                      } ago`}
+              </span>
+            )}
         </div>
         <div className="border-surface-200 bg-surface-50 rounded-xl border p-4">
           <span className="text-brand-500 block text-xs font-semibold uppercase">
@@ -152,6 +198,90 @@ export const HotelSubscriptionTab: React.FC<HotelSubscriptionTabProps> = ({
           </div>
         </div>
       </div>
+
+      {(subscription?.isInGrace ||
+        subscription?.status === "EXPIRED" ||
+        subscription?.expiringSoon) && (
+        <div
+          className={`flex flex-wrap items-start gap-3 rounded-xl border p-4 text-sm ${
+            subscription?.status === "EXPIRED" && !subscription?.isInGrace
+              ? "border-rose-200 bg-rose-50 text-rose-800"
+              : "border-amber-200 bg-amber-50 text-amber-900"
+          }`}
+        >
+          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">
+              {subscription?.isInGrace
+                ? "GRACE period active"
+                : subscription?.status === "EXPIRED"
+                  ? "Subscription expired"
+                  : "Subscription expiring soon"}
+            </p>
+            <p className="mt-1 text-xs">
+              {subscription?.isInGrace
+                ? `Term ended ${formatDate(subscription?.endDate)}. Access continues for ${subscription?.graceDays ?? 0} grace day(s) until ${formatDate(subscription?.graceEndsAt)}.`
+                : subscription?.status === "EXPIRED"
+                  ? `Access ended on ${formatDate(subscription?.endDate || hotel.subscriptionEndDate)}. Renew to restore access.`
+                  : `${subscription?.daysRemaining} day${
+                      Number(subscription?.daysRemaining) === 1 ? "" : "s"
+                    } left until ${formatDate(subscription?.endDate || hotel.subscriptionEndDate)}. Renew before then to avoid interruption.`}
+            </p>
+          </div>
+          <Clock3 size={16} className="shrink-0 opacity-60" />
+        </div>
+      )}
+
+      <div className="border-surface-200 bg-surface-50 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-xl border px-4 py-3 text-xs">
+        <span className="text-brand-500 flex items-center gap-1.5 font-semibold uppercase">
+          <UserRound size={14} /> Owner contact
+        </span>
+        <span className="text-brand-900 font-semibold">
+          {subscription?.ownerContact?.name || "Property owner"}
+        </span>
+        {subscription?.ownerContact?.email && (
+          <a
+            href={`mailto:${subscription.ownerContact.email}`}
+            className="text-primary-600 underline"
+          >
+            {subscription.ownerContact.email}
+          </a>
+        )}
+        {subscription?.ownerContact?.phone && (
+          <span className="text-brand-700">
+            {subscription.ownerContact.phone}
+          </span>
+        )}
+      </div>
+
+      {subscription?.queuedPlan && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+          <div>
+            <p className="font-semibold">
+              Downgrade scheduled for{" "}
+              {formatDate(subscription.queuedPlan.effectiveFrom)}
+            </p>
+            <p className="mt-1 text-xs text-sky-800">
+              {[
+                subscription.queuedPlan.pmsPlanCode,
+                subscription.queuedPlan.posPlanCode,
+              ]
+                .filter(Boolean)
+                .join(" + ") || "Lower-cost plan"}{" "}
+              takes effect at the current expiry. No credit or refund is
+              applied.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={cancelDowngrade.isPending}
+            onClick={cancelQueuedDowngrade}
+          >
+            {cancelDowngrade.isPending ? "Cancelling…" : "Cancel downgrade"}
+          </Button>
+        </div>
+      )}
 
       <div>
         <h4 className="text-brand-900 mb-3 text-sm font-bold">

@@ -20,6 +20,7 @@ export type AuthUser = LoginResponse["user"];
 export interface KioskInfo {
   kioskId: string;
   deviceId: string;
+  hotelId?: string | null;
   roomId?: string | null;
   roomNumber?: string | null;
   roomType?: string | null;
@@ -124,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const kInfo: KioskInfo = {
         kioskId: res.kioskId,
         deviceId: res.deviceId,
+        hotelId: res.hotelId,
         roomId: res.roomId,
         roomNumber: res.roomNumber,
         roomType: res.roomType,

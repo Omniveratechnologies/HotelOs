@@ -18,6 +18,7 @@ import {
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 
 import {
   getArrivals,
@@ -52,7 +53,11 @@ import {
 const router = express.Router();
 
 // Booking (guest stay) management — admin-scoped
-router.use(authenticate, authorize("SUB_ADMIN", "RECEPTIONIST"));
+router.use(
+  authenticate,
+  authorize("SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("reservations"),
+);
 
 // Front Desk Operations endpoints
 router.get(

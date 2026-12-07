@@ -33,6 +33,7 @@ export function statusVariant(status) {
     case "PENDING_PAYMENT":
     case "PENDING":
     case "TRIAL":
+    case "GRACE":
       return "expiring_soon";
     case "EXPIRED":
     case "SUSPENDED":
@@ -51,6 +52,7 @@ export const EMPTY_SUB_FORM = {
   posOutletCount: 1,
   billingCycle: "MONTHLY",
   activationMode: "DIRECT_ADMIN",
+  intent: "NEW",
   status: "ACTIVE",
   startDate: "",
   endDate: "",
@@ -81,6 +83,7 @@ export function subscriptionToForm(subscription = {}) {
       subscription.posOutletCount || (subscription.posPlan ? 1 : 1),
     billingCycle: subscription.billingCycle || "MONTHLY",
     activationMode: subscription.activationMode || "DIRECT_ADMIN",
+    intent: "NEW",
     status: subscription.status || "ACTIVE",
     startDate: toInputDate(subscription.startDate),
     endDate: toInputDate(subscription.endDate),
@@ -108,6 +111,7 @@ export function formToSubscriptionPayload(form) {
   const isNexus =
     String(form.pmsPlanCode).startsWith("NEXUS") ||
     String(form.posPlanCode).startsWith("NEXUS");
+  const intent = Array.isArray(form.intent) ? form.intent[0] : form.intent;
 
   return {
     pmsPlanCode: form.pmsPlanCode || null,
@@ -117,6 +121,7 @@ export function formToSubscriptionPayload(form) {
       : 0,
     billingCycle: form.billingCycle,
     activationMode: form.activationMode,
+    intent: intent || "NEW",
     status: form.status,
     startDate: form.startDate || null,
     endDate: form.endDate || null,

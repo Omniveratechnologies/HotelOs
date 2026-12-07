@@ -36,6 +36,7 @@ import {
   createDesignation,
   updateDesignation,
   deleteDesignation,
+  staffPhotoRedirect,
 } from "../controllers/staffManagement.controller.js";
 import { uploadImportFile } from "../middleware/uploadImport.js";
 import { uploadPhotoFile, uploadPhotoToR2 } from "../middleware/uploadPhoto.js";
@@ -58,8 +59,16 @@ import {
   designationIdParamsSchema,
   importJobIdParamsSchema,
 } from "../schemas.js";
+import { createRateLimiter } from "#/shared/middleware/rateLimiter.middleware.js";
 
 const staffManagementRoutes = Router();
+
+// Public signed-capability exchange for private staff photos.
+staffManagementRoutes.get(
+  "/photo/:token",
+  createRateLimiter({ prefix: "staff-photo", windowMs: 60 * 1000, max: 120 }),
+  staffPhotoRedirect,
+);
 
 staffManagementRoutes.use(
   authenticate,

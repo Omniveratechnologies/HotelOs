@@ -8,6 +8,7 @@ import {
   createPlanBodySchema,
   markPaidBodySchema,
   paymentLinkBodySchema,
+  platformGatewayBodySchema,
   checkoutSubscriptionBodySchema,
   updateOfferBodySchema,
   updatePlanBodySchema,
@@ -21,6 +22,7 @@ const router = express.Router();
 
 // Public routes
 router.get("/public-plans", ctrl.getPublicPlans);
+router.get("/public-status/:hotelId", ctrl.getPublicHotelStatus);
 
 // Sub-Admin self-service routes
 router.get(
@@ -66,6 +68,13 @@ router.get(
 // Super-Admin management routes
 router.use(authenticate, authorize(ROLES.SUPER_ADMIN));
 
+router.get("/gateway-settings", ctrl.getPlatformGatewaySettings);
+router.patch(
+  "/gateway-settings",
+  validate({ body: platformGatewayBodySchema }),
+  ctrl.updatePlatformGatewaySettings,
+);
+router.post("/gateway-test", ctrl.testPlatformGateway);
 router.get("/feature-catalog", ctrl.getFeatureCatalog);
 router.get("/plans", ctrl.listAllPlans);
 router.post(
@@ -100,6 +109,7 @@ router.put(
   ctrl.upsertHotelSubscription,
 );
 
+router.delete("/hotels/:hotelId/queued-downgrade", ctrl.cancelQueuedDowngrade);
 router.get("/hotels/:hotelId/invoices", ctrl.listHotelInvoices);
 router.post(
   "/hotels/:hotelId/payment-link",

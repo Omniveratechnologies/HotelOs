@@ -706,3 +706,76 @@ export const sendTaxInvoiceEmail = async ({
     return { success: false, error: err.message };
   }
 };
+
+/**
+ * Renewal reminder / expiry notice for property owners. Never includes a
+ * password or payment link with embedded credentials.
+ */
+export const sendSubscriptionRenewalEmail = async ({
+  email,
+  name,
+  endDate,
+  daysRemaining,
+  expired = false,
+  graceEndsAt,
+}) => {
+  const subject = expired
+    ? "HotelOS subscription expired - renew to restore access"
+    : `HotelOS subscription expires in ${daysRemaining} day${daysRemaining === 1 ? "" : "s"}`;
+  const when = endDate
+    ? new Date(endDate).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "your renewal date";
+  const extra = expired
+    ? graceEndsAt
+      ? `The grace period ended on ${new Date(graceEndsAt).toLocaleDateString("en-IN")}. Operational access is now paused; only Billing is available to the owner.`
+      : "Operational access is now paused; only Billing is available to the owner."
+    : "Please sign in to the Sub-Admin portal and open Billing to renew before the grace period ends.";
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h2>${expired ? "Subscription expired" : "Subscription renewal reminder"}</h2>
+      <p>Hello ${name || "there"},</p>
+      <p>Your HotelOS subscription ended on <strong>${when}</strong>.</p>
+      <p>${extra}</p>
+      <p>If you need help, contact HotelOS support.</p>
+    </div>`;
+  try {
+    return await deliverMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject,
+      html,
+      text: html.replace(/<[^>]+>/g, " "),
+    });
+  } catch (err) {
+    logger.warn({ err: err.message, email }, "Renewal email failed");
+    return { success: false, error: err.message };
+  }
+};
+
+export const sendOnboardingWelcomeEmail = async ({ email, name, loginUrl }) => {
+  const subject = "Your HotelOS subscription is active";
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h2>Welcome to HotelOS</h2>
+      <p>Hello ${name || "there"},</p>
+      <p>Your payment is confirmed and your property is ready. Sign in to the Sub-Admin portal with the email and password you created at checkout.</p>
+      <p><a href="${loginUrl}">${loginUrl}</a></p>
+      <p>Your invoice is available in Billing. For security, HotelOS will never ask you to share your password by email.</p>
+    </div>`;
+  try {
+    return await deliverMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject,
+      html,
+      text: html.replace(/<[^>]+>/g, " "),
+    });
+  } catch (err) {
+    logger.warn({ err: err.message, email }, "Welcome email failed");
+    return { success: false, error: err.message };
+  }
+};

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import { Icon } from "@/components/ui/MarketingIcons";
-import { ROUTES } from "@/data/siteContent";
+import { ROUTES, checkoutPlanUrl } from "@/data/siteContent";
 import { THEMES } from "@/data/themes";
 
 const t = THEMES.gold;
@@ -76,13 +76,21 @@ export default function WhyChoose({ images }: WhyChooseProps) {
             ))}
           </ul>
 
-          <Link
-            href={ROUTES.requestDemo}
-            className={`mt-8 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors ${t.solidButton}`}
-          >
-            Request a Demo
-            <Icon name="arrowRight" className="h-4 w-4" />
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href={ROUTES.pricing}
+              className={`focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${t.solidButton}`}
+            >
+              See Plans
+              <Icon name="arrowRight" className="h-4 w-4" />
+            </Link>
+            <Link
+              href={checkoutPlanUrl("HOTELOS_PMS_STARTER")}
+              className="border-surface-300 text-brand-900 hover:bg-background-100 focus-visible:ring-primary-500 inline-flex items-center rounded-lg border px-6 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              Buy Now
+            </Link>
+          </div>
         </div>
 
         <div className="grid h-[26rem] grid-cols-[1.1fr_1fr] grid-rows-2 gap-4 sm:h-[32rem]">

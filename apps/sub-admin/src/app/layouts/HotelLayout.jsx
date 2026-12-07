@@ -1,10 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { Sidebar } from "@hotelos/ui/components/Sidebar";
 
 import { useSidebarStore } from "@hotelos/stores";
-import { getStoredUser, clearAuth, subscriptionsApi } from "@hotelos/api";
-import { useQuery, queryKeys } from "@hotelos/query";
+import {
+  getStoredUser,
+  clearAuth,
+  subscriptionsApi,
+  listAccessibleHotels,
+  switchHotel,
+  storeAuth,
+} from "@hotelos/api";
+import { useQuery, useQueryClient, queryKeys } from "@hotelos/query";
 import { AppProviders } from "../providers/AppProviders.jsx";
 import {
   DASHBOARD_IDS,
@@ -217,6 +224,26 @@ const items = [
   },
 ];
 
+const INACTIVE_STATUSES = new Set(["EXPIRED", "SUSPENDED", "CANCELLED"]);
+const RESTRICTED_PATHS = ["/billing", "/settings"];
+
+function isRestrictedPath(pathname = "") {
+  return RESTRICTED_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function HotelLayout() {
   return (
     <AppProviders>
@@ -227,12 +254,16 @@ export default function HotelLayout() {
 
 function HotelShell() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const user = getStoredUser();
 
   const isSidebarOpen = useSidebarStore((s) => s.isSidebarOpen);
   const closeSidebar = useSidebarStore((s) => s.closeSidebar);
 
   const [loggingOut, setLoggingOut] = useState(false);
+  const [switchingHotel, setSwitchingHotel] = useState(false);
+  const [switchError, setSwitchError] = useState("");
 
   const { data: subData, isLoading: subLoading } = useQuery({
     queryKey: queryKeys.subscriptions.me(),
@@ -240,42 +271,125 @@ function HotelShell() {
     retry: false,
   });
 
+  const { data: hotelsData } = useQuery({
+    queryKey: ["accessible-hotels"],
+    queryFn: listAccessibleHotels,
+    retry: false,
+  });
+
   const entitlements = subData?.entitlements || user?.entitlements;
+  const hotels = hotelsData?.hotels || [];
+  const activeHotelId = hotelsData?.activeHotelId || user?.hotelId;
+
+  const status = entitlements?.status;
+  const isInactive = INACTIVE_STATUSES.has(status);
+  const isInGrace = Boolean(entitlements?.isInGrace) || status === "GRACE";
+  const daysRemaining = entitlements?.daysRemaining;
+  const isCountdown =
+    !subLoading &&
+    !isInactive &&
+    status !== "PENDING_PAYMENT" &&
+    (isInGrace ||
+      entitlements?.expiringSoon === true ||
+      (typeof daysRemaining === "number" &&
+        daysRemaining >= 0 &&
+        daysRemaining <= 14));
+
+  // When a property is deactivated, no staff/operational screen remains
+  // reachable from this shell — only Billing and the profile/logout footer.
+  useEffect(() => {
+    if (subLoading || !isInactive || isRestrictedPath(location.pathname)) {
+      return;
+    }
+    navigate("/billing", { replace: true });
+  }, [subLoading, isInactive, location.pathname, navigate]);
+
+  const handleSwitchHotel = async (hotelId) => {
+    if (!hotelId || hotelId === activeHotelId || switchingHotel) return;
+    setSwitchingHotel(true);
+    setSwitchError("");
+    try {
+      // The helper stores the new token and user (including entitlements).
+      const switched = await switchHotel(hotelId);
+      storeAuth(null, {
+        ...getStoredUser(),
+        hotelId: switched?.hotelId || hotelId,
+        hotelName: switched?.hotelName,
+        entitlements: switched?.entitlements,
+      });
+      queryClient.invalidateQueries();
+      window.location.reload();
+    } catch (err) {
+      setSwitchError(
+        `Could not switch property: ${err?.message || "please try again"}`,
+      );
+    } finally {
+      setSwitchingHotel(false);
+    }
+  };
 
   const filteredItems = useMemo(() => {
     const features = Array.isArray(entitlements?.features)
       ? entitlements.features
       : null;
-    // While the subscription is still loading, keep the full menu to avoid a
-    // flicker. Once loaded, a missing/empty feature list is treated as
-    // restrictive: gated modules are hidden instead of silently exposed.
+    // Keep the full menu until entitlements load to avoid a flicker.
     if (!features && subLoading) return items;
 
-    const requiredFeatureFor = (path = "") => {
-      if (path.startsWith("/intelligence/pos")) return "pos_access";
-      if (path.startsWith("/intelligence/pms")) return "advanced_reports";
-      if (path.startsWith("/intelligence/bi")) return "advanced_reports";
-      if (path === "/intelligence/reports" || path === "/reports")
-        return "advanced_reports";
-      if (path === "/outlets") return "pos_access";
-      if (path === "/housekeeping") return "housekeeping";
-      return null;
-    };
-    const allowed = (path) => {
-      const req = requiredFeatureFor(path);
-      return !req || Boolean(features?.includes(req));
+    const isPosOnly = !entitlements?.pmsPlan && Boolean(entitlements?.posPlan);
+    const FEATURE_BY_PATH = {
+      "/reservations": "reservations",
+      "/guests": "guest_crm",
+      "/rooms": "room_management",
+      "/room-types": "room_management",
+      "/rate-plans": "room_management",
+      "/housekeeping": "housekeeping",
+      "/outlets": "pos_access",
     };
 
-    return items
-      .map((item) => {
-        if (!item.subMenu) return allowed(item.path) ? item : null;
-        const subMenu = item.subMenu.filter((child) => allowed(child.path));
-        if (!subMenu.length)
-          return allowed(item.path) ? { ...item, subMenu } : null;
-        return { ...item, subMenu };
-      })
-      .filter(Boolean);
+    const featureFor = (path = "") => {
+      if (path.startsWith("/intelligence/pos")) return "pos_access";
+      if (
+        path.startsWith("/intelligence/pms") ||
+        path.startsWith("/intelligence/bi")
+      )
+        return "advanced_reports";
+      if (path === "/intelligence/reports" || path === "/reports")
+        return "advanced_reports";
+      return FEATURE_BY_PATH[path] || null;
+    };
+
+    // POS-only properties hide front-desk modules entirely; PMS properties
+    // show them as locked upgrade items instead.
+    const hiddenOnPosOnly = new Set([
+      "reservations",
+      "guest_crm",
+      "room_management",
+      "advanced_reports",
+    ]);
+
+    const decorate = (item) => {
+      const feature = featureFor(item.path || "");
+      if (!feature || features?.includes(feature)) {
+        if (!item.subMenu) return item;
+        const subMenu = item.subMenu.map(decorate).filter(Boolean);
+        return subMenu.length ? { ...item, subMenu } : null;
+      }
+      if (isPosOnly && hiddenOnPosOnly.has(feature)) return null;
+      return {
+        ...item,
+        subMenu: undefined,
+        locked: true,
+        lockLabel: `${item.label}: included in higher plans or Nexus — upgrade in Billing.`,
+        path: `/billing?intent=UPGRADE&feature=${feature}`,
+      };
+    };
+
+    return items.map(decorate).filter(Boolean);
   }, [entitlements, subLoading]);
+
+  const visibleItems = isInactive
+    ? items.filter((item) => RESTRICTED_PATHS.includes(item.path))
+    : filteredItems;
 
   const handleLogout = () => {
     setLoggingOut(true);
@@ -284,23 +398,59 @@ function HotelShell() {
     navigate("/login", { replace: true });
   };
 
-  const showPendingBanner =
-    entitlements &&
-    (entitlements.status === "PENDING_PAYMENT" ||
-      entitlements.status === "EXPIRED" ||
-      entitlements.status === "SUSPENDED");
+  const owner = entitlements?.ownerContact || {};
+
+  const propertySwitcher = (
+    <div className="border-surface-200 bg-surface-50 mx-3 mt-3 mb-1 space-y-1 rounded-xl border p-2.5">
+      <label
+        htmlFor="hotel-switcher"
+        className="text-brand-700/60 block text-[10px] font-semibold tracking-wider uppercase"
+      >
+        Property
+      </label>
+      <select
+        id="hotel-switcher"
+        value={activeHotelId || ""}
+        disabled={switchingHotel || hotels.length === 0}
+        onChange={(e) => handleSwitchHotel(e.target.value)}
+        className="text-brand-900 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium disabled:opacity-70"
+        title="Switch to another property you can access"
+      >
+        {hotels.length === 0 && (
+          <option value={activeHotelId || ""}>
+            {user?.hotelName || "Current property"}
+          </option>
+        )}
+        {hotels.map((hotel) => (
+          <option key={hotel._id} value={hotel._id}>
+            {hotel.name}
+            {hotel.status && hotel.status !== "ACTIVE"
+              ? ` (${hotel.status})`
+              : ""}
+          </option>
+        ))}
+      </select>
+      {switchError && (
+        <p className="text-[10px] leading-snug text-rose-600">{switchError}</p>
+      )}
+    </div>
+  );
 
   return (
-    <div className="bg-background-50 flex min-h-screen">
+    <div
+      className={`bg-background-50 flex min-h-screen ${isSidebarOpen ? "lg:pl-56" : "lg:pl-16"}`}
+    >
       <Sidebar
-        items={filteredItems}
+        items={visibleItems}
         brand={{
           title: "HotelOS",
           subtitle:
+            user?.hotelName ||
             entitlements?.pmsPlan?.name ||
             entitlements?.posPlan?.name ||
             undefined,
         }}
+        header={propertySwitcher}
         user={{ name: user?.name, role: user?.role }}
         onLogout={handleLogout}
         logoutLoading={loggingOut}
@@ -309,12 +459,50 @@ function HotelShell() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {showPendingBanner && (
+        {!subLoading && isInactive && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-rose-50 px-6 py-3 text-xs font-medium text-rose-900"
+          >
+            <span className="max-w-2xl leading-relaxed">
+              This property&apos;s subscription is{" "}
+              {String(status).toLowerCase()}. Only Billing and your profile
+              remain available. To renew, contact the owner or manager
+              {owner.email ? ` at ${owner.email}` : ""}
+              {owner.phone ? ` or ${owner.phone}` : ""}. Property owners can
+              sign in and renew instantly in Billing.
+            </span>
+            <Link
+              to="/billing"
+              className="rounded-lg bg-rose-800 px-3 py-1.5 font-semibold text-white hover:bg-rose-700"
+            >
+              Renew in Billing
+            </Link>
+          </div>
+        )}
+
+        {isCountdown && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-6 py-2.5 text-xs font-medium text-amber-900">
             <span>
-              {entitlements.status === "PENDING_PAYMENT"
-                ? "Your subscription payment is pending. Complete Cashfree checkout to unlock all features."
-                : `Your subscription is ${entitlements.status}. Renew to restore full property access.`}
+              {isInGrace
+                ? `Grace period active — renew to avoid losing access${entitlements?.graceEndsAt ? ` (grace ends ${formatDate(entitlements.graceEndsAt)})` : ""}.`
+                : `Your subscription expires in ${daysRemaining} day${daysRemaining === 1 ? "" : "s"}.`}
+              Only 14 days remain to renew without interruption.
+            </span>
+            <Link
+              to="/billing"
+              className="rounded-lg bg-amber-900 px-3 py-1 font-semibold text-white hover:bg-amber-800"
+            >
+              Renew now
+            </Link>
+          </div>
+        )}
+
+        {!subLoading && status === "PENDING_PAYMENT" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-300 bg-amber-50 px-6 py-2.5 text-xs font-medium text-amber-900">
+            <span>
+              Your subscription payment is pending. Complete Cashfree checkout
+              to unlock all features.
             </span>
             <Link
               to="/billing"

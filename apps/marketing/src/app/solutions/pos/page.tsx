@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CtaBanner from "@/components/marketing/CtaBanner";
 import FeatureSection from "@/components/marketing/FeatureSection";
 import FeatureStrip from "@/components/marketing/FeatureStrip";
-import ProductHero from "@/components/marketing/ProductHero";
-import { ROUTES } from "@/data/siteContent";
+import ProductHeroWithVideo from "@/components/marketing/ProductHeroWithVideo";
+import { ROUTES, checkoutPlanUrl } from "@/data/siteContent";
 import useSiteImages from "@/hooks/useSiteImages";
 import {
   CTA_PERKS,
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "HotelOS POS - Restaurant & Food Outlets Management",
   description:
     "A powerful, easy-to-use POS designed for modern restaurants, cafes, bars, and cloud kitchens.",
+  alternates: { canonical: ROUTES.pos },
 };
 
 export default function PosPage() {
@@ -23,7 +24,8 @@ export default function PosPage() {
 
   return (
     <>
-      <ProductHero
+      <ProductHeroWithVideo
+        videoSlot="pos"
         theme="gold"
         breadcrumb={[
           { label: "Home", to: ROUTES.home },
@@ -42,7 +44,8 @@ export default function PosPage() {
           [{ text: "HotelOS POS", accent: true }],
         ]}
         description="A powerful, easy-to-use POS designed for modern restaurants, cafes, bars and cloud kitchens."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "See Plans", to: ROUTES.pricing }}
+        secondaryCta={{ label: "Buy Now", to: checkoutPlanUrl("HOTELOS_POS") }}
         checks={[
           "Fast & Easy Billing",
           "Trusted by 1000+ Restaurants",
@@ -74,8 +77,8 @@ export default function PosPage() {
         theme="gold"
         title="Transform Your Restaurant Operations with HotelOS POS"
         description="Join hundreds of restaurants already growing with HotelOS."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
-        secondaryCta={{ label: "Contact Sales", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "See Plans", to: ROUTES.pricing }}
+        secondaryCta={{ label: "Buy Now", to: checkoutPlanUrl("HOTELOS_POS") }}
         perks={CTA_PERKS}
         backgroundSrc={images.ctaBackground}
         backgroundLabel="Restaurant background"
