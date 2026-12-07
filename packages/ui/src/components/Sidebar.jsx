@@ -113,6 +113,16 @@ export function Sidebar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Lock background scrolling while the mobile drawer is open.
+  useEffect(() => {
+    if (!isOpen || window.innerWidth >= 1024) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isOpen]);
+
   const handleNavigate = () => {
     if (window.innerWidth < 1024) {
       onClose?.();
@@ -157,7 +167,7 @@ export function Sidebar({
         aria-hidden
         onClick={onClose}
         className={cn(
-          "fixed inset-0 z-40 bg-black/20 backdrop-blur-md transition-opacity duration-300 ease-in-out lg:hidden",
+          "fixed inset-0 z-40 bg-black/20 backdrop-blur-md transition-opacity duration-300 ease-in-out motion-reduce:transition-none lg:hidden",
           isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -169,7 +179,7 @@ export function Sidebar({
           }
         }}
         className={cn(
-          "pointer-events-none fixed inset-y-0 left-0 z-50 flex h-full w-full justify-start transition-[width,transform] duration-300 ease-in-out lg:pointer-events-auto lg:fixed lg:z-10 lg:block lg:h-screen lg:shrink-0",
+          "pointer-events-none fixed inset-y-0 left-0 z-50 flex h-full w-full justify-start transition-[width,transform] duration-300 ease-in-out motion-reduce:transition-none lg:pointer-events-auto lg:fixed lg:z-10 lg:block lg:h-screen lg:shrink-0",
           isOpen ? "translate-x-0 lg:w-56" : "-translate-x-full lg:w-16",
           "lg:translate-x-0",
           className,
@@ -240,7 +250,7 @@ export function Sidebar({
           <nav
             aria-label="Primary"
             className={cn(
-              "scrollbar-thin flex-1 overflow-y-auto px-3 py-4 transition-[padding] duration-300 ease-in-out",
+              "scrollbar-thin flex-1 overflow-y-auto overscroll-contain px-3 py-4 transition-[padding] duration-300 ease-in-out motion-reduce:transition-none",
               !isOpen && "lg:px-2",
             )}
           >

@@ -22,7 +22,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 flex min-h-16 flex-col gap-3 border-b border-gray-100 bg-white/95 px-6 py-3 backdrop-blur-sm sm:h-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0 lg:px-10",
+        "sticky top-0 z-20 flex min-h-16 flex-col gap-3 border-b border-gray-100 bg-white/95 px-6 py-3 shadow-[0_2px_8px_-6px_rgba(15,23,42,0.35)] backdrop-blur-sm sm:h-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0 lg:px-10",
         headerClassName,
       )}
     >

@@ -168,7 +168,9 @@ function DashboardShell() {
   };
 
   return (
-    <div className="bg-background-50 flex min-h-screen">
+    <div
+      className={`bg-background-50 min-h-screen ${isSidebarOpen ? "lg:pl-56" : "lg:pl-16"}`}
+    >
       <Sidebar
         items={NAV_ITEMS}
         brand={{ title: "HotelOS", subtitle: "Super Admin" }}

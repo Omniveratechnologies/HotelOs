@@ -531,7 +531,9 @@ function DashboardShell() {
   );
 
   return (
-    <div className="bg-background-50 flex min-h-screen">
+    <div
+      className={`bg-background-50 min-h-screen ${isSidebarOpen ? "lg:pl-56" : "lg:pl-16"}`}
+    >
       <Sidebar
         items={visibleItems.map((item) => {
           if (item.id === "housekeeping") {
@@ -561,9 +563,11 @@ function DashboardShell() {
         onClose={closeSidebar}
       />
 
-      <main className="min-w-0 flex-1">
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-col">
+        <main className="min-w-0 flex-1">
+          <Outlet />
+        </main>
+      </div>
 
       <Chatbot
         isOpen={chatOpen}
