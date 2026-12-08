@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Light-theme progress bar with an optional visible label and percentage.

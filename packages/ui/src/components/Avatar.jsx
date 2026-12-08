@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const SIZES = {
   sm: "h-8 w-8 text-xs",

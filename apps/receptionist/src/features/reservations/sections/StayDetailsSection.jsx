@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Calendar } from "lucide-react";
 import { SectionCard, QuantityStepper } from "@hotelos/ui/components";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import {
   PURPOSE_OPTIONS,
   BOOKING_SOURCE_OPTIONS,

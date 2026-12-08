@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { SectionCard, Input } from "@hotelos/ui/components";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { ID_TYPE_OPTIONS, PHONE_PREFIXES } from "./options.js";
 
 const selectClass =

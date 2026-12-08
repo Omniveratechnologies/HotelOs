@@ -1,7 +1,10 @@
 import { io, type Socket } from "socket.io-client";
 import { API_BASE_URL } from "@/config/api";
 import { getStoredToken } from "@/services/apiClient";
-import type { Order, ServiceRequest } from "@/types/guest-dashboard";
+import type {
+  Order,
+  ServiceRequest,
+} from "@/features/guest-dashboard/types/guest-dashboard";
 
 type GuestSocketHandlers = {
   onOrderCreated?: (order: Order) => void;

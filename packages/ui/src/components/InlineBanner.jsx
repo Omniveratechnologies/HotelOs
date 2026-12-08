@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const VARIANTS = {
   info: "border-blue-200 bg-blue-50 text-blue-800",

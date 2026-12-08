@@ -3,8 +3,6 @@
  * @module utils
  */
 
-export { cn, clsx, twMerge, twJoin } from "./cn.js";
-
 export {
   deriveRatePlanCode,
   parseRatePlanCode,

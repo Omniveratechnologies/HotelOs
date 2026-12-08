@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * @typedef {React.InputHTMLAttributes<HTMLInputElement> & {

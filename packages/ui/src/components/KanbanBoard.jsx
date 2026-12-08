@@ -1,5 +1,5 @@
 import { Children, isValidElement } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { EmptyState } from "./EmptyState.jsx";
 import { StatusChip } from "./StatusChip.jsx";
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * @typedef {Object} TabWithCount

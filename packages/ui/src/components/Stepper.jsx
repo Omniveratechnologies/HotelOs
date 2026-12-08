@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const EMPTY_STEPS = [];
 

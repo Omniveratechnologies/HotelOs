@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { cn, isKioskEnvironment } from "@hotelos/utils";
+import { cn } from "cn";
+import { isKioskEnvironment } from "@hotelos/utils";
 import { CameraCaptureModal } from "./CameraCaptureModal.jsx";
 
 const DEFAULT_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";

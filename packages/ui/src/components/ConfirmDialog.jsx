@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { Modal } from "./Modal.jsx";
 import { Button } from "./Button.jsx";
 

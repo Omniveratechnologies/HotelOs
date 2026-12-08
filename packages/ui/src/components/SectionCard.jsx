@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * White section card with an optional numbered badge, title row, right-side

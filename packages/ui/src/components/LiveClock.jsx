@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Live clock with an optional date line, formatted for en-US. Updates once per
