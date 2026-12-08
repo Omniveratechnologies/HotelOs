@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 
 import StatCard from "../../../components/StatCard.jsx";
 import { useDashboardStats } from "../hooks/useDashboardStats.js";

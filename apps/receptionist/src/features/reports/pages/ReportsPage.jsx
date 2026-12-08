@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 import { Link } from "react-router";
 import { useReports } from "../hooks/useReports.js";
 import { format } from "date-fns";
@@ -232,257 +232,247 @@ export default function ReportsPage() {
     occupancyTrend,
   } = reportData;
 
-  if (isLoading) {
-    return (
-      <>
-        <Header
-          pageTitle="Reports & Analytics"
-          pageDescription="Loading report data..."
-        />
-        <div className="flex h-64 items-center justify-center p-6">
-          <div className="border-brand-900 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent" />
-        </div>
-      </>
-    );
-  }
-
-  if (error) {
-    return (
-      <>
-        <Header
-          pageTitle="Reports & Analytics"
-          pageDescription="Error loading report"
-        />
-        <div className="p-6 text-center text-red-600">
-          Failed to load report data: {error.message}
-        </div>
-      </>
-    );
-  }
+  const headerDescription = isLoading
+    ? "Loading report data..."
+    : error
+      ? "Error loading report"
+      : `${hotelName} • ${reportDate}`;
 
   return (
     <>
       <Header
         pageTitle="Reports & Analytics"
-        pageDescription={`${hotelName} • ${reportDate}`}
+        pageDescription={headerDescription}
       >
-        <div className="flex items-center gap-3">
-          <PeriodSelector
-            currentPeriod={currentPeriod}
-            onPeriodChange={handlePeriodChange}
-          />
-          <PrintButton
-            currentPeriod={currentPeriod}
-            periodStart={periodStart}
-            periodEnd={periodEnd}
-          />
-        </div>
+        {!isLoading && !error && (
+          <div className="flex items-center gap-3">
+            <PeriodSelector
+              currentPeriod={currentPeriod}
+              onPeriodChange={handlePeriodChange}
+            />
+            <PrintButton
+              currentPeriod={currentPeriod}
+              periodStart={periodStart}
+              periodEnd={periodEnd}
+            />
+          </div>
+        )}
       </Header>
 
-      <div className="space-y-6 p-6">
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-          <KPICard
-            label="Occupancy Rate"
-            value={`${occupancyRate}%`}
-            sub={`${occupied}/${total} rooms`}
-            color="text-blue-600"
-            bg="bg-blue-50"
-            icon="🏨"
-          />
-          <KPICard
-            label="Room Billed Revenue"
-            value={formatCurrency(roomRevenue)}
-            sub="Saved/paid room-charge bills in period"
-            color="text-green-600"
-            bg="bg-green-50"
-            icon="💰"
-          />
-          <KPICard
-            label="F&B Billed Revenue"
-            value={formatCurrency(foodRevenue)}
-            sub={`${foodOrderCount} linked orders`}
-            color="text-blue-600"
-            bg="bg-blue-50"
-            icon="🍽️"
-          />
-          <KPICard
-            label="Total Billed Revenue"
-            value={formatCurrency(totalRevenue)}
-            sub={`Billed per available room-night: ${formatCurrency(revPAR)}`}
-            color="text-purple-600"
-            bg="bg-purple-50"
-            icon="📈"
-          />
-          <KPICard
-            label="Billed per Occupied Room-Night"
-            value={formatCurrency(avgDailyRate)}
-            sub="Room-charge bills / occupied room-nights"
-            color="text-amber-600"
-            bg="bg-amber-50"
-            icon="📊"
-          />
-          <KPICard
-            label="Recorded Collections"
-            value={formatCurrency(collectedRevenue)}
-            sub="Successful payment records in period"
-            color="text-emerald-600"
-            bg="bg-emerald-50"
-            icon="💳"
-          />
+      {isLoading ? (
+        <div className="flex h-64 items-center justify-center p-6">
+          <div className="border-brand-900 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent" />
         </div>
-
-        {/* Charts Row 1: Occupancy Trend + Revenue Trend */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">Occupancy Trend</h3>
-            <OccupancyTrendChart data={occupancyTrend} />
-          </div>
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">Revenue Trend</h3>
-            <RevenueTrendChart
-              dailyFoodRevenue={dailyFoodRevenue}
-              dailyRoomRevenue={dailyRoomRevenue}
+      ) : error ? (
+        <div className="p-6 text-center text-red-600">
+          Failed to load report data: {error.message}
+        </div>
+      ) : (
+        <div className="space-y-6 p-6">
+          {/* KPI Cards */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+            <KPICard
+              label="Occupancy Rate"
+              value={`${occupancyRate}%`}
+              sub={`${occupied}/${total} rooms`}
+              color="text-blue-600"
+              bg="bg-blue-50"
+              icon="🏨"
+            />
+            <KPICard
+              label="Room Billed Revenue"
+              value={formatCurrency(roomRevenue)}
+              sub="Saved/paid room-charge bills in period"
+              color="text-green-600"
+              bg="bg-green-50"
+              icon="💰"
+            />
+            <KPICard
+              label="F&B Billed Revenue"
+              value={formatCurrency(foodRevenue)}
+              sub={`${foodOrderCount} linked orders`}
+              color="text-blue-600"
+              bg="bg-blue-50"
+              icon="🍽️"
+            />
+            <KPICard
+              label="Total Billed Revenue"
+              value={formatCurrency(totalRevenue)}
+              sub={`Billed per available room-night: ${formatCurrency(revPAR)}`}
+              color="text-purple-600"
+              bg="bg-purple-50"
+              icon="📈"
+            />
+            <KPICard
+              label="Billed per Occupied Room-Night"
+              value={formatCurrency(avgDailyRate)}
+              sub="Room-charge bills / occupied room-nights"
+              color="text-amber-600"
+              bg="bg-amber-50"
+              icon="📊"
+            />
+            <KPICard
+              label="Recorded Collections"
+              value={formatCurrency(collectedRevenue)}
+              sub="Successful payment records in period"
+              color="text-emerald-600"
+              bg="bg-emerald-50"
+              icon="💳"
             />
           </div>
-        </div>
 
-        {/* Charts Row 2: Room Status + Revenue by Type Pie */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">
-              Current Room Status
-            </h3>
-            <RoomStatusDonut
-              available={available}
-              occupied={occupied}
-              reserved={reserved}
-              cleaning={cleaning}
-              total={total}
-              occupancyRate={occupancyRate}
-            />
+          {/* Charts Row 1: Occupancy Trend + Revenue Trend */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">Occupancy Trend</h3>
+              <OccupancyTrendChart data={occupancyTrend} />
+            </div>
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">Revenue Trend</h3>
+              <RevenueTrendChart
+                dailyFoodRevenue={dailyFoodRevenue}
+                dailyRoomRevenue={dailyRoomRevenue}
+              />
+            </div>
           </div>
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">
-              Revenue by Room Type
-            </h3>
-            <RevenueByTypePie revenueByType={revenueByType} />
+
+          {/* Charts Row 2: Room Status + Revenue by Type Pie */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">
+                Current Room Status
+              </h3>
+              <RoomStatusDonut
+                available={available}
+                occupied={occupied}
+                reserved={reserved}
+                cleaning={cleaning}
+                total={total}
+                occupancyRate={occupancyRate}
+              />
+            </div>
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">
+                Revenue by Room Type
+              </h3>
+              <RevenueByTypePie revenueByType={revenueByType} />
+            </div>
           </div>
-        </div>
 
-        {/* Room Type Performance Table */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-          <h3 className="text-brand-900 mb-4 font-bold">
-            Room Type Performance
-          </h3>
-          <RoomTypeTable roomsByType={roomsByType} />
-        </div>
-
-        {/* Guest Activity */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <GuestActivityCard
-            label="Checked In"
-            value={checkedIn}
-            color="text-blue-600"
-            guests={checkedInGuests}
-            emptyText="No guests in-house"
-          />
-          <GuestActivityCard
-            label="Expected Arrivals (Selected Period)"
-            value={arrivalsToday}
-            color="text-amber-600"
-            guests={reservedGuests}
-            emptyText="No upcoming reservations"
-          />
-          <GuestActivityCard
-            label="Expected Departures (Selected Period)"
-            value={departuresToday}
-            color="text-gray-500"
-            guests={checkedOutGuests}
-            emptyText="No departures"
-          />
-        </div>
-
-        {/* Booking Sources & Recent Bookings */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">Booking Sources</h3>
-            <BookingSourcesTable bookingSources={bookingSources} />
-          </div>
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">Recent Bookings</h3>
-            <RecentBookingsTable recentBookings={recentBookings} />
-          </div>
-        </div>
-
-        {/* F&B Top Items */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-          <h3 className="text-brand-900 mb-4 font-bold">Top F&B Items</h3>
-          <TopFoodItemsTable topFoodItems={topFoodItems} />
-        </div>
-
-        {/* Service Requests */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Room Type Performance Table */}
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
             <h3 className="text-brand-900 mb-4 font-bold">
-              Service Request Status
+              Room Type Performance
             </h3>
-            <ServiceRequestStatusChart
-              serviceRequestsByStatus={serviceRequestsByStatus}
-            />
+            <RoomTypeTable roomsByType={roomsByType} />
           </div>
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
-            <h3 className="text-brand-900 mb-4 font-bold">
-              Service Request Types
-            </h3>
-            <ServiceRequestTypesTable
-              serviceRequestsByType={serviceRequestsByType}
-            />
-          </div>
-        </div>
 
-        {/* Key Metrics Summary */}
-        <div className="bg-brand-900 rounded-2xl p-5">
-          <h3 className="mb-4 font-bold text-white">Key Metrics Summary</h3>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
-            <MetricSummaryCard
-              label="Total Bookings"
-              value={totalBookings}
-              color="text-white"
+          {/* Guest Activity */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <GuestActivityCard
+              label="Checked In"
+              value={checkedIn}
+              color="text-blue-600"
+              guests={checkedInGuests}
+              emptyText="No guests in-house"
             />
-            <MetricSummaryCard
-              label="Avg Stay (days)"
-              value={avgStayDuration}
-              color="text-white"
+            <GuestActivityCard
+              label="Expected Arrivals (Selected Period)"
+              value={arrivalsToday}
+              color="text-amber-600"
+              guests={reservedGuests}
+              emptyText="No upcoming reservations"
             />
-            <MetricSummaryCard
-              label="Total Requests"
-              value={totalRequests}
-              color="text-white"
-            />
-            <MetricSummaryCard
-              label="Avg Completion (min)"
-              value={avgCompletionTimeMinutes ?? "N/A"}
-              color="text-white"
-            />
-            <MetricSummaryCard
-              label="F&B Orders"
-              value={foodOrderCount}
-              color="text-white"
-            />
-            <MetricSummaryCard
-              label="Avg Linked Order Value"
-              value={formatCurrency(avgOrderValue)}
-              color="text-white"
-            />
-            <MetricSummaryCard
-              label="Booking Sources"
-              value={bookingSources.length}
-              color="text-white"
+            <GuestActivityCard
+              label="Expected Departures (Selected Period)"
+              value={departuresToday}
+              color="text-gray-500"
+              guests={checkedOutGuests}
+              emptyText="No departures"
             />
           </div>
+
+          {/* Booking Sources & Recent Bookings */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">Booking Sources</h3>
+              <BookingSourcesTable bookingSources={bookingSources} />
+            </div>
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">Recent Bookings</h3>
+              <RecentBookingsTable recentBookings={recentBookings} />
+            </div>
+          </div>
+
+          {/* F&B Top Items */}
+          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+            <h3 className="text-brand-900 mb-4 font-bold">Top F&B Items</h3>
+            <TopFoodItemsTable topFoodItems={topFoodItems} />
+          </div>
+
+          {/* Service Requests */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">
+                Service Request Status
+              </h3>
+              <ServiceRequestStatusChart
+                serviceRequestsByStatus={serviceRequestsByStatus}
+              />
+            </div>
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-xs">
+              <h3 className="text-brand-900 mb-4 font-bold">
+                Service Request Types
+              </h3>
+              <ServiceRequestTypesTable
+                serviceRequestsByType={serviceRequestsByType}
+              />
+            </div>
+          </div>
+
+          {/* Key Metrics Summary */}
+          <div className="bg-brand-900 rounded-2xl p-5">
+            <h3 className="mb-4 font-bold text-white">Key Metrics Summary</h3>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
+              <MetricSummaryCard
+                label="Total Bookings"
+                value={totalBookings}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="Avg Stay (days)"
+                value={avgStayDuration}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="Total Requests"
+                value={totalRequests}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="Avg Completion (min)"
+                value={avgCompletionTimeMinutes ?? "N/A"}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="F&B Orders"
+                value={foodOrderCount}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="Avg Linked Order Value"
+                value={formatCurrency(avgOrderValue)}
+                color="text-white"
+              />
+              <MetricSummaryCard
+                label="Booking Sources"
+                value={bookingSources.length}
+                color="text-white"
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

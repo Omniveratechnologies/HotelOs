@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 import { useHotelOS } from "../../../hooks/useHotelOS.js";
 
 const statusConfig = {

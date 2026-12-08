@@ -8,7 +8,7 @@ import ServiceRequestsList from "../components/ServiceRequestsList.jsx";
 import FoodOrdersList from "../components/FoodOrdersList.jsx";
 import RecentActivity from "../components/RecentActivity.jsx";
 import DashboardSkeleton from "../components/DashboardSkeleton.jsx";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 
 import { useNavigate } from "react-router";
 

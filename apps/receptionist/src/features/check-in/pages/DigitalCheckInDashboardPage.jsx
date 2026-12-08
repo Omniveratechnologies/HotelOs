@@ -377,22 +377,21 @@ export default function DigitalCheckInDashboardPage() {
   };
 
   return (
-    <div className="bg-background-50 min-h-screen">
+    <div className="bg-background-50 flex min-w-0 flex-1 flex-col">
+      <Header
+        pageTitle="Digital Check-in Dashboard"
+        pageDescription="Send secure check-in link to guests and verify submitted check-ins"
+      >
+        <Button
+          variant="primary"
+          icon={Send}
+          onClick={() => setIsSendLinkOpen(true)}
+        >
+          + Send Check-in Link
+        </Button>
+      </Header>
       <main className="min-w-0 flex-1">
         <div className="px-4 sm:px-6 lg:px-8">
-          <Header
-            pageTitle="Digital Check-in Dashboard"
-            pageDescription="Send secure check-in link to guests and verify submitted check-ins"
-          >
-            <Button
-              variant="primary"
-              icon={Send}
-              onClick={() => setIsSendLinkOpen(true)}
-            >
-              + Send Check-in Link
-            </Button>
-          </Header>
-
           {bannerMsg && (
             <div className="mb-6">
               <InlineBanner variant={bannerVariant}>{bannerMsg}</InlineBanner>

@@ -250,12 +250,6 @@ export const router = createBrowserRouter([
                 ),
               },
               {
-                path: "dev/ui-scratch",
-                lazy: lazyPage(
-                  () => import("../../features/dev/UiScratchPage.jsx"),
-                ),
-              },
-              {
                 path: "settings",
                 lazy: lazyPage(
                   () =>

@@ -19,6 +19,7 @@ import {
   useQueryClient,
   queryKeys,
 } from "@hotelos/query";
+import { Header } from "@hotelos/ui/components";
 
 function UsageMeter({ label, used = 0, max }) {
   const isUnlimited = max === null || max === undefined;
@@ -356,9 +357,15 @@ export default function BillingPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-500">
-        <Loader2 className="mr-2 animate-spin" size={20} /> Loading subscription
-        & billing...
+      <div className="bg-background-50 flex min-w-0 flex-1 flex-col">
+        <Header
+          pageTitle="Subscription, Billing & Payment Gateways"
+          pageDescription="Loading subscription & billing..."
+        />
+        <div className="flex items-center justify-center py-20 text-slate-500">
+          <Loader2 className="mr-2 animate-spin" size={20} /> Loading
+          subscription & billing...
+        </div>
       </div>
     );
   }
@@ -424,18 +431,17 @@ export default function BillingPage() {
       : isInGrace
         ? "Subscription in Grace Period"
         : "Subscription, Billing & Payment Gateways";
+  const description =
+    needsAttention || isPendingPayment
+      ? "Your property needs attention. Renewal and billing stay available here while other modules are paused."
+      : "Manage your HotelOS subscription plan via Cashfree, download GST invoices, and configure guest payment gateways.";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{heading}</h1>
-        <p className="text-sm text-slate-500">
-          {needsAttention || isPendingPayment
-            ? "Your property needs attention. Renewal and billing stay available here while other modules are paused."
-            : "Manage your HotelOS subscription plan via Cashfree, download GST invoices, and configure guest payment gateways."}
-        </p>
+    <div className="bg-background-50 flex min-w-0 flex-1 flex-col">
+      <Header pageTitle={heading} pageDescription={description} />
+      <div className="mx-auto w-full max-w-6xl space-y-8 p-6">
         {subStatus && (
-          <p className="mt-1 text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-slate-500">
             Status:{" "}
             <span className="font-semibold text-slate-700">{subStatus}</span>
             {typeof daysRemaining === "number" && (
@@ -451,657 +457,663 @@ export default function BillingPage() {
             )}
           </p>
         )}
-      </div>
 
-      {verifyBanner && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-          <CheckCircle2 size={18} /> {verifyBanner}
-        </div>
-      )}
-
-      {checkoutError && (
-        <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-800">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={18} /> {checkoutError}
+        {verifyBanner && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+            <CheckCircle2 size={18} /> {verifyBanner}
           </div>
-          {retryMessage && (
-            <p className="text-xs font-normal text-rose-700">{retryMessage}</p>
-          )}
-          {lastAttempt?.orderId && (
-            <button
-              type="button"
-              disabled={checkoutBusy}
-              onClick={() => verifyExistingPayment(lastAttempt)}
-              className="rounded-lg bg-rose-800 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-            >
-              {checkoutBusy
-                ? "Checking…"
-                : "Retry verification (no new charge)"}
-            </button>
-          )}
-        </div>
-      )}
+        )}
 
-      {/* 14-day countdown / grace / expired status banner */}
-      {(isCountdown || needsAttention || isPendingPayment) && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
-        >
-          <div className="space-y-1 text-sm text-amber-900">
-            <div className="flex items-center gap-2 font-bold">
-              <Clock3 size={17} />
-              {isPendingPayment
-                ? "Payment pending — finish checkout to restore full access"
-                : needsAttention
-                  ? `Subscription ${String(subStatus).toLowerCase()} — renew to restore access`
-                  : isInGrace
-                    ? "Grace period active — renew to avoid losing access"
-                    : "Your subscription expires soon"}
+        {checkoutError && (
+          <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-800">
+            <div className="flex items-center gap-2">
+              <AlertTriangle size={18} /> {checkoutError}
             </div>
-            <div className="text-xs font-medium text-amber-800">
-              {isInGrace && graceEndsAt ? (
-                <>Grace access ends {formatDate(graceEndsAt)}. </>
-              ) : null}
-              {typeof daysRemaining === "number" && (
-                <>
-                  {daysRemaining >= 0
-                    ? `${daysLabel(daysRemaining)} remaining in your current term. `
-                    : `Your term ended ${daysLabel(daysRemaining)}. `}
-                </>
-              )}
-              {entitlements?.ownerContact?.email
-                ? `Questions? Contact ${entitlements.ownerContact.name || "the owner"} at ${entitlements.ownerContact.email}.`
-                : "Only Billing remains available until renewal."}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleRenew}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
-          >
-            <CreditCard size={16} /> Renew now
-          </button>
-        </div>
-      )}
-
-      {/* Queued downgrade details */}
-      {queuedPlan && (
-        <div className="space-y-2 rounded-2xl border border-violet-200 bg-violet-50 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-violet-900">
-              <ArrowDownRight size={17} /> Downgrade queued
-            </h2>
-            {entitlements?.hotelId && (
+            {retryMessage && (
+              <p className="text-xs font-normal text-rose-700">
+                {retryMessage}
+              </p>
+            )}
+            {lastAttempt?.orderId && (
               <button
                 type="button"
-                disabled={cancelQueuedDowngradeMutation.isPending}
-                onClick={() => cancelQueuedDowngradeMutation.mutate()}
-                className="rounded-lg border border-violet-300 px-3 py-1 text-xs font-semibold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
+                disabled={checkoutBusy}
+                onClick={() => verifyExistingPayment(lastAttempt)}
+                className="rounded-lg bg-rose-800 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
               >
-                {cancelQueuedDowngradeMutation.isPending
-                  ? "Cancelling…"
-                  : "Cancel queued downgrade"}
+                {checkoutBusy
+                  ? "Checking…"
+                  : "Retry verification (no new charge)"}
               </button>
             )}
           </div>
-          <p className="text-xs leading-relaxed text-violet-800">
-            Your downgrade to{" "}
-            <strong>
-              {[
-                planLabel(queuedPlan.pmsPlanCode),
-                planLabel(queuedPlan.posPlanCode),
-              ]
-                .filter((name) => name && name !== "—")
-                .join(" + ") || "the selected plan"}
-            </strong>{" "}
-            starts at the end of your current paid period (
-            {formatDate(queuedPlan.effectiveFrom)}). Your current features stay
-            active until then.
-          </p>
-          <p className="text-[11px] text-violet-700">
-            {queuedPlan.billingCycle} billing
-            {Number(queuedPlan.posOutletCount) > 0
-              ? ` • ${queuedPlan.posOutletCount} POS outlet(s)`
-              : ""}
-            {queuedPlan.invoiceId ? ` • Invoice ${queuedPlan.invoiceId}` : ""}
-          </p>
-        </div>
-      )}
+        )}
 
-      {/* Pending Invoice Callout */}
-      {pendingInvoice && (
-        <div
-          id="pending-invoice"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
-        >
-          <div>
-            <div className="text-sm font-bold text-amber-900">
-              Pending Subscription Invoice: {pendingInvoice.invoiceNumber}
-            </div>
-            <div className="text-xs text-amber-800">
-              Amount Due: ₹
-              {Number(pendingInvoice.totalAmount).toLocaleString("en-IN")}{" "}
-              (incl. 18% GST)
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              // Reuse the existing attempt instead of creating another invoice.
-              if (lastAttempt?.invoiceId === pendingInvoice._id) {
-                verifyExistingPayment(lastAttempt);
-              } else {
-                launchCashfreeCheckout({ invoiceId: pendingInvoice._id });
-              }
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+        {/* 14-day countdown / grace / expired status banner */}
+        {(isCountdown || needsAttention || isPendingPayment) && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
           >
-            <CreditCard size={16} /> Complete Payment via Cashfree
-          </button>
-        </div>
-      )}
-
-      {/* Current Plan & Usage */}
-      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-              {isActivePlan
-                ? "Current Subscription"
-                : isPendingPayment
-                  ? "Payment Pending"
-                  : "Subscription Needs Attention"}
-            </span>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
-              {[entitlements?.pmsPlan?.name, entitlements?.posPlan?.name]
-                .filter(Boolean)
-                .join(" + ") || "No Active Plan"}
-            </h2>
-            <p className="text-xs text-slate-500">
-              Status:{" "}
-              <span className="font-semibold">{entitlements?.status}</span> •
-              Cycle: {entitlements?.billingCycle} •{" "}
-              {entitlements?.devicesIncluded
-                ? "Nexus (With Devices)"
-                : "HotelOS (Without Devices)"}
-              {entitlements?.endDate &&
-                ` • Valid until ${formatDate(entitlements.endDate)}`}
-            </p>
-            {(typeof daysRemaining === "number" || isInGrace) && (
-              <p className="mt-1 text-xs font-medium text-slate-500">
+            <div className="space-y-1 text-sm text-amber-900">
+              <div className="flex items-center gap-2 font-bold">
+                <Clock3 size={17} />
+                {isPendingPayment
+                  ? "Payment pending — finish checkout to restore full access"
+                  : needsAttention
+                    ? `Subscription ${String(subStatus).toLowerCase()} — renew to restore access`
+                    : isInGrace
+                      ? "Grace period active — renew to avoid losing access"
+                      : "Your subscription expires soon"}
+              </div>
+              <div className="text-xs font-medium text-amber-800">
+                {isInGrace && graceEndsAt ? (
+                  <>Grace access ends {formatDate(graceEndsAt)}. </>
+                ) : null}
                 {typeof daysRemaining === "number" && (
-                  <span>
+                  <>
                     {daysRemaining >= 0
-                      ? `${daysLabel(daysRemaining)} remaining`
-                      : `Expired ${daysLabel(daysRemaining)}`}
-                  </span>
+                      ? `${daysLabel(daysRemaining)} remaining in your current term. `
+                      : `Your term ended ${daysLabel(daysRemaining)}. `}
+                  </>
                 )}
-                {isInGrace && graceEndsAt && (
-                  <span> • Grace access until {formatDate(graceEndsAt)}</span>
-                )}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <UsageMeter
-            label="Rooms"
-            used={entitlements?.usage?.rooms}
-            max={entitlements?.limits?.maxRooms}
-          />
-          <UsageMeter
-            label="POS Outlets"
-            used={entitlements?.usage?.outlets}
-            max={entitlements?.limits?.maxOutlets}
-          />
-          <UsageMeter
-            label="Staff & Users"
-            used={entitlements?.usage?.users}
-            max={entitlements?.limits?.maxUsers}
-          />
-        </div>
-      </div>
-
-      {/* Extend / Upgrade / Downgrade / Renew (Cashfree Checkout) */}
-      {(!isPendingPayment || !pendingInvoice) && (
-        <div
-          id="subscription-checkout"
-          className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
-        >
-          {lockedFeature && (
-            <p className="rounded-lg bg-sky-50 p-3 text-xs text-sky-800">
-              Unlock <strong>{lockedFeature.replaceAll("_", " ")}</strong>:
-              included in higher HotelOS plans and all Nexus plans. Choose an
-              upgraded plan below to enable it.
-            </p>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Sparkles size={18} className="text-emerald-700" />
-              <h2 className="text-lg font-bold text-slate-900">
-                {isActivePlan
-                  ? "Extend, Upgrade or Downgrade Plan"
-                  : "Renew Subscription"}{" "}
-                (Cashfree Checkout)
-              </h2>
-            </div>
-            {isActivePlan && (
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIntent("EXTEND");
-                    setSelectedPms(entitlements?.pmsPlan?.code || "");
-                    setSelectedPos(entitlements?.posPlan?.code || "");
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                    intent === "EXTEND"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Extend current plan
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIntent("UPGRADE")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                    intent === "UPGRADE"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Upgrade plan
-                </button>
-                <button
-                  type="button"
-                  disabled={Boolean(queuedPlan)}
-                  title={
-                    queuedPlan
-                      ? "Only one downgrade can be queued at a time"
-                      : "Move to a cheaper plan at your current expiry"
-                  }
-                  onClick={() => {
-                    setIntent("DOWNGRADE");
-                    setSelectedPms(entitlements?.pmsPlan?.code || "");
-                    setSelectedPos(entitlements?.posPlan?.code || "");
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
-                    intent === "DOWNGRADE"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600"
-                  }`}
-                >
-                  Downgrade plan
-                </button>
+                {entitlements?.ownerContact?.email
+                  ? `Questions? Contact ${entitlements.ownerContact.name || "the owner"} at ${entitlements.ownerContact.email}.`
+                  : "Only Billing remains available until renewal."}
               </div>
-            )}
-          </div>
-          {intent === "EXTEND" && isActivePlan && (
-            <p className="rounded-lg bg-sky-50 p-3 text-xs text-sky-800">
-              Extending keeps your current plans. The new term starts after your
-              current expiry (
-              {entitlements?.endDate
-                ? new Date(entitlements.endDate).toLocaleDateString("en-IN")
-                : "—"}
-              ) and is charged in full.
-            </p>
-          )}
-          {intent === "UPGRADE" && isActivePlan && (
-            <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
-              Upgrading starts immediately. Credit for the unused part of your
-              current period is applied before GST.
-            </p>
-          )}
-          {intent === "DOWNGRADE" && isActivePlan && (
-            <p className="space-y-1 rounded-lg bg-violet-50 p-3 text-xs text-violet-800">
-              <span className="block font-semibold">Downgrade plan</span>
-              <span className="block">
-                Your cheaper plan starts at the end of your current paid period
-                ({formatDate(entitlements?.endDate)}). There is no refund or
-                credit for unused time, and your current features stay until
-                then. Only cheaper plans can be selected, and only one downgrade
-                can be queued at a time.
-              </span>
-            </p>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Hotel PMS Plan
-              </label>
-              <select
-                value={selectedPms}
-                disabled={intent === "EXTEND" && isActivePlan}
-                onChange={(e) => setSelectedPms(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
-              >
-                <option value="">None</option>
-                {pmsPlans.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name} (₹{p.monthlyPrice}/mo)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Restaurant POS Plan
-              </label>
-              <select
-                value={selectedPos}
-                disabled={intent === "EXTEND" && isActivePlan}
-                onChange={(e) => setSelectedPos(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
-              >
-                <option value="">None</option>
-                {posPlans.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name} (₹{p.monthlyPrice}/outlet/mo)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Billing Cycle
-              </label>
-              <select
-                value={billingCycle}
-                onChange={(e) => setBillingCycle(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
-                <option value="MONTHLY">Monthly</option>
-                <option value="ANNUAL">Annual (20% Off PMS)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                POS Outlets
-              </label>
-              <input
-                type="number"
-                min={1}
-                disabled={!selectedPos || (intent === "EXTEND" && isActivePlan)}
-                value={posOutlets}
-                onChange={(e) => setPosOutlets(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="w-56">
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Promo / Offer Code
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. WELCOME20"
-                value={offerCode}
-                onChange={(e) => setOfferCode(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase"
-              />
             </div>
             <button
               type="button"
-              onClick={previewQuote}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={handleRenew}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
             >
-              <Tag size={15} /> Preview Total
+              <CreditCard size={16} /> Renew now
             </button>
-            <button
-              type="button"
-              disabled={checkoutBusy}
-              onClick={handleCheckout}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-            >
-              <CreditCard size={16} />
-              {checkoutBusy
-                ? "Processing…"
-                : intent === "EXTEND"
-                  ? "Pay to Extend"
-                  : intent === "UPGRADE"
-                    ? "Pay to Upgrade"
-                    : intent === "DOWNGRADE"
-                      ? "Pay to Downgrade"
-                      : "Pay with Cashfree"}
-            </button>
-          </div>
-
-          {quote && (
-            <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-              {quote.lineItems?.map((li, i) => (
-                <div key={i} className="flex justify-between text-slate-700">
-                  <span>{li.description}</span>
-                  <span>₹{Number(li.amount).toLocaleString("en-IN")}</span>
-                </div>
-              ))}
-              {quote.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <span>Discount ({quote.offerCode})</span>
-                  <span>-₹{quote.discountAmount}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-slate-600">
-                <span>GST ({quote.gstPercent}%)</span>
-                <span>₹{quote.gstAmount}</span>
-              </div>
-              <div className="flex justify-between border-t pt-2 font-bold text-slate-900">
-                <span>Total Payable</span>
-                <span>
-                  ₹{Number(quote.totalAmount).toLocaleString("en-IN")}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Per-Hotel Guest/Restaurant Internal Payment Gateway */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2">
-          <ShieldCheck size={18} className="text-slate-800" />
-          <h2 className="text-lg font-bold text-slate-900">
-            Guest & Dining Online Payment Gateway (Property-Specific)
-          </h2>
-        </div>
-        <p className="text-xs text-slate-500">
-          Configure Cashfree or Razorpay for your guests&apos; in-room &amp;
-          table food orders. If set to None, online payment options are hidden
-          from guests.
-        </p>
-
-        {pgSavedMsg && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
-            {pgSavedMsg}
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">
-              Active Gateway
-            </label>
-            <select
-              value={pgForm.gateway}
-              onChange={(e) =>
-                setPgForm({ ...pgForm, gateway: e.target.value })
-              }
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+        {/* Queued downgrade details */}
+        {queuedPlan && (
+          <div className="space-y-2 rounded-2xl border border-violet-200 bg-violet-50 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-violet-900">
+                <ArrowDownRight size={17} /> Downgrade queued
+              </h2>
+              {entitlements?.hotelId && (
+                <button
+                  type="button"
+                  disabled={cancelQueuedDowngradeMutation.isPending}
+                  onClick={() => cancelQueuedDowngradeMutation.mutate()}
+                  className="rounded-lg border border-violet-300 px-3 py-1 text-xs font-semibold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
+                >
+                  {cancelQueuedDowngradeMutation.isPending
+                    ? "Cancelling…"
+                    : "Cancel queued downgrade"}
+                </button>
+              )}
+            </div>
+            <p className="text-xs leading-relaxed text-violet-800">
+              Your downgrade to{" "}
+              <strong>
+                {[
+                  planLabel(queuedPlan.pmsPlanCode),
+                  planLabel(queuedPlan.posPlanCode),
+                ]
+                  .filter((name) => name && name !== "—")
+                  .join(" + ") || "the selected plan"}
+              </strong>{" "}
+              starts at the end of your current paid period (
+              {formatDate(queuedPlan.effectiveFrom)}). Your current features
+              stay active until then.
+            </p>
+            <p className="text-[11px] text-violet-700">
+              {queuedPlan.billingCycle} billing
+              {Number(queuedPlan.posOutletCount) > 0
+                ? ` • ${queuedPlan.posOutletCount} POS outlet(s)`
+                : ""}
+              {queuedPlan.invoiceId ? ` • Invoice ${queuedPlan.invoiceId}` : ""}
+            </p>
+          </div>
+        )}
+
+        {/* Pending Invoice Callout */}
+        {pendingInvoice && (
+          <div
+            id="pending-invoice"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5"
+          >
+            <div>
+              <div className="text-sm font-bold text-amber-900">
+                Pending Subscription Invoice: {pendingInvoice.invoiceNumber}
+              </div>
+              <div className="text-xs text-amber-800">
+                Amount Due: ₹
+                {Number(pendingInvoice.totalAmount).toLocaleString("en-IN")}{" "}
+                (incl. 18% GST)
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                // Reuse the existing attempt instead of creating another invoice.
+                if (lastAttempt?.invoiceId === pendingInvoice._id) {
+                  verifyExistingPayment(lastAttempt);
+                } else {
+                  launchCashfreeCheckout({ invoiceId: pendingInvoice._id });
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
             >
-              <option value="NONE">None (Cash / Pay Later Only)</option>
-              <option value="CASHFREE">Cashfree</option>
-              <option value="RAZORPAY">Razorpay</option>
-            </select>
+              <CreditCard size={16} /> Complete Payment via Cashfree
+            </button>
+          </div>
+        )}
+
+        {/* Current Plan & Usage */}
+        <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                {isActivePlan
+                  ? "Current Subscription"
+                  : isPendingPayment
+                    ? "Payment Pending"
+                    : "Subscription Needs Attention"}
+              </span>
+              <h2 className="mt-1 text-xl font-bold text-slate-900">
+                {[entitlements?.pmsPlan?.name, entitlements?.posPlan?.name]
+                  .filter(Boolean)
+                  .join(" + ") || "No Active Plan"}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Status:{" "}
+                <span className="font-semibold">{entitlements?.status}</span> •
+                Cycle: {entitlements?.billingCycle} •{" "}
+                {entitlements?.devicesIncluded
+                  ? "Nexus (With Devices)"
+                  : "HotelOS (Without Devices)"}
+                {entitlements?.endDate &&
+                  ` • Valid until ${formatDate(entitlements.endDate)}`}
+              </p>
+              {(typeof daysRemaining === "number" || isInGrace) && (
+                <p className="mt-1 text-xs font-medium text-slate-500">
+                  {typeof daysRemaining === "number" && (
+                    <span>
+                      {daysRemaining >= 0
+                        ? `${daysLabel(daysRemaining)} remaining`
+                        : `Expired ${daysLabel(daysRemaining)}`}
+                    </span>
+                  )}
+                  {isInGrace && graceEndsAt && (
+                    <span> • Grace access until {formatDate(graceEndsAt)}</span>
+                  )}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <UsageMeter
+              label="Rooms"
+              used={entitlements?.usage?.rooms}
+              max={entitlements?.limits?.maxRooms}
+            />
+            <UsageMeter
+              label="POS Outlets"
+              used={entitlements?.usage?.outlets}
+              max={entitlements?.limits?.maxOutlets}
+            />
+            <UsageMeter
+              label="Staff & Users"
+              used={entitlements?.usage?.users}
+              max={entitlements?.limits?.maxUsers}
+            />
           </div>
         </div>
 
-        {pgForm.gateway === "CASHFREE" && (
+        {/* Extend / Upgrade / Downgrade / Renew (Cashfree Checkout) */}
+        {(!isPendingPayment || !pendingInvoice) && (
+          <div
+            id="subscription-checkout"
+            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+          >
+            {lockedFeature && (
+              <p className="rounded-lg bg-sky-50 p-3 text-xs text-sky-800">
+                Unlock <strong>{lockedFeature.replaceAll("_", " ")}</strong>:
+                included in higher HotelOS plans and all Nexus plans. Choose an
+                upgraded plan below to enable it.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Sparkles size={18} className="text-emerald-700" />
+                <h2 className="text-lg font-bold text-slate-900">
+                  {isActivePlan
+                    ? "Extend, Upgrade or Downgrade Plan"
+                    : "Renew Subscription"}{" "}
+                  (Cashfree Checkout)
+                </h2>
+              </div>
+              {isActivePlan && (
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIntent("EXTEND");
+                      setSelectedPms(entitlements?.pmsPlan?.code || "");
+                      setSelectedPos(entitlements?.posPlan?.code || "");
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      intent === "EXTEND"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    Extend current plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIntent("UPGRADE")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      intent === "UPGRADE"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    Upgrade plan
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(queuedPlan)}
+                    title={
+                      queuedPlan
+                        ? "Only one downgrade can be queued at a time"
+                        : "Move to a cheaper plan at your current expiry"
+                    }
+                    onClick={() => {
+                      setIntent("DOWNGRADE");
+                      setSelectedPms(entitlements?.pmsPlan?.code || "");
+                      setSelectedPos(entitlements?.posPlan?.code || "");
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+                      intent === "DOWNGRADE"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    Downgrade plan
+                  </button>
+                </div>
+              )}
+            </div>
+            {intent === "EXTEND" && isActivePlan && (
+              <p className="rounded-lg bg-sky-50 p-3 text-xs text-sky-800">
+                Extending keeps your current plans. The new term starts after
+                your current expiry (
+                {entitlements?.endDate
+                  ? new Date(entitlements.endDate).toLocaleDateString("en-IN")
+                  : "—"}
+                ) and is charged in full.
+              </p>
+            )}
+            {intent === "UPGRADE" && isActivePlan && (
+              <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">
+                Upgrading starts immediately. Credit for the unused part of your
+                current period is applied before GST.
+              </p>
+            )}
+            {intent === "DOWNGRADE" && isActivePlan && (
+              <p className="space-y-1 rounded-lg bg-violet-50 p-3 text-xs text-violet-800">
+                <span className="block font-semibold">Downgrade plan</span>
+                <span className="block">
+                  Your cheaper plan starts at the end of your current paid
+                  period ({formatDate(entitlements?.endDate)}). There is no
+                  refund or credit for unused time, and your current features
+                  stay until then. Only cheaper plans can be selected, and only
+                  one downgrade can be queued at a time.
+                </span>
+              </p>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Hotel PMS Plan
+                </label>
+                <select
+                  value={selectedPms}
+                  disabled={intent === "EXTEND" && isActivePlan}
+                  onChange={(e) => setSelectedPms(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
+                >
+                  <option value="">None</option>
+                  {pmsPlans.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name} (₹{p.monthlyPrice}/mo)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Restaurant POS Plan
+                </label>
+                <select
+                  value={selectedPos}
+                  disabled={intent === "EXTEND" && isActivePlan}
+                  onChange={(e) => setSelectedPos(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
+                >
+                  <option value="">None</option>
+                  {posPlans.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name} (₹{p.monthlyPrice}/outlet/mo)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Billing Cycle
+                </label>
+                <select
+                  value={billingCycle}
+                  onChange={(e) => setBillingCycle(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                >
+                  <option value="MONTHLY">Monthly</option>
+                  <option value="ANNUAL">Annual (20% Off PMS)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  POS Outlets
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  disabled={
+                    !selectedPos || (intent === "EXTEND" && isActivePlan)
+                  }
+                  value={posOutlets}
+                  onChange={(e) => setPosOutlets(Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-56">
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Promo / Offer Code
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. WELCOME20"
+                  value={offerCode}
+                  onChange={(e) => setOfferCode(e.target.value.toUpperCase())}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={previewQuote}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Tag size={15} /> Preview Total
+              </button>
+              <button
+                type="button"
+                disabled={checkoutBusy}
+                onClick={handleCheckout}
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+              >
+                <CreditCard size={16} />
+                {checkoutBusy
+                  ? "Processing…"
+                  : intent === "EXTEND"
+                    ? "Pay to Extend"
+                    : intent === "UPGRADE"
+                      ? "Pay to Upgrade"
+                      : intent === "DOWNGRADE"
+                        ? "Pay to Downgrade"
+                        : "Pay with Cashfree"}
+              </button>
+            </div>
+
+            {quote && (
+              <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                {quote.lineItems?.map((li, i) => (
+                  <div key={i} className="flex justify-between text-slate-700">
+                    <span>{li.description}</span>
+                    <span>₹{Number(li.amount).toLocaleString("en-IN")}</span>
+                  </div>
+                ))}
+                {quote.discountAmount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discount ({quote.offerCode})</span>
+                    <span>-₹{quote.discountAmount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-slate-600">
+                  <span>GST ({quote.gstPercent}%)</span>
+                  <span>₹{quote.gstAmount}</span>
+                </div>
+                <div className="flex justify-between border-t pt-2 font-bold text-slate-900">
+                  <span>Total Payable</span>
+                  <span>
+                    ₹{Number(quote.totalAmount).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Per-Hotel Guest/Restaurant Internal Payment Gateway */}
+        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={18} className="text-slate-800" />
+            <h2 className="text-lg font-bold text-slate-900">
+              Guest & Dining Online Payment Gateway (Property-Specific)
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500">
+            Configure Cashfree or Razorpay for your guests&apos; in-room &amp;
+            table food orders. If set to None, online payment options are hidden
+            from guests.
+          </p>
+
+          {pgSavedMsg && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+              {pgSavedMsg}
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Cashfree App ID
-              </label>
-              <input
-                type="text"
-                value={pgForm.cashfreeAppId}
-                onChange={(e) =>
-                  setPgForm({ ...pgForm, cashfreeAppId: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Cashfree Secret Key
-              </label>
-              <input
-                type="password"
-                value={pgForm.cashfreeSecretKey}
-                onChange={(e) =>
-                  setPgForm({ ...pgForm, cashfreeSecretKey: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Environment
+                Active Gateway
               </label>
               <select
-                value={pgForm.cashfreeEnv}
+                value={pgForm.gateway}
                 onChange={(e) =>
-                  setPgForm({ ...pgForm, cashfreeEnv: e.target.value })
+                  setPgForm({ ...pgForm, gateway: e.target.value })
                 }
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
               >
-                <option value="sandbox">Sandbox</option>
-                <option value="production">Production</option>
+                <option value="NONE">None (Cash / Pay Later Only)</option>
+                <option value="CASHFREE">Cashfree</option>
+                <option value="RAZORPAY">Razorpay</option>
               </select>
             </div>
           </div>
-        )}
 
-        {pgForm.gateway === "RAZORPAY" && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Razorpay Key ID
-              </label>
-              <input
-                type="text"
-                value={pgForm.razorpayKeyId}
-                onChange={(e) =>
-                  setPgForm({ ...pgForm, razorpayKeyId: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+          {pgForm.gateway === "CASHFREE" && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Cashfree App ID
+                </label>
+                <input
+                  type="text"
+                  value={pgForm.cashfreeAppId}
+                  onChange={(e) =>
+                    setPgForm({ ...pgForm, cashfreeAppId: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Cashfree Secret Key
+                </label>
+                <input
+                  type="password"
+                  value={pgForm.cashfreeSecretKey}
+                  onChange={(e) =>
+                    setPgForm({ ...pgForm, cashfreeSecretKey: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Environment
+                </label>
+                <select
+                  value={pgForm.cashfreeEnv}
+                  onChange={(e) =>
+                    setPgForm({ ...pgForm, cashfreeEnv: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                >
+                  <option value="sandbox">Sandbox</option>
+                  <option value="production">Production</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                Razorpay Key Secret
-              </label>
-              <input
-                type="password"
-                value={pgForm.razorpayKeySecret}
-                onChange={(e) =>
-                  setPgForm({ ...pgForm, razorpayKeySecret: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+          )}
+
+          {pgForm.gateway === "RAZORPAY" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Razorpay Key ID
+                </label>
+                <input
+                  type="text"
+                  value={pgForm.razorpayKeyId}
+                  onChange={(e) =>
+                    setPgForm({ ...pgForm, razorpayKeyId: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Razorpay Key Secret
+                </label>
+                <input
+                  type="password"
+                  value={pgForm.razorpayKeySecret}
+                  onChange={(e) =>
+                    setPgForm({ ...pgForm, razorpayKeySecret: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
             </div>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={saveGatewayMutation.isPending}
+              onClick={() => saveGatewayMutation.mutate(pgForm)}
+              className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              {saveGatewayMutation.isPending
+                ? "Saving..."
+                : "Save Payment Settings"}
+            </button>
           </div>
-        )}
-
-        <div className="flex justify-end">
-          <button
-            type="button"
-            disabled={saveGatewayMutation.isPending}
-            onClick={() => saveGatewayMutation.mutate(pgForm)}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            {saveGatewayMutation.isPending
-              ? "Saving..."
-              : "Save Payment Settings"}
-          </button>
         </div>
-      </div>
 
-      {/* Invoices History */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h2 className="mb-4 text-lg font-bold text-slate-900">
-          Subscription Invoices
-        </h2>
-        {invoices.length === 0 ? (
-          <p className="text-sm text-slate-500">
-            No subscription invoices yet.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b text-xs text-slate-500 uppercase">
-                <tr>
-                  <th className="py-2">Invoice #</th>
-                  <th className="py-2">Plans</th>
-                  <th className="py-2">Amount</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2 text-right">PDF</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {invoices.map((inv) => (
-                  <tr key={inv._id}>
-                    <td className="py-3 font-mono text-xs font-semibold">
-                      {inv.invoiceNumber}
-                    </td>
-                    <td className="py-3 text-xs">
-                      {[inv.pmsPlanCode, inv.posPlanCode]
-                        .filter(Boolean)
-                        .join(" + ")}
-                    </td>
-                    <td className="py-3 font-semibold">
-                      ₹{Number(inv.totalAmount).toLocaleString("en-IN")}
-                    </td>
-                    <td className="py-3 text-xs font-semibold">{inv.status}</td>
-                    <td className="space-x-2 py-3 text-right">
-                      {inv.status === "PENDING" && (
+        {/* Invoices History */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <h2 className="mb-4 text-lg font-bold text-slate-900">
+            Subscription Invoices
+          </h2>
+          {invoices.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No subscription invoices yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b text-xs text-slate-500 uppercase">
+                  <tr>
+                    <th className="py-2">Invoice #</th>
+                    <th className="py-2">Plans</th>
+                    <th className="py-2">Amount</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2 text-right">PDF</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {invoices.map((inv) => (
+                    <tr key={inv._id}>
+                      <td className="py-3 font-mono text-xs font-semibold">
+                        {inv.invoiceNumber}
+                      </td>
+                      <td className="py-3 text-xs">
+                        {[inv.pmsPlanCode, inv.posPlanCode]
+                          .filter(Boolean)
+                          .join(" + ")}
+                      </td>
+                      <td className="py-3 font-semibold">
+                        ₹{Number(inv.totalAmount).toLocaleString("en-IN")}
+                      </td>
+                      <td className="py-3 text-xs font-semibold">
+                        {inv.status}
+                      </td>
+                      <td className="space-x-2 py-3 text-right">
+                        {inv.status === "PENDING" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (lastAttempt?.invoiceId === inv._id) {
+                                verifyExistingPayment(lastAttempt);
+                              } else {
+                                launchCashfreeCheckout({ invoiceId: inv._id });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                          >
+                            Pay Now
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => {
-                            if (lastAttempt?.invoiceId === inv._id) {
-                              verifyExistingPayment(lastAttempt);
-                            } else {
-                              launchCashfreeCheckout({ invoiceId: inv._id });
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                          onClick={() =>
+                            handleDownloadPdf(inv._id, inv.invoiceNumber)
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50"
                         >
-                          Pay Now
+                          <Download size={13} /> PDF
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleDownloadPdf(inv._id, inv.invoiceNumber)
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50"
-                      >
-                        <Download size={13} /> PDF
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
