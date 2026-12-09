@@ -6,6 +6,8 @@ import {
   ArrowRight,
   Building2,
   Home,
+  Tablet,
+  Users,
   UtensilsCrossed,
   X,
   type LucideIcon,
@@ -31,6 +33,12 @@ const RECEPTIONIST_URL =
   process.env.NEXT_PUBLIC_RECEPTIONIST_URL || "http://localhost:5175";
 const KITCHEN_URL =
   process.env.NEXT_PUBLIC_KITCHEN_URL || "http://localhost:5176";
+const GUEST_URL = process.env.NEXT_PUBLIC_GUEST_URL || "http://localhost:5177";
+const SELF_CHECKIN_URL =
+  process.env.NEXT_PUBLIC_SELF_CHECKIN_URL || "http://localhost:5178";
+const TABLE_ORDER_URL =
+  process.env.NEXT_PUBLIC_TABLE_ORDER_URL || "http://localhost:5179";
+const KIOSK_URL = process.env.NEXT_PUBLIC_KIOSK_URL || "http://localhost:5180";
 
 const PORTALS: PortalOption[] = [
   {
@@ -59,6 +67,42 @@ const PORTALS: PortalOption[] = [
     href: `${KITCHEN_URL}/login`,
     icon: UtensilsCrossed,
     badge: "Kitchen Display",
+  },
+  {
+    role: "Guest",
+    title: "Guest Harmony Portal",
+    description:
+      "In-room guest services, requests, dining and hotel information.",
+    href: GUEST_URL,
+    icon: Users,
+    badge: "Guest",
+  },
+  {
+    role: "Self Check-in",
+    title: "Self Check-in Kiosk",
+    description:
+      "Guests can check in, verify identity and collect their room key.",
+    href: SELF_CHECKIN_URL,
+    icon: Home,
+    badge: "Check-in",
+  },
+  {
+    role: "Table Order",
+    title: "Digital Table Ordering",
+    description:
+      "Browse the menu, place table orders and track dining requests.",
+    href: TABLE_ORDER_URL,
+    icon: UtensilsCrossed,
+    badge: "Dine-in",
+  },
+  {
+    role: "Kiosk",
+    title: "HotelOS Kiosk",
+    description:
+      "Self-service terminal for check-in, orders and guest information.",
+    href: KIOSK_URL,
+    icon: Tablet,
+    badge: "Kiosk",
   },
 ];
 
@@ -117,7 +161,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-brand-700/60 hover:bg-surface-100 hover:text-brand-900 rounded-lg p-2 transition-colors"
+            className="text-brand-700/60 hover:bg-surface-100 hover:text-brand-900 focus-visible:ring-primary-500 rounded-lg p-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             <X className="h-5 w-5" />
           </button>
@@ -131,7 +175,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               <a
                 key={portal.role}
                 href={portal.href}
-                className="group border-surface-200 hover:bg-primary-50/30 relative flex items-start gap-4 rounded-xl border p-4 transition-all hover:border-[#d4a02f] hover:shadow-sm"
+                className="group border-surface-200 hover:bg-primary-50/30 focus-visible:ring-primary-500 relative flex items-start gap-4 rounded-xl border p-4 transition-all hover:border-[#d4a02f] hover:shadow-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 <div className="bg-brand-900 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white transition-colors group-hover:bg-[#d4a02f]">
                   <IconComponent className="h-5 w-5" />

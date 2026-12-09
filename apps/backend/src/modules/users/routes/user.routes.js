@@ -11,6 +11,11 @@ import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
+  checkResourceLimit,
+  requireActiveSubscription,
+  requireRoleFeature,
+} from "#/shared/middleware/subscription.middleware.js";
+import {
   createUserBodySchema,
   updateUserBodySchema,
   resetUserPasswordBodySchema,
@@ -26,7 +31,10 @@ router.post(
   "/",
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN"),
+  requireActiveSubscription(),
+  checkResourceLimit("users"),
   validate({ body: createUserBodySchema }),
+  requireRoleFeature("receptionist_access", "RECEPTIONIST"),
   createUser,
 );
 
@@ -43,6 +51,7 @@ router.put(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN"),
   validate({ params: userIdParamsSchema, body: updateUserBodySchema }),
+  requireRoleFeature("receptionist_access", "RECEPTIONIST"),
   updateUser,
 );
 

@@ -87,6 +87,16 @@ export interface RazorpayData {
   orderId: string;
 }
 
+export interface PaymentGatewayData {
+  gateway: "CASHFREE" | "RAZORPAY";
+  gatewayOrderId: string;
+  paymentSessionId?: string;
+  environment?: "sandbox" | "production";
+  keyId?: string;
+  amount: number;
+  currency: string;
+}
+
 export interface Order {
   id: string;
   items: CartItem[];
@@ -99,14 +109,15 @@ export interface Order {
   paymentMethod: string;
   paymentStatus: string;
   createdAt: string;
-  razorpay?: RazorpayData;
+  payment?: PaymentGatewayData;
 }
 
 export interface PaymentVerificationInput {
   orderId: string;
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
+  gateway: "CASHFREE" | "RAZORPAY";
+  gatewayOrderId: string;
+  gatewayPaymentId?: string;
+  gatewaySignature?: string;
 }
 
 export interface ServiceRequestInput {

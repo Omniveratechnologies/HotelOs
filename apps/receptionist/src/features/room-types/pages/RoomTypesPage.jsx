@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 import RoomTypeModal from "../components/RoomTypeModal.jsx";
 import { getRoomTypes, deleteRoomType } from "@hotelos/api";
 

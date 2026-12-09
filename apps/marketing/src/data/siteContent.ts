@@ -7,13 +7,25 @@ import type {
 } from "../types/marketing";
 
 /* ------------------------------------------------------------------ */
+/* Site URL (SEO)                                                      */
+/* ------------------------------------------------------------------ */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.SITE_URL ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
+
+/* ------------------------------------------------------------------ */
 /* Routes                                                              */
 /* ------------------------------------------------------------------ */
 export const ROUTES = {
   home: "/",
   login: "/login",
   pricing: "/pricing",
-  requestDemo: "#",
+  faq: "/pricing#faq",
+  checkout: "/checkout",
+  contact: "/contact",
+  requestDemo: "/contact",
 
   pms: "/solutions/pms",
   pos: "/solutions/pos",
@@ -23,6 +35,24 @@ export const ROUTES = {
   nexusPms: "/solutions/nexus-pms",
   nexusPos: "/solutions/x-factor",
 } as const;
+
+export type LeadPurpose =
+  "BUY_HOTELOS" | "NEXUS_QUOTE" | "DEMO" | "SUPPORT" | "NEWSLETTER";
+
+/** Shared checkout deep link used by every pricing-first CTA. */
+export function checkoutPlanUrl(
+  planCode: string,
+  cycle: "MONTHLY" | "ANNUAL" = "MONTHLY",
+) {
+  return `${ROUTES.checkout}?plan=${encodeURIComponent(planCode)}&cycle=${cycle}`;
+}
+
+/** Contact links carry the purpose so the form opens on the right card. */
+export function purposeUrl(purpose: LeadPurpose, planCode?: string) {
+  const params = new URLSearchParams({ purpose });
+  if (planCode) params.set("plan", planCode);
+  return `${ROUTES.contact}?${params.toString()}`;
+}
 
 /* ------------------------------------------------------------------ */
 /* Images                                                              */
@@ -42,7 +72,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Solutions", menu: "solutions" },
   { label: "Management Suite", href: ROUTES.managementSuite },
   { label: "Pricing", href: ROUTES.pricing },
-  { label: "Resources", href: "#", hasMenu: true },
+  { label: "Resources", href: ROUTES.faq, hasMenu: true },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -166,7 +196,7 @@ export const FOOTER: {
         { label: "Blogs", to: "#" },
         { label: "Help Center", to: "#" },
         { label: "Case Studies", to: "#" },
-        { label: "Contact Us", to: "#" },
+        { label: "Contact Us", to: ROUTES.contact },
       ],
     },
   ],

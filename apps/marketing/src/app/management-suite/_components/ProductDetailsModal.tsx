@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import ImageSlot from "@/components/ui/ImageSlot";
 import { Icon } from "@/components/ui/MarketingIcons";
-import { ROUTES } from "@/data/siteContent";
+import { purposeUrl } from "@/data/siteContent";
 import { THEMES } from "@/data/themes";
 import type { ProductModalData } from "../_types/managementTypes";
 
@@ -15,10 +15,13 @@ const t = THEMES.gold;
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DEFAULT_QUOTE_CTA = { label: "Get a Quote", to: ROUTES.requestDemo };
+const DEFAULT_QUOTE_CTA = {
+  label: "Get a Quote",
+  to: purposeUrl("NEXUS_QUOTE"),
+};
 const DEFAULT_EXPERT_CTA = {
   label: "Talk to Our Expert",
-  to: ROUTES.requestDemo,
+  to: purposeUrl("NEXUS_QUOTE"),
 };
 
 export interface ProductDetailsModalProps {

@@ -26,6 +26,14 @@ import "#/modules/sessions/models/Session.js";
 import "#/modules/sessions/models/KioskHandoff.js";
 import "#/modules/service-requests/models/ServiceRequest.js";
 import "#/modules/orders/models/Order.js";
+import "#/modules/subscriptions/models/SubscriptionPlan.js";
+import "#/modules/subscriptions/models/HotelSubscription.js";
+import "#/modules/subscriptions/models/SubscriptionInvoice.js";
+import "#/modules/subscriptions/models/SubscriptionOffer.js";
+import "#/modules/subscriptions/models/SubscriptionWebhookEvent.js";
+import "#/modules/onboarding/models/OnboardingCheckout.js";
+import "#/modules/billing/models/PlatformPaymentSettings.js";
+import "#/modules/content/models/MarketingVideoSetting.js";
 
 /**
  * Ensures all application schemas are registered with Mongoose.

@@ -29,7 +29,7 @@ Guest-facing digital dining menu, table ordering, payment, and assistance reques
 - **Multi-Round Ordering**: Guests can order appetizers, main courses, and additional drinks/desserts in separate rounds throughout their dining visit.
 - **Consolidated Master Folio**: The `/bill` page aggregates all orders placed during that table session into an itemized master bill.
 - **Split-Bill Calculator**: Built-in interactive split calculator allowing guests to divide total charges evenly among dining companions.
-- **Payment Settlement**: Supports Cash on Delivery, Room Folio Charge, or instant online payment via Razorpay.
+- **Payment Settlement**: Supports Cash on Delivery, Room Folio Charge, or instant online payment via the property's configured gateway (Cashfree or Razorpay; hidden if not configured).
 
 ### 4. Staff Assistance Requests (`/assistance`)
 

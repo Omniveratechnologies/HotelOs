@@ -17,6 +17,7 @@ import type {
   GuestInfo,
   MenuItem,
   Order,
+  PaymentGatewayData,
   ServiceRequest,
   ServiceRequestType,
 } from "@/types/guest-dashboard";
@@ -26,7 +27,7 @@ import {
   verifyPayment as verifyPaymentApi,
   fetchMyOrders,
 } from "@/services/orderApi";
-import { openRazorpayCheckout } from "@/services/razorpayCheckout";
+import { openPaymentCheckout } from "@/services/paymentCheckout";
 import { connectGuestSocket, disconnectGuestSocket } from "@/services/socket";
 import type { Socket } from "socket.io-client";
 
@@ -51,6 +52,9 @@ export type GuestDashboardValue = {
     items: { foodItemId: string; quantity: number }[],
     paymentMethod: "COD" | "ONLINE",
   ) => Promise<void>;
+  /** Retry checkout for the order that was already created, without creating a duplicate. */
+  retryPayment: () => Promise<void>;
+  hasPendingPayment: boolean;
   refreshOrders: () => Promise<void>;
 
   requests: ServiceRequest[];
@@ -217,6 +221,54 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
     };
   }, [guest?.id, loadOrders, loadRequests]);
 
+  const [pendingPayment, setPendingPayment] = useState<{
+    orderId: string;
+    payment: PaymentGatewayData;
+  } | null>(null);
+
+  const runCheckout = useCallback(
+    async (orderId: string, paymentData: PaymentGatewayData) => {
+      await new Promise<void>((resolve, reject) => {
+        openPaymentCheckout({
+          gateway: paymentData.gateway,
+          gatewayOrderId: paymentData.gatewayOrderId,
+          paymentSessionId: paymentData.paymentSessionId,
+          environment: paymentData.environment,
+          keyId: paymentData.keyId,
+          amount: paymentData.amount,
+          currency: paymentData.currency,
+          guestName: guest?.name,
+          onSuccess: async (verification) => {
+            try {
+              await verifyPaymentApi({ orderId, ...verification });
+              setPendingPayment(null);
+              await loadOrders();
+              resolve();
+            } catch (err) {
+              reject(
+                err instanceof Error
+                  ? err
+                  : new Error("Payment verification failed"),
+              );
+            }
+          },
+          onDismiss: () => {
+            reject(new Error("Payment was cancelled by you"));
+          },
+          onError: (message) => {
+            reject(new Error(`Payment failed: ${message}`));
+          },
+        }).catch(reject);
+      });
+    },
+    [loadOrders, guest],
+  );
+
+  const retryPayment = useCallback(async () => {
+    if (!pendingPayment) return;
+    await runCheckout(pendingPayment.orderId, pendingPayment.payment);
+  }, [pendingPayment, runCheckout]);
+
   const placeOrder = useCallback(
     async (
       items: { foodItemId: string; quantity: number }[],
@@ -225,53 +277,25 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
       try {
         const result = await placeOrderApi(items, paymentMethod);
 
-        if (paymentMethod === "COD" || !result.razorpay) {
+        if (paymentMethod === "COD" || !result.payment) {
           await loadOrders();
           return;
         }
 
-        // ONLINE: open Razorpay checkout, then verify on success.
-        await new Promise<void>((resolve, reject) => {
-          openRazorpayCheckout({
-            keyId: result.razorpay!.keyId,
-            amount: result.razorpay!.amount,
-            currency: result.razorpay!.currency,
-            orderId: result.razorpay!.orderId,
-            guestName: guest?.name,
-            onSuccess: async (response) => {
-              try {
-                await verifyPaymentApi({
-                  orderId: result.id,
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature,
-                });
-                await loadOrders();
-                resolve();
-              } catch (err) {
-                reject(
-                  err instanceof Error
-                    ? err
-                    : new Error("Payment verification failed"),
-                );
-              }
-            },
-            onDismiss: () => {
-              reject(new Error("Payment was cancelled"));
-            },
-          });
-        });
+        // Keep the created order so a cancelled/failed payment can be retried
+        // against the SAME order instead of creating duplicates.
+        setPendingPayment({ orderId: result.id, payment: result.payment });
+        await runCheckout(result.id, result.payment);
       } catch (err) {
         reportFailure(
           err instanceof Error ? err.message : "Failed to place order",
-          // oxlint-disable-next-line react/immutability -- recursive self-reference so the failed attempt can be retried
-          () => placeOrder(items, paymentMethod),
+          // oxlint-disable-next-line react/immutability -- retry resolves through the stable callback defined above
+          () => retryPayment(),
         );
         throw err;
       }
     },
-    // oxlint-disable-next-line react/memo-dependencies -- `guest` is not read directly; only its changing identity should invalidate this memo
-    [loadOrders, reportFailure, guest],
+    [loadOrders, reportFailure, runCheckout, retryPayment],
   );
 
   const sendServiceRequest = useCallback(
@@ -328,6 +352,8 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
       orders,
       ordersState,
       placeOrder,
+      retryPayment,
+      hasPendingPayment: Boolean(pendingPayment),
       refreshOrders: loadOrders,
       requests,
       requestsState,
@@ -350,6 +376,8 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
       orders,
       ordersState,
       placeOrder,
+      retryPayment,
+      pendingPayment,
       loadOrders,
       requests,
       requestsState,

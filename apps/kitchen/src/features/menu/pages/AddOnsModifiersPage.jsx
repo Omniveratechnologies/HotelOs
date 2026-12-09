@@ -67,15 +67,6 @@ export default function AddOnsModifiers() {
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between">
-        <div className="hidden">
-          <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
-            Menu Management
-          </p>
-          <h1 className="text-2xl font-bold">Add-ons / Modifiers</h1>
-          <p className="text-surface-600 text-sm">
-            Create and manage modifier groups and options.
-          </p>
-        </div>
         <button
           onClick={() => {
             setEditing({ ...empty, displayOrder: rows.length + 1 });

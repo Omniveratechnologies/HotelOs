@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 
 import ChannelStatusBadge from "../../../components/ChannelStatusBadge.jsx";
 import RoomTypeFormModal from "../components/RoomTypeFormModal.jsx";

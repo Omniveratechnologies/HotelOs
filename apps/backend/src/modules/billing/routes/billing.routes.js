@@ -1,5 +1,6 @@
 import express from "express";
 import { route } from "#/utils/http.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import Coupon from "../models/Coupon.js";
 import { couponDTO } from "../dto/billing.dto.js";
 import {
@@ -151,6 +152,22 @@ router.get(
     }
   }),
 );
+// Gateway credentials are owner-only. Kitchen/receptionist may view masked
+// settings but must never be able to change where guest payments are sent.
+router.get(
+  "/settings",
+  authenticate,
+  authorize("SUB_ADMIN", "KITCHEN", "RECEPTIONIST"),
+  getBillingSettings,
+);
+router.patch(
+  "/settings",
+  authenticate,
+  authorize("SUB_ADMIN"),
+  requireFeature("payment_integrations"),
+  updateBillingSettings,
+);
+
 // keep this ABOVE router.use(authenticate, authorize(...))
 router.use(authenticate, authorize("SUB_ADMIN", "KITCHEN", "RECEPTIONIST"));
 
@@ -279,9 +296,6 @@ router.get("/coupons", couponCrud.list);
 router.post("/coupons", couponCrud.create);
 router.patch("/coupons/:id", couponCrud.update);
 router.delete("/coupons/:id", couponCrud.remove);
-
-router.get("/settings", getBillingSettings);
-router.patch("/settings", updateBillingSettings);
 
 router.get("/rooms", listRoomsLookup);
 

@@ -36,6 +36,19 @@ export const createHotelBodySchema = z
     subscriptionStartDate: dateSchema,
     subscriptionEndDate: dateSchema,
     aiosellHotelCode: z.string().optional(),
+    pmsPlanCode: z.string().trim().nullable().optional(),
+    posPlanCode: z.string().trim().nullable().optional(),
+    posOutletCount: z.number().int().min(0).optional().default(0),
+    billingCycle: z
+      .enum(["MONTHLY", "ANNUAL", "CUSTOM"])
+      .optional()
+      .default("MONTHLY"),
+    activationMode: z
+      .enum(["DIRECT_ADMIN", "CASHFREE_CHECKOUT"])
+      .optional()
+      .default("DIRECT_ADMIN"),
+    offerCode: z.string().trim().nullable().optional(),
+    customPricing: z.record(z.string(), z.unknown()).optional(),
   })
   .refine((data) => data.checkInTime !== data.checkOutTime, {
     message: "Check-out time must differ from check-in time",

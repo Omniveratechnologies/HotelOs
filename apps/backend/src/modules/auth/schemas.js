@@ -4,6 +4,10 @@ const mongoIdSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
 
+export const switchHotelBodySchema = z.object({
+  hotelId: mongoIdSchema,
+});
+
 // =====================================================
 // PASSWORD STRENGTH SCHEMA
 // =====================================================

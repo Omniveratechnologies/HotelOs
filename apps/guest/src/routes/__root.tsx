@@ -16,6 +16,17 @@ import { useAuth } from "@/context/useAuth";
 import { GuestDashboardProvider } from "@/context/GuestDashboardContext";
 import { LoginPage } from "@/components/auth/LoginPage";
 import { KioskRoomStandby } from "@/components/kiosk/KioskRoomStandby";
+import { SubscriptionExpiredScreen } from "../../../../packages/ui/src/SubscriptionExpiredScreen.jsx";
+import { useSubscriptionBlock } from "../../../../packages/ui/src/useSubscriptionBlock.jsx";
+import { API_BASE_URL } from "@/config/api";
+
+async function fetchPublicSubscriptionStatus(hotelId: string) {
+  const res = await fetch(
+    `${API_BASE_URL}/subscriptions/public-status/${encodeURIComponent(hotelId)}`,
+  );
+  if (!res.ok) return null;
+  return res.json();
+}
 
 function NotFoundComponent() {
   return (
@@ -41,7 +52,13 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({
+  error,
+  reset,
+}: {
+  error: unknown;
+  reset?: () => void;
+}) {
   console.error(error);
   const router = useRouter();
 
@@ -59,7 +76,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           <button
             onClick={() => {
               router.invalidate();
-              reset();
+              reset?.();
             }}
             className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors"
           >
@@ -126,6 +143,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script src="https://sdk.cashfree.com/js/v3/cashfree.js" />
         <script src="https://checkout.razorpay.com/v1/checkout.js" />
       </head>
       <body>
@@ -137,8 +155,34 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function AppGate() {
-  const { user, loading, isKiosk, kioskIdle, kioskInfo, refreshKioskSession } =
-    useAuth();
+  const {
+    user,
+    loading,
+    error,
+    isKiosk,
+    kioskIdle,
+    kioskInfo,
+    refreshKioskSession,
+  } = useAuth();
+
+  const subscriptionGate = useSubscriptionBlock({
+    hotelId: user?.hotelId || kioskInfo?.hotelId || null,
+    fetchStatus: fetchPublicSubscriptionStatus,
+    entitlements: user?.entitlements,
+    error: error ? { message: error } : null,
+    hotelName: user?.hotelName || kioskInfo?.hotelName || null,
+    enabled: !loading,
+  });
+
+  if (subscriptionGate.blocked) {
+    return (
+      <SubscriptionExpiredScreen
+        ownerContact={subscriptionGate.ownerContact}
+        hotelName={subscriptionGate.hotelName ?? undefined}
+        message={subscriptionGate.message ?? undefined}
+      />
+    );
+  }
 
   if (loading) {
     return (

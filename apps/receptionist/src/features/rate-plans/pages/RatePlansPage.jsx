@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 import { toLocalDateString } from "@hotelos/utils";
 import RatePlanModal from "../components/RatePlanModal.jsx";
 import AiosellRatesMatrix from "../components/AiosellRatesMatrix.jsx";

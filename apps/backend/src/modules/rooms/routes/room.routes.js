@@ -11,6 +11,11 @@ import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
+  checkResourceLimit,
+  requireActiveSubscription,
+  requireFeature,
+} from "#/shared/middleware/subscription.middleware.js";
+import {
   createRoomBodySchema,
   updateRoomBodySchema,
   checkOutRoomBodySchema,
@@ -20,13 +25,23 @@ import {
 
 const router = express.Router();
 
-router.use(authenticate, authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"));
+router.use(
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
+  requireActiveSubscription(),
+  requireFeature("room_management"),
+);
 
 router.get("/", validate({ query: getRoomsQuerySchema }), getRooms);
 
 router.get("/:id", validate({ params: roomIdParamsSchema }), getRoomById);
 
-router.post("/", validate({ body: createRoomBodySchema }), createRoom);
+router.post(
+  "/",
+  checkResourceLimit("rooms"),
+  validate({ body: createRoomBodySchema }),
+  createRoom,
+);
 
 router.patch(
   "/:id",

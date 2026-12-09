@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save, Bell, User } from "lucide-react";
+import { Save, Bell, CreditCard, User, Zap } from "lucide-react";
 import {
   Header,
   Input,
@@ -8,6 +8,22 @@ import {
   ChangePasswordCard,
 } from "@hotelos/ui/components";
 import { currentAdmin } from "../../../data/mockData.js";
+import {
+  useGatewayMutations,
+  useGatewaySettings,
+} from "../../subscriptions/hooks/useSubscriptions.js";
+
+const SECRET_MASK = "••••••••";
+const FIELD =
+  "border-surface-200 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none";
+
+function formatTestedAt(value) {
+  if (!value) return "—";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? String(value)
+    : parsed.toLocaleString("en-IN");
+}
 
 function SectionCard({ icon: Icon, title, description, children }) {
   return (
@@ -63,6 +79,84 @@ export default function SettingsPage() {
   const [notifyRequests, setNotifyRequests] = useState(true);
   const [notifyTransactions, setNotifyTransactions] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { settings = {} } = useGatewaySettings();
+  const { saveSettings, testConnection } = useGatewayMutations();
+  // Only user edits live in state; server values are derived so a refetch can
+  // never overwrite unsaved input or reveal a stored secret.
+  const [gatewayEdits, setGatewayEdits] = useState({});
+  const gateway = {
+    cashfreeEnv: gatewayEdits.cashfreeEnv ?? settings.cashfreeEnv ?? "sandbox",
+    cashfreeAppId: gatewayEdits.cashfreeAppId ?? settings.cashfreeAppId ?? "",
+    cashfreeApiVersion:
+      gatewayEdits.cashfreeApiVersion ??
+      settings.cashfreeApiVersion ??
+      "2026-01-01",
+    cashfreeSecretKey: gatewayEdits.cashfreeSecretKey ?? "",
+    cashfreeWebhookSecret: gatewayEdits.cashfreeWebhookSecret ?? "",
+  };
+  const [gatewayMessage, setGatewayMessage] = useState(null);
+  const [testResult, setTestResult] = useState(null);
+
+  const setGatewayField = (key, value) =>
+    setGatewayEdits((current) => ({ ...current, [key]: value }));
+
+  async function handleGatewaySave(e) {
+    e.preventDefault();
+    setGatewayMessage(null);
+    const payload = {
+      cashfreeEnv: gateway.cashfreeEnv,
+      cashfreeAppId: gateway.cashfreeAppId,
+      cashfreeApiVersion: gateway.cashfreeApiVersion,
+    };
+    if (
+      gateway.cashfreeSecretKey &&
+      gateway.cashfreeSecretKey !== SECRET_MASK
+    ) {
+      payload.cashfreeSecretKey = gateway.cashfreeSecretKey;
+    }
+    if (
+      gateway.cashfreeWebhookSecret &&
+      gateway.cashfreeWebhookSecret !== SECRET_MASK
+    ) {
+      payload.cashfreeWebhookSecret = gateway.cashfreeWebhookSecret;
+    }
+    try {
+      await saveSettings.mutateAsync(payload);
+      setGatewayMessage({
+        ok: true,
+        text: "Gateway settings saved. Secrets are stored encrypted and are never shown again.",
+      });
+      setGatewayEdits((current) => ({
+        ...current,
+        cashfreeSecretKey: "",
+        cashfreeWebhookSecret: "",
+      }));
+    } catch (err) {
+      setGatewayMessage({
+        ok: false,
+        text: err?.message || "Could not save gateway settings.",
+      });
+    }
+  }
+
+  async function handleGatewayTest() {
+    setGatewayMessage(null);
+    setTestResult(null);
+    try {
+      const result = await testConnection.mutateAsync();
+      setTestResult({
+        ok: Boolean(result?.ok),
+        text: result?.message || "Connection check completed.",
+        environment: result?.environment,
+        testedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      setTestResult({
+        ok: false,
+        text: err?.message || "Could not reach the gateway.",
+      });
+    }
+  }
 
   function handleSave(e) {
     e.preventDefault();
@@ -137,6 +231,168 @@ export default function SettingsPage() {
               </span>
             )}
           </div>
+        </form>
+
+        <form onSubmit={handleGatewaySave} className="space-y-5">
+          <SectionCard
+            icon={CreditCard}
+            title="Payment Gateway (Cashfree)"
+            description="Platform-wide Cashfree credentials used for subscription checkouts and payment links."
+          >
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    className="text-brand-900 mb-1.5 block text-sm font-semibold"
+                    htmlFor="cashfree-env"
+                  >
+                    Environment
+                  </label>
+                  <select
+                    id="cashfree-env"
+                    className={FIELD}
+                    value={gateway.cashfreeEnv}
+                    onChange={(e) =>
+                      setGatewayField("cashfreeEnv", e.target.value)
+                    }
+                  >
+                    <option value="sandbox">Sandbox (test)</option>
+                    <option value="production">Production (live)</option>
+                  </select>
+                </div>
+                <Input
+                  label="API version"
+                  value={gateway.cashfreeApiVersion}
+                  onChange={(e) =>
+                    setGatewayField("cashfreeApiVersion", e.target.value)
+                  }
+                  placeholder="2026-01-01"
+                />
+              </div>
+
+              <Input
+                label="App ID"
+                value={gateway.cashfreeAppId}
+                onChange={(e) =>
+                  setGatewayField("cashfreeAppId", e.target.value)
+                }
+                placeholder="Cashfree app ID"
+              />
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Secret key"
+                  type="password"
+                  autoComplete="off"
+                  value={
+                    settings.hasCashfreeSecret && !gateway.cashfreeSecretKey
+                      ? SECRET_MASK
+                      : gateway.cashfreeSecretKey
+                  }
+                  onChange={(e) =>
+                    setGatewayField("cashfreeSecretKey", e.target.value)
+                  }
+                  hint={
+                    settings.hasCashfreeSecret
+                      ? "A secret is configured. Leave it unchanged to keep it, or type a new one to replace it."
+                      : "No secret configured yet."
+                  }
+                />
+                <Input
+                  label="Webhook secret"
+                  type="password"
+                  autoComplete="off"
+                  value={
+                    settings.hasWebhookSecret && !gateway.cashfreeWebhookSecret
+                      ? SECRET_MASK
+                      : gateway.cashfreeWebhookSecret
+                  }
+                  onChange={(e) =>
+                    setGatewayField("cashfreeWebhookSecret", e.target.value)
+                  }
+                  hint={
+                    settings.hasWebhookSecret
+                      ? "Leave unchanged to keep the existing webhook secret."
+                      : "No webhook secret configured yet."
+                  }
+                />
+              </div>
+
+              {settings.source && (
+                <p className="text-brand-700/60 text-xs">
+                  Configuration source: {settings.source}
+                </p>
+              )}
+
+              {gatewayMessage && (
+                <div
+                  className={`rounded-lg border p-3 text-sm ${
+                    gatewayMessage.ok
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-rose-200 bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {gatewayMessage.text}
+                </div>
+              )}
+
+              {testResult && (
+                <div
+                  className={`rounded-lg border p-3 text-sm font-medium ${
+                    testResult.ok
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-rose-200 bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {testResult.ok ? "Connection passed" : "Connection failed"} ·{" "}
+                  {testResult.text}
+                  {(testResult.environment || testResult.testedAt) && (
+                    <span className="block text-xs font-normal opacity-80">
+                      {testResult.environment
+                        ? `Environment: ${testResult.environment}`
+                        : ""}
+                      {testResult.environment && testResult.testedAt
+                        ? " · "
+                        : ""}
+                      {testResult.testedAt
+                        ? `Tested ${formatTestedAt(testResult.testedAt)}`
+                        : ""}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {settings.lastTestedAt && (
+                <p className="text-brand-700/60 text-xs">
+                  Last tested {formatTestedAt(settings.lastTestedAt)} —{" "}
+                  {settings.lastTestResult || "no result recorded"}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  icon={Save}
+                  loading={saveSettings.isPending}
+                >
+                  Save gateway settings
+                </Button>
+                <Button
+                  type="button"
+                  icon={Zap}
+                  onClick={handleGatewayTest}
+                  loading={testConnection.isPending}
+                  className="ring-primary-200 ring-2"
+                >
+                  Test connection
+                </Button>
+                <span className="text-brand-700/60 text-xs">
+                  Secrets are masked after saving and never displayed.
+                </span>
+              </div>
+            </div>
+          </SectionCard>
         </form>
 
         <TwoFactorSecurityCard />

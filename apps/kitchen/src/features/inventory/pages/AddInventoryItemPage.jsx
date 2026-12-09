@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
+import { Header } from "@hotelos/ui/components";
+
 import FormField from "@/components/FormField.jsx";
 import API_BASE_URL from "@/config/api.js";
 
@@ -250,126 +252,128 @@ const AddInventoryItem = () => {
     navigate("/inventory/stock-overview");
   };
 
+  const pageTitle = isEdit ? "Edit Inventory Item" : "Add New Inventory Item";
+  const pageDescription = isEdit
+    ? "Update the inventory item details."
+    : "Add a new item to your inventory.";
+
   if (fetchingItem) {
     return (
-      <div className="text-surface-600 flex min-h-[400px] items-center justify-center text-sm">
-        Loading inventory item...
+      <div className="bg-background-50 flex min-w-0 flex-1 flex-col">
+        <Header
+          pageTitle={pageTitle}
+          pageDescription="Loading inventory item..."
+        />
+        <div className="text-surface-600 flex min-h-[400px] items-center justify-center text-sm">
+          Loading inventory item...
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6">
-      <div className="bg-slate border-surface-200/70 mx-auto max-w-3xl rounded-xl border p-6">
-        \
-        <div className="mb-6">
-          <h1 className="text-brand-900 text-lg font-semibold">
-            {isEdit ? "Edit Inventory Item" : "Add New Inventory Item"}
-          </h1>
+    <div className="bg-background-50 flex min-w-0 flex-1 flex-col">
+      <Header pageTitle={pageTitle} pageDescription={pageDescription} />
+      <div className="p-6">
+        <div className="bg-slate border-surface-200/70 mx-auto max-w-3xl rounded-xl border p-6">
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <FormField
+                label="Item Name"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Enter item name"
+                required
+              />
 
-          <p className="text-surface-600 mt-1 text-xs">
-            {isEdit
-              ? "Update the inventory item details."
-              : "Add a new item to your inventory."}
-          </p>
+              <FormField
+                label="Category"
+                name="category"
+                type="select"
+                value={form.category}
+                onChange={handleChange}
+                options={categoryOptions}
+                required
+              />
+
+              {form.category === "Others" && (
+                <div className="md:col-span-2">
+                  <FormField
+                    label="Custom Category"
+                    name="customCategory"
+                    value={form.customCategory}
+                    onChange={handleChange}
+                    placeholder="Enter category name"
+                    required
+                  />
+                </div>
+              )}
+
+              <FormField
+                label="Unit"
+                name="unit"
+                type="select"
+                value={form.unit}
+                onChange={handleChange}
+                options={UNIT_OPTIONS}
+                required
+              />
+
+              <FormField
+                label="Minimum Stock"
+                name="minimumStock"
+                type="number"
+                value={form.minimumStock}
+                onChange={handleChange}
+                placeholder="Enter minimum stock"
+                min="0"
+                step="any"
+                required
+              />
+
+              <FormField
+                label="Cost Per Unit"
+                name="costPerUnit"
+                type="number"
+                value={form.costPerUnit}
+                onChange={handleChange}
+                placeholder="Enter cost per unit"
+                min="0"
+                step="any"
+                required
+              />
+
+              <FormField
+                label="Expiry Date"
+                name="expiryDate"
+                type="date"
+                value={form.expiryDate}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="mt-8 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={loading}
+                className="border-surface-200 text-surface-600 hover:border-surface-200 hover:text-brand-900 rounded-lg border px-4 py-2.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="hover:bg-white-400 bg-primary-500 rounded-lg px-5 py-2.5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? "Saving..." : isEdit ? "Update Item" : "Add Item"}
+              </button>
+            </div>
+          </form>
         </div>
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <FormField
-              label="Item Name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Enter item name"
-              required
-            />
-
-            <FormField
-              label="Category"
-              name="category"
-              type="select"
-              value={form.category}
-              onChange={handleChange}
-              options={categoryOptions}
-              required
-            />
-
-            {form.category === "Others" && (
-              <div className="md:col-span-2">
-                <FormField
-                  label="Custom Category"
-                  name="customCategory"
-                  value={form.customCategory}
-                  onChange={handleChange}
-                  placeholder="Enter category name"
-                  required
-                />
-              </div>
-            )}
-
-            <FormField
-              label="Unit"
-              name="unit"
-              type="select"
-              value={form.unit}
-              onChange={handleChange}
-              options={UNIT_OPTIONS}
-              required
-            />
-
-            <FormField
-              label="Minimum Stock"
-              name="minimumStock"
-              type="number"
-              value={form.minimumStock}
-              onChange={handleChange}
-              placeholder="Enter minimum stock"
-              min="0"
-              step="any"
-              required
-            />
-
-            <FormField
-              label="Cost Per Unit"
-              name="costPerUnit"
-              type="number"
-              value={form.costPerUnit}
-              onChange={handleChange}
-              placeholder="Enter cost per unit"
-              min="0"
-              step="any"
-              required
-            />
-
-            <FormField
-              label="Expiry Date"
-              name="expiryDate"
-              type="date"
-              value={form.expiryDate}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="mt-8 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={loading}
-              className="border-surface-200 text-surface-600 hover:border-surface-200 hover:text-brand-900 rounded-lg border px-4 py-2.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="hover:bg-white-400 bg-primary-500 rounded-lg px-5 py-2.5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Saving..." : isEdit ? "Update Item" : "Add Item"}
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );

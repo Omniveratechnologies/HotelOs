@@ -66,10 +66,29 @@ export const router = createBrowserRouter([
                 ),
               },
               {
-                path: "/subscriptions",
+                path: "/leads",
+                lazy: lazyPage(
+                  () => import("../features/leads/pages/LeadsPage.jsx"),
+                ),
+              },
+              {
+                path: "/plans",
+                lazy: lazyPage(
+                  () => import("../features/subscriptions/pages/PlansPage.jsx"),
+                ),
+              },
+              {
+                path: "/offers",
                 lazy: lazyPage(
                   () =>
-                    import("../features/subscriptions/pages/SubscriptionsPage.jsx"),
+                    import("../features/subscriptions/pages/OffersPage.jsx"),
+                ),
+              },
+              {
+                path: "/invoices",
+                lazy: lazyPage(
+                  () =>
+                    import("../features/subscriptions/pages/InvoicesPage.jsx"),
                 ),
               },
               {
@@ -91,6 +110,12 @@ export const router = createBrowserRouter([
                 lazy: lazyPage(
                   () =>
                     import("../features/channel-manager/pages/ChannelManagerPage.jsx"),
+                ),
+              },
+              {
+                path: "/content",
+                lazy: lazyPage(
+                  () => import("../features/content/pages/ContentPage.jsx"),
                 ),
               },
               {

@@ -18,6 +18,7 @@ import {
 } from "#/shared/services/audit.service.js";
 import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
+import { getHotelEntitlements } from "#/modules/subscriptions/services/entitlement.service.js";
 import { compare } from "bcryptjs";
 
 /**
@@ -203,6 +204,20 @@ export const login = async (req, res) => {
       });
     }
 
+    // Receptionist app requires the front-desk capability on the property's plan.
+    if (user.role === "RECEPTIONIST" && user.hotelId) {
+      const entitlements = await getHotelEntitlements(user.hotelId);
+      if (!entitlements?.features?.includes("receptionist_access")) {
+        return res.status(403).json({
+          success: false,
+          code: "PLAN_FEATURE_RESTRICTED",
+          requiredFeature: "receptionist_access",
+          message:
+            "Receptionist access is not included in this property's plan. Please ask the owner to upgrade in Billing.",
+        });
+      }
+    }
+
     // Reset failed login attempts on successful login
     await user.resetFailedLogin();
 
@@ -301,6 +316,10 @@ export const login = async (req, res) => {
       correlationId: req.id,
     });
 
+    const entitlements = user.hotelId
+      ? await getHotelEntitlements(user.hotelId)
+      : null;
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -317,6 +336,7 @@ export const login = async (req, res) => {
           bookingStatus,
           reservationNo,
           mustChangePassword: user.mustChangePassword,
+          entitlements,
         },
       },
     });
@@ -399,6 +419,79 @@ export const createSubAdmin = async (req, res) => {
 // =====================================================
 // LOGOUT
 // =====================================================
+
+// =============================================
+// PROPERTY SWITCHER (multi-property owners)
+// =============================================
+
+export const listAccessibleHotels = async (req, res) => {
+  try {
+    const user = req.user;
+    const ids =
+      user.role === "SUB_ADMIN" &&
+      Array.isArray(user.allowedHotelIds) &&
+      user.allowedHotelIds.length
+        ? user.allowedHotelIds
+        : user.hotelId
+          ? [user.hotelId]
+          : [];
+    if (!ids.length) return res.json({ success: true, hotels: [] });
+    const hotels = await Hotel.find({ _id: { $in: ids } })
+      .select("name hotelCode city email status")
+      .lean();
+    return res.json({
+      success: true,
+      activeHotelId: String(user.hotelId || ""),
+      hotels,
+    });
+  } catch (error) {
+    logger.error(error, "List accessible hotels failed");
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not load properties" });
+  }
+};
+
+export const switchHotel = async (req, res) => {
+  try {
+    const { hotelId } = req.validated.body;
+    const user = req.user;
+    const allowed = new Set(
+      (user.allowedHotelIds || (user.hotelId ? [user.hotelId] : [])).map(
+        String,
+      ),
+    );
+    if (!allowed.has(String(hotelId))) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have access to this property",
+      });
+    }
+    const hotel = await Hotel.findById(hotelId).lean();
+    if (!hotel) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Property not found" });
+    }
+    const scopedUser = { _id: user._id, role: user.role, hotelId };
+    const token = generateToken(scopedUser);
+    const entitlements = await getHotelEntitlements(hotelId);
+    return res.json({
+      success: true,
+      data: {
+        token,
+        hotelId: String(hotel._id),
+        hotelName: hotel.name,
+        entitlements,
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Switch hotel failed");
+    return res
+      .status(500)
+      .json({ success: false, message: "Could not switch property" });
+  }
+};
 
 export const logout = async (req, res) => {
   return res.status(200).json({

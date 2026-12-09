@@ -108,12 +108,6 @@ export default function PricingTaxes() {
     );
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
-      <header className="hidden">
-        <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
-          Menu Management
-        </p>
-        <h1 className="text-2xl font-bold">Pricing & Taxes</h1>
-      </header>
       <nav className="border-surface-200 mb-4 flex gap-1 overflow-x-auto border-b">
         {tabs.map((name) => (
           <button

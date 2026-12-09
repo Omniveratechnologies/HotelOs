@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LogoCarousel from "@/components/marketing/LogoCarousel";
 import CTA from "./_components/CTA";
 import GrowthBanner from "./_components/GrowthBanner";
-import Hero from "./_components/Hero";
+import HeroWithVideo from "./_components/HeroWithVideo";
 import PlatformFeatures from "./_components/PlatformFeatures";
 import PlatformStrip from "./_components/PlatformStrip";
 import SolutionsSection from "./_components/SolutionsSection";
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "HotelOS - Complete Hospitality Management System",
   description:
     "One connected operating system for your hotel and restaurant operations. Streamline front desk, billing, inventory, and online orders.",
+  alternates: { canonical: "/" },
 };
 
 export default function LandingPage() {
@@ -23,7 +24,7 @@ export default function LandingPage() {
 
   return (
     <>
-      <Hero images={images.hero} />
+      <HeroWithVideo images={images.hero} />
       <PlatformStrip />
       <LogoCarousel
         variant="compact"

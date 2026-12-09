@@ -12,6 +12,10 @@ import {
 } from "../controllers/order.controller.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
+  requireActiveSubscription,
+  requireFeature,
+} from "#/shared/middleware/subscription.middleware.js";
+import {
   createKitchenOrderBodySchema,
   kitchenOrderHistoryQuerySchema,
   orderIdParamsSchema,
@@ -24,6 +28,8 @@ const router = express.Router();
 router.use(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+  requireActiveSubscription(),
+  requireFeature("pos_access"),
 );
 
 router.get("/", getAllOrders);

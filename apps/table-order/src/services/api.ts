@@ -100,7 +100,22 @@ export interface SessionData {
   expiresAt: string;
 }
 
+export interface PublicHotelSubscriptionStatus {
+  hotelId: string;
+  status: string;
+  isActive: boolean;
+  daysRemaining?: number;
+  expiringSoon?: boolean;
+  ownerContact?: { name?: string; email?: string; phone?: string } | null;
+}
+
 export const api = {
+  // Public subscription status (no session required)
+  fetchPublicSubscriptionStatus: (hotelId: string) =>
+    request<PublicHotelSubscriptionStatus>(
+      `/subscriptions/public-status/${encodeURIComponent(hotelId)}`,
+    ),
+
   // Session Authentication APIs
   createQrGuestSession: (payload: {
     hotelId: string;
@@ -167,6 +182,14 @@ export const api = {
       headers: idempotencyKey ? { "x-idempotency-key": idempotencyKey } : {},
       body: JSON.stringify(input),
     }),
+
+  getTableOrderPaymentConfig: (hotelId: string) =>
+    request<{
+      onlinePaymentEnabled: boolean;
+      gateway: "CASHFREE" | "RAZORPAY" | null;
+      environment?: "sandbox" | "production";
+      keyId?: string;
+    }>(`/orders/table-order/payment-config/${hotelId}`),
 
   getOrder: (orderId: string) =>
     request<Order>(`/orders/table-order/${orderId}`),

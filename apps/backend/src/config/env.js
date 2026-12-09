@@ -24,6 +24,8 @@ const optionalUrl = () =>
 const envSchema = z.object({
   PORT: z.coerce.number().default(5001),
   HOST: z.string().default("0.0.0.0"),
+  // Public origin used to build capability URLs for private staff photos.
+  PUBLIC_API_URL: optionalUrl(),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
@@ -38,6 +40,7 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1, "REDIS_URL is required"),
 
   // Frontend URLs (Optional with dev fallbacks)
+  MARKETING_FRONTEND_URL: optionalUrl(),
   SUPER_ADMIN_FRONTEND_URL: optionalUrl(),
   SUB_ADMIN_FRONTEND_URL: optionalUrl(),
   RECEPTIONIST_FRONTEND_URL: optionalUrl(),
@@ -52,11 +55,18 @@ const envSchema = z.object({
   R2_ACCESS_KEY_ID: optionalString(),
   R2_SECRET_ACCESS_KEY: optionalString(),
   R2_BUCKET_NAME: optionalString(),
+  // Separate public bucket for marketing videos. Guest/docs stay in the
+  // private bucket above and are only ever served via presigned URLs.
+  R2_PUBLIC_BUCKET_NAME: optionalString(),
+  R2_PUBLIC_BASE_URL: optionalUrl(),
   R2_URL_TTL_SECONDS: z.coerce.number().default(900),
 
-  // Razorpay (Optional)
-  RAZORPAY_KEY_ID: optionalString(),
-  RAZORPAY_KEY_SECRET: optionalString(),
+  // Cashfree PG (Platform SaaS Subscriptions)
+  CASHFREE_APP_ID: optionalString(),
+  CASHFREE_SECRET_KEY: optionalString(),
+  CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  CASHFREE_WEBHOOK_SECRET: optionalString(),
+  CASHFREE_API_VERSION: z.string().default("2026-01-01"),
 
   // Email / SMTP (Optional)
   EMAIL_HOST: optionalString(),
@@ -101,6 +111,9 @@ const normalizeBaseUrl = (val, defaultUrl) => {
 export const env = {
   port: parsed.PORT,
   host: parsed.HOST,
+  publicApiUrl: parsed.PUBLIC_API_URL
+    ? parsed.PUBLIC_API_URL.replace(/\/+$/, "")
+    : `http://localhost:${parsed.PORT}`,
   nodeEnv: parsed.NODE_ENV,
   logLevel: parsed.LOG_LEVEL,
   mongoUri: parsed.MONGODB_URI,
@@ -108,6 +121,10 @@ export const env = {
   jwtExpiresIn: parsed.JWT_EXPIRES_IN,
   redisUrl: parsed.REDIS_URL,
   frontendUrls: {
+    marketing: normalizeBaseUrl(
+      parsed.MARKETING_FRONTEND_URL,
+      "http://localhost:3000",
+    ),
     superAdmin: normalizeBaseUrl(
       parsed.SUPER_ADMIN_FRONTEND_URL,
       "http://localhost:5173",
@@ -140,10 +157,19 @@ export const env = {
     accessKeyId: parsed.R2_ACCESS_KEY_ID,
     secretAccessKey: parsed.R2_SECRET_ACCESS_KEY,
     bucketName: parsed.R2_BUCKET_NAME,
+    publicBucketName: parsed.R2_PUBLIC_BUCKET_NAME,
+    publicBaseUrl: parsed.R2_PUBLIC_BASE_URL
+      ? parsed.R2_PUBLIC_BASE_URL.replace(/\/+$/, "")
+      : null,
     urlTtlSeconds: parsed.R2_URL_TTL_SECONDS,
   },
-  razorpayKeyId: parsed.RAZORPAY_KEY_ID,
-  razorpayKeySecret: parsed.RAZORPAY_KEY_SECRET,
+  cashfree: {
+    appId: parsed.CASHFREE_APP_ID,
+    secretKey: parsed.CASHFREE_SECRET_KEY,
+    env: parsed.CASHFREE_ENV,
+    webhookSecret: parsed.CASHFREE_WEBHOOK_SECRET,
+    apiVersion: parsed.CASHFREE_API_VERSION,
+  },
   email: {
     host: parsed.EMAIL_HOST,
     port: parsed.EMAIL_PORT,

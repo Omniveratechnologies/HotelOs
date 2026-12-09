@@ -12,6 +12,7 @@ import {
 import WebView, { WebViewNavigation } from "react-native-webview";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 import { useHeartbeat } from "@/hooks/useHeartbeat";
+import { useHotelSubscriptionGate } from "@/hooks/useHotelSubscriptionGate";
 import { useKioskMode } from "@/hooks/useKioskMode";
 import { useSocketCommands } from "@/hooks/useSocketCommands";
 import { heartbeatService } from "@/services/heartbeatService";
@@ -20,6 +21,7 @@ import { kioskApi } from "@/services/kioskApi";
 import { kioskStorage } from "@/lib/storage";
 import { kioskUnlockState } from "@/lib/kioskUnlockState";
 import { isSameSiteUrl, isSameOrInitialUrl } from "@/lib/urlSecurity";
+import { SubscriptionExpiredCard } from "@/components/SubscriptionExpiredCard";
 import { KioskAuthData } from "@/types";
 
 export function KioskScreen() {
@@ -38,6 +40,12 @@ export function KioskScreen() {
   const [currentUrl, setCurrentUrl] = useState<string | null>(null);
   const [webViewUri, setWebViewUri] = useState<string | null>(null);
   const [handoffCode, setHandoffCode] = useState<string | null>(null);
+
+  const subscriptionBlock = useHotelSubscriptionGate(
+    auth?.serverUrl,
+    auth?.hotelId,
+    Boolean(auth?.token),
+  );
 
   // Acquire a single-use handoff code whenever base URL or credentials change
   useEffect(() => {
@@ -299,6 +307,16 @@ export function KioskScreen() {
     setCanGoBack(navState.canGoBack);
     setCurrentUrl(navState.url);
   };
+
+  if (subscriptionBlock) {
+    return (
+      <SubscriptionExpiredCard
+        ownerContact={subscriptionBlock.ownerContact}
+        hotelName={auth?.hotelName}
+        onBack={handleExit}
+      />
+    );
+  }
 
   if (!url) {
     return (

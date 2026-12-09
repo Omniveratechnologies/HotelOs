@@ -1,6 +1,5 @@
 import React from "react";
-import { Header } from "@hotelos/ui/components/Header";
-import { KpiTile, KpiTileRow } from "@hotelos/ui/components";
+import { Header, KpiTile, KpiTileRow } from "@hotelos/ui/components";
 import { getIcon } from "../utils/iconMap";
 import { RangeTabs } from "./RangeTabs";
 import { DownloadMenu } from "./DownloadMenu";

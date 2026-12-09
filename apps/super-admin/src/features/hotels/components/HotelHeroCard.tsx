@@ -20,9 +20,9 @@ export const HotelHeroCard: React.FC<HotelHeroCardProps> = ({ hotel }) => {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-brand-900 text-2xl font-bold">
+              <h2 className="font-display text-brand-900 text-2xl font-bold">
                 {hotel.name}
-              </h1>
+              </h2>
               <Badge
                 status={hotel.status === "ACTIVE" ? "active" : "deactivated"}
               />

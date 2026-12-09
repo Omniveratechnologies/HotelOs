@@ -175,15 +175,6 @@ export default function ManageMenu() {
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between">
-        <div className="hidden">
-          <p className="text-primary-600 text-xs font-semibold tracking-[.22em] uppercase">
-            Menu Management
-          </p>
-          <h1 className="mt-1 text-2xl font-bold">Manage Menu</h1>
-          <p className="text-surface-600 text-sm">
-            Add, edit, enable/disable and manage all menu items.
-          </p>
-        </div>
         <button
           onClick={() => {
             setEditing({ ...blank });

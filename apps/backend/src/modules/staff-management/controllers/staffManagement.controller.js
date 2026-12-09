@@ -13,6 +13,8 @@ import {
   route,
 } from "../../../utils/http.js";
 import { deleteStaffPhotoByUrl } from "../services/photoStorage.service.js";
+import { verifyStaffPhotoToken } from "../services/staffPhotoToken.js";
+import { generateDownloadUrl } from "#/config/r2.js";
 
 import { StaffImport } from "../models/staffImport.js";
 import {
@@ -425,6 +427,20 @@ const findStaff = async (req) => {
   if (!staff) throw new ApiError(404, "Staff not found.");
   return { staff, hotelId };
 };
+
+// Public capability exchange: a signed staff-photo URL becomes a short-lived
+// presigned R2 URL. No auth header is needed because the token is the proof.
+export const staffPhotoRedirect = route(async (req, res) => {
+  const key = verifyStaffPhotoToken(req.params.token);
+  if (!key || !key.startsWith("staff/")) {
+    throw new ApiError(403, "This photo link is invalid or has expired.");
+  }
+  const url = await generateDownloadUrl(key, {
+    scope: "private",
+    expiresIn: 15 * 60,
+  });
+  return res.redirect(302, url);
+});
 
 // POST /staffManagement/:id/photo
 export const uploadPhoto = route(async (req, res) => {

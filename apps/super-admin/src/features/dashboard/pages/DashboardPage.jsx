@@ -93,11 +93,11 @@ export default function DashboardPage() {
           />
 
           <StatCard
-            label="Food transaction revenue"
+            label="Subscription revenue (paid)"
             value={loading ? "—" : formatCurrency(totalRevenue)}
             icon={Wallet}
             accent="amber"
-            trend="Across all properties"
+            trend="Across all hotels"
           />
 
           <StatCard

@@ -4,8 +4,8 @@ import { useCallback, useState } from "react";
 
 import CtaBanner from "@/components/marketing/CtaBanner";
 import FeatureStrip from "@/components/marketing/FeatureStrip";
-import ProductHero from "@/components/marketing/ProductHero";
-import { ROUTES } from "@/data/siteContent";
+import ProductHeroWithVideo from "@/components/marketing/ProductHeroWithVideo";
+import { purposeUrl } from "@/data/siteContent";
 import useSiteImages from "@/hooks/useSiteImages";
 import ConnectedSystem from "./ConnectedSystem";
 import HardwareGrid from "./HardwareGrid";
@@ -37,7 +37,8 @@ export default function ManagementSuiteContent() {
 
   return (
     <>
-      <ProductHero
+      <ProductHeroWithVideo
+        videoSlot="fallback"
         theme="gold"
         eyebrow={{ tag: "MANAGEMENT SUITE" }}
         title={[
@@ -46,8 +47,8 @@ export default function ManagementSuiteContent() {
           [{ text: "Operation.", accent: true }],
         ]}
         description="A complete ecosystem of software and hardware for hotels and restaurants — designed to work seamlessly together."
-        primaryCta={{ label: "Request Demo", to: ROUTES.requestDemo }}
-        secondaryCta={{ label: "Contact Sales", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "Request Demo", to: purposeUrl("DEMO") }}
+        secondaryCta={{ label: "Contact Sales", to: purposeUrl("DEMO") }}
         checks={[
           "Hotels",
           "Restaurants",
@@ -130,8 +131,8 @@ export default function ManagementSuiteContent() {
         eyebrow="Ready to transform your business?"
         title="Bring Your Hospitality Operations Together"
         description="Get a personalized demo and see how HotelOS can simplify your operations and increase your revenue."
-        primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
-        secondaryCta={{ label: "Talk to Sales", to: ROUTES.requestDemo }}
+        primaryCta={{ label: "Request a Demo", to: purposeUrl("DEMO") }}
+        secondaryCta={{ label: "Talk to Sales", to: purposeUrl("DEMO") }}
         stats={CTA_STATS}
         backgroundSrc={images.ctaBackground}
         backgroundLabel="Restaurant background"

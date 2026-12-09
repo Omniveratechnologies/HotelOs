@@ -69,6 +69,14 @@ try {
 
   logger.info("SERVER: MongoDB connected");
 
+  const { loadPlatformGatewayConfig } =
+    await import("#/config/platformGateway.js");
+  await loadPlatformGatewayConfig();
+
+  const { seedDefaultSubscriptionPlans } =
+    await import("#/modules/subscriptions/index.js");
+  await seedDefaultSubscriptionPlans();
+
   httpServer = createServer(app);
   initSocket(httpServer);
   httpServer.listen(PORT, HOST, () => {

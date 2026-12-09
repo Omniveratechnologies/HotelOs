@@ -46,6 +46,23 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    // Owners who purchase multiple properties share one account and switch the
+    // active hotel with a scoped JWT. Every tenant request validates that the
+    // token's hotelId is still in this allow-list.
+    ownerKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
+
+    allowedHotelIds: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "Hotel",
+      default: [],
+    },
+
     // Subscription is applicable to Sub Admin accounts
     subscriptionStartDate: {
       type: Date,

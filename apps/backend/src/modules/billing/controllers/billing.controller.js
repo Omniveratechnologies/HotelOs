@@ -5,6 +5,10 @@ import KOT from "../models/KOT.js";
 import Charge from "../models/Charge.js";
 import Coupon from "../models/Coupon.js";
 import BillingSettings from "../models/BillingSettings.js";
+import {
+  preparePaymentSettingsForSave,
+  sanitizePaymentSettingsForClient,
+} from "../services/paymentGateway.service.js";
 import BillingWorkflow from "../models/BillingWorkflow.js";
 import FoodItem from "#/modules/food-items/models/FoodItem.js";
 import {
@@ -644,9 +648,13 @@ export const getBillingSettings = async (req, res) => {
     let settings = await BillingSettings.findOne({ hotelId: req.user.hotelId });
     if (!settings)
       settings = await BillingSettings.create({ hotelId: req.user.hotelId });
-    return res
-      .status(200)
-      .json({ success: true, data: billingSettingsDTO(settings) });
+    const dto = billingSettingsDTO(settings);
+    if (dto.paymentSettings) {
+      dto.paymentSettings = sanitizePaymentSettingsForClient(
+        dto.paymentSettings,
+      );
+    }
+    return res.status(200).json({ success: true, data: dto });
   } catch (error) {
     logger.error(error, "Get billing settings error");
     return res
@@ -657,14 +665,45 @@ export const getBillingSettings = async (req, res) => {
 
 export const updateBillingSettings = async (req, res) => {
   try {
+    const existing = await BillingSettings.findOne({
+      hotelId: req.user.hotelId,
+    }).lean();
+    // Whitelist persisted sections. Never trust client-supplied hotelId or
+    // arbitrary fields (cross-tenant overwrite / encrypted-secret injection).
+    const allowedSections = [
+      "general",
+      "invoice",
+      "paymentSettings",
+      "taxSettings",
+      "receiptSettings",
+      "cancellation",
+      "discountPermissions",
+      "rounding",
+      "invoiceDelivery",
+    ];
+    const updatePayload = {};
+    for (const key of allowedSections) {
+      if (req.body?.[key] !== undefined) updatePayload[key] = req.body[key];
+    }
+    if (updatePayload.paymentSettings) {
+      updatePayload.paymentSettings = preparePaymentSettingsForSave(
+        updatePayload.paymentSettings,
+        existing?.paymentSettings || {},
+      );
+    }
+
     const settings = await BillingSettings.findOneAndUpdate(
       { hotelId: req.user.hotelId },
-      { $set: req.body },
+      { $set: updatePayload },
       { new: true, upsert: true },
     );
-    return res
-      .status(200)
-      .json({ success: true, data: billingSettingsDTO(settings) });
+    const dto = billingSettingsDTO(settings);
+    if (dto.paymentSettings) {
+      dto.paymentSettings = sanitizePaymentSettingsForClient(
+        dto.paymentSettings,
+      );
+    }
+    return res.status(200).json({ success: true, data: dto });
   } catch (error) {
     logger.error(error, "Update billing settings error");
     return res

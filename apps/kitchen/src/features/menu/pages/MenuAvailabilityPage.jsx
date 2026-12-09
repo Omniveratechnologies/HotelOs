@@ -31,15 +31,6 @@ export default function MenuAvailability() {
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between">
-        <div className="hidden">
-          <p className="text-primary-600 text-xs tracking-[.22em] uppercase">
-            Menu Management
-          </p>
-          <h1 className="text-2xl font-bold">Menu Availability</h1>
-          <p className="text-surface-600 text-sm">
-            Control when and where each menu item can be ordered.
-          </p>
-        </div>
         <div className="flex gap-2">
           <button
             onClick={() =>

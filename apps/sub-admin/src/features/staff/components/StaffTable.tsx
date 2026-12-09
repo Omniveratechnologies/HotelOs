@@ -20,6 +20,7 @@ export interface StaffTableProps {
   staff: SubAdminStaff[];
   loading: boolean;
   roleFilter: StaffRoleFilter;
+  canReceptionist?: boolean;
   statusFilter: StaffStatusFilter;
   searchQuery: string;
   onRoleFilterChange: (role: StaffRoleFilter) => void;
@@ -35,6 +36,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
   staff,
   loading,
   roleFilter,
+  canReceptionist = true,
   statusFilter,
   searchQuery,
   onRoleFilterChange,
@@ -86,17 +88,19 @@ export const StaffTable: React.FC<StaffTableProps> = ({
             >
               All Staff
             </button>
-            <button
-              type="button"
-              onClick={() => onRoleFilterChange("RECEPTIONIST")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                roleFilter === "RECEPTIONIST"
-                  ? "bg-primary-600 text-white shadow-2xs"
-                  : "text-brand-600 hover:text-brand-900"
-              }`}
-            >
-              Receptionists
-            </button>
+            {canReceptionist && (
+              <button
+                type="button"
+                onClick={() => onRoleFilterChange("RECEPTIONIST")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  roleFilter === "RECEPTIONIST"
+                    ? "bg-primary-600 text-white shadow-2xs"
+                    : "text-brand-600 hover:text-brand-900"
+                }`}
+              >
+                Receptionists
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onRoleFilterChange("KITCHEN")}

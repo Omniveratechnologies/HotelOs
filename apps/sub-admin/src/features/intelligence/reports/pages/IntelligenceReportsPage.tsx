@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Header } from "@hotelos/ui/components/Header";
+import { Header } from "@hotelos/ui/components";
 import { DASHBOARD_IDS, DASHBOARDS } from "../../pms/data/pmsData";
 import { POS_DASHBOARD_IDS, POS_DASHBOARDS } from "../../pos/data/posData";
 import { BI_DASHBOARD_IDS, BI_DASHBOARDS } from "../../bi/data/biData";

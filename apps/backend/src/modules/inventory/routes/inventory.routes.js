@@ -2,6 +2,7 @@ import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
 import express from "express";
 import { validate } from "#/shared/middleware/validate.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import {
   getInventoryItems,
   receiveStock,
@@ -95,6 +96,8 @@ const inventoryRoutes = express.Router();
 inventoryRoutes.use(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+  // Stock/inventory is a plan-gated module (Nexus / higher PMS tiers).
+  requireFeature("inventory"),
 );
 
 // ------------------------------------------------------------

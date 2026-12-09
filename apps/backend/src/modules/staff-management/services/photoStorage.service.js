@@ -1,60 +1,16 @@
 import crypto from "node:crypto";
-import {
-  S3Client,
-  PutObjectCommand,
-  DeleteObjectCommand,
-} from "@aws-sdk/client-s3";
+
 import { ApiError } from "../../../utils/http.js";
+import { deleteObject, putObject } from "#/config/r2.js";
+import {
+  createStaffPhotoUrl,
+  keyFromStaffPhotoUrl,
+} from "./staffPhotoToken.js";
 
 const EXTENSIONS = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
-};
-
-let client;
-
-const config = () => {
-  const {
-    R2_ACCOUNT_ID,
-    R2_ACCESS_KEY_ID,
-    R2_SECRET_ACCESS_KEY,
-    R2_BUCKET_NAME,
-    R2_PUBLIC_URL,
-  } = process.env;
-  if (
-    !R2_ACCOUNT_ID ||
-    !R2_ACCESS_KEY_ID ||
-    !R2_SECRET_ACCESS_KEY ||
-    !R2_BUCKET_NAME ||
-    !R2_PUBLIC_URL
-  ) {
-    throw new ApiError(
-      500,
-      "Photo storage is not configured (check the R2_* environment variables).",
-    );
-  }
-  return {
-    R2_ACCOUNT_ID,
-    R2_ACCESS_KEY_ID,
-    R2_SECRET_ACCESS_KEY,
-    R2_BUCKET_NAME,
-    R2_PUBLIC_URL,
-  };
-};
-
-const getClient = (c) => {
-  if (!client) {
-    client = new S3Client({
-      region: "auto",
-      endpoint: `https://${c.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-      credentials: {
-        accessKeyId: c.R2_ACCESS_KEY_ID,
-        secretAccessKey: c.R2_SECRET_ACCESS_KEY,
-      },
-    });
-  }
-  return client;
 };
 
 export const detectImageType = (buffer) => {
@@ -81,38 +37,21 @@ export const detectImageType = (buffer) => {
   return null;
 };
 
+/**
+ * Staff photos are private objects. The stored URL is a signed capability
+ * served by the backend, never a public R2 URL.
+ */
 export const uploadStaffPhoto = async ({ buffer, hotelId, staffId }) => {
   const type = detectImageType(buffer);
   if (!type) throw new ApiError(400, "Photo must be a JPG, PNG or WEBP image.");
 
-  const c = config();
   const key = `staff/${hotelId}/${staffId}-${crypto.randomBytes(4).toString("hex")}.${EXTENSIONS[type]}`;
-
-  await getClient(c).send(
-    new PutObjectCommand({
-      Bucket: c.R2_BUCKET_NAME,
-      Key: key,
-      Body: buffer,
-      ContentType: type,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
-  );
-
-  return { key, url: `${c.R2_PUBLIC_URL.replace(/\/+$/, "")}/${key}` };
+  await putObject(key, buffer, { contentType: type, scope: "private" });
+  return { key, url: createStaffPhotoUrl(key) };
 };
 
 export const deleteStaffPhotoByUrl = async (url) => {
-  try {
-    const c = config();
-    const base = `${c.R2_PUBLIC_URL.replace(/\/+$/, "")}/`;
-    if (!url || !url.startsWith(base)) return;
-    await getClient(c).send(
-      new DeleteObjectCommand({
-        Bucket: c.R2_BUCKET_NAME,
-        Key: url.slice(base.length),
-      }),
-    );
-  } catch (error) {
-    console.error("Could not delete old staff photo:", error.message);
-  }
+  const key = keyFromStaffPhotoUrl(url);
+  if (!key || !key.startsWith("staff/")) return;
+  await deleteObject(key, { scope: "private" });
 };

@@ -1,24 +1,26 @@
 import { useQuery, queryKeys } from "@hotelos/query";
-import { transactionsApi } from "@hotelos/api";
-import { mockTransactions } from "../../../data/mockData.js";
+import { subscriptionsApi } from "@hotelos/api";
 
 /**
- * Hook to fetch transactions summary for super-admin dashboard.
- * @returns {object} Query result with transactions array, isLoading, and error.
+ * Real SaaS subscription payment transactions (invoices) across all hotels.
+ * Replaces the previous mock food-transaction data source.
  */
 export function useTransactions() {
   const query = useQuery({
-    queryKey: queryKeys.transactions.list(),
-    queryFn: async () => {
-      const data = await transactionsApi.fetchTransactionSummary();
-      if (Array.isArray(data) && data.length > 0) return data;
-      return mockTransactions;
-    },
+    queryKey: queryKeys.subscriptions.invoices(),
+    queryFn: () => subscriptionsApi.fetchAllSubscriptionInvoices(),
   });
+
+  const invoices = query.data || [];
 
   return {
     ...query,
-    transactions: query.data || [],
+    invoices,
+    // Kept for the dashboard summary which previously used mock rows.
+    transactions: invoices.map((invoice) => ({
+      id: invoice._id,
+      amount: invoice.status === "PAID" ? Number(invoice.totalAmount || 0) : 0,
+    })),
     isLoading: query.isLoading,
     error: query.error
       ? query.error.message || "Failed to load transactions"

@@ -20,6 +20,43 @@ import {
 import logger from "#/utils/logger.js";
 
 // =====================================================
+// ENTERPRISE-ONLY REVENUE & YIELD INSIGHTS
+// =====================================================
+
+export const getYieldInsights = async (req, res) => {
+  try {
+    const plans = await RatePlan.find({ hotelId: req.user.hotelId })
+      .select("rate")
+      .lean();
+    const rates = plans
+      .map((p) => Number(p.rate))
+      .filter((r) => Number.isFinite(r) && r > 0);
+    const averageRate = rates.length
+      ? Number((rates.reduce((a, b) => a + b, 0) / rates.length).toFixed(2))
+      : 0;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        ratePlanCount: plans.length,
+        minRate: rates.length ? Math.min(...rates) : 0,
+        maxRate: rates.length ? Math.max(...rates) : 0,
+        averageRate,
+        recommendation: averageRate
+          ? "Review low-occupancy rate plans and test a controlled yield adjustment."
+          : "Create rate plans to unlock yield recommendations.",
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Get Yield Insights Error");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to compute yield insights",
+    });
+  }
+};
+
+// =====================================================
 // GET ALL RATE PLANS (hotel-scoped)
 // =====================================================
 

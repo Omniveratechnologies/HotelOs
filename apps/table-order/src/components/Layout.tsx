@@ -21,6 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../services/api";
+import { SubscriptionExpiredScreen } from "../../../../packages/ui/src/SubscriptionExpiredScreen.jsx";
+import { useSubscriptionBlock } from "../../../../packages/ui/src/useSubscriptionBlock.jsx";
 import { CartProvider } from "../context/CartContext";
 import { useCart } from "../context/useCart";
 import { SessionProvider } from "../context/SessionContext";
@@ -36,17 +38,46 @@ export function AppLayout() {
   const [menu, setMenu] = useState<FoodItem[]>([]);
   const [menuReady, setMenuReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuError, setMenuError] = useState<unknown>(null);
+
+  const subscriptionGate = useSubscriptionBlock({
+    hotelId: hotelId || null,
+    fetchStatus: api.fetchPublicSubscriptionStatus,
+    error: menuError,
+    enabled: Boolean(hotelId),
+  });
+
   useEffect(() => {
     api
       .getMenu(hotelId)
-      .then(setMenu)
-      .catch(() => setMenu([]))
+      .then((items) => {
+        setMenu(items);
+        setMenuError(null);
+      })
+      .catch((err: unknown) => {
+        setMenu([]);
+        setMenuError(err);
+      })
       .finally(() => setMenuReady(true));
   }, [hotelId]);
+
   const menuValue = useMemo(
     () => ({ menu, ready: menuReady }),
     [menu, menuReady],
   );
+
+  if (subscriptionGate.blocked) {
+    return (
+      <SubscriptionExpiredScreen
+        ownerContact={subscriptionGate.ownerContact}
+        hotelName={subscriptionGate.hotelName ?? undefined}
+        message={subscriptionGate.message ?? undefined}
+        loginHref="/"
+        loginLabel="Back to QR code / home"
+      />
+    );
+  }
+
   return (
     <SessionProvider hotelId={hotelId} tableId={tableId}>
       <OrdersProvider hotelId={hotelId} tableId={tableId}>

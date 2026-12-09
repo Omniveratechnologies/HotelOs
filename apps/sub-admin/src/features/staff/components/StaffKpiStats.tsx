@@ -4,9 +4,13 @@ import type { StaffStats } from "../types.ts";
 
 export interface StaffKpiStatsProps {
   stats: StaffStats;
+  canReceptionist?: boolean;
 }
 
-export const StaffKpiStats: React.FC<StaffKpiStatsProps> = ({ stats }) => {
+export const StaffKpiStats: React.FC<StaffKpiStatsProps> = ({
+  stats,
+  canReceptionist = true,
+}) => {
   return (
     <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div className="border-surface-200 flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-2xs">
@@ -23,19 +27,21 @@ export const StaffKpiStats: React.FC<StaffKpiStatsProps> = ({ stats }) => {
         </div>
       </div>
 
-      <div className="border-surface-200 flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-2xs">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-          <UserCheck size={24} />
+      {canReceptionist && (
+        <div className="border-surface-200 flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-2xs">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+            <UserCheck size={24} />
+          </div>
+          <div>
+            <span className="text-brand-500 block text-xs font-semibold tracking-wider uppercase">
+              Receptionists
+            </span>
+            <span className="font-display text-brand-900 text-2xl font-bold">
+              {stats.receptionists}
+            </span>
+          </div>
         </div>
-        <div>
-          <span className="text-brand-500 block text-xs font-semibold tracking-wider uppercase">
-            Receptionists
-          </span>
-          <span className="font-display text-brand-900 text-2xl font-bold">
-            {stats.receptionists}
-          </span>
-        </div>
-      </div>
+      )}
 
       <div className="border-surface-200 flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-2xs">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700">

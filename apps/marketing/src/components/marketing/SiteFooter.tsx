@@ -10,6 +10,9 @@ import { FOOTER } from "@/data/siteContent";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2";
+
 function FooterLink({
   to,
   children,
@@ -17,10 +20,16 @@ function FooterLink({
   to: string;
   children: React.ReactNode;
 }) {
+  const comingSoon = to === "#";
   return (
     <Link
       href={to}
-      className="text-brand-700/80 hover:text-brand-900 text-sm transition-colors"
+      aria-disabled={comingSoon || undefined}
+      title={comingSoon ? "Coming soon" : undefined}
+      onClick={(event) => {
+        if (comingSoon) event.preventDefault();
+      }}
+      className={`text-brand-700/80 hover:text-brand-900 text-sm transition-colors ${focusRing}`}
     >
       {children}
     </Link>
@@ -29,11 +38,42 @@ function FooterLink({
 
 export default function SiteFooter() {
   const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
+  const [message, setMessage] = useState("");
 
-  const handleSubscribe = (event: React.FormEvent) => {
+  const handleSubscribe = async (event: React.FormEvent) => {
     event.preventDefault();
-    void email;
-    // Newsletter integration point
+    if (status === "sending") return;
+    setStatus("sending");
+    setMessage("");
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          source: "newsletter",
+          purpose: "NEWSLETTER",
+        }),
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data?.success === false) {
+        throw new Error(
+          data?.message || "Could not subscribe. Please try again.",
+        );
+      }
+      setStatus("success");
+      setMessage("You're subscribed. Thanks!");
+      setEmail("");
+    } catch (error) {
+      setStatus("error");
+      setMessage(
+        error instanceof Error ? error.message : "Could not subscribe.",
+      );
+    }
   };
 
   return (
@@ -83,16 +123,25 @@ export default function SiteFooter() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Enter your email"
-                className="border-surface-300 text-brand-900 placeholder:text-brand-700/50 focus:border-brand-700 h-11 min-w-0 flex-1 rounded-lg border bg-white px-4 text-sm focus:outline-none"
+                className={`border-surface-300 text-brand-900 placeholder:text-brand-700/50 focus:border-brand-700 h-11 min-w-0 flex-1 rounded-lg border bg-white px-4 text-sm focus:outline-none ${focusRing}`}
               />
               <button
                 type="submit"
                 aria-label="Subscribe"
-                className="bg-brand-900 hover:bg-brand-800 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white transition-colors"
+                disabled={status === "sending"}
+                className={`bg-brand-900 hover:bg-brand-800 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white transition-colors disabled:opacity-60 ${focusRing}`}
               >
                 <ArrowRight className="h-5 w-5" />
               </button>
             </form>
+            {message && (
+              <p
+                role={status === "error" ? "alert" : "status"}
+                className={`mt-2 text-xs ${status === "error" ? "text-rose-600" : "text-emerald-700"}`}
+              >
+                {message}
+              </p>
+            )}
 
             <div className="mt-5 flex items-center gap-5">
               {FOOTER.social.map((item) => (
@@ -100,7 +149,12 @@ export default function SiteFooter() {
                   key={item.label}
                   href={item.href}
                   aria-label={item.label}
-                  className="text-brand-900 hover:text-primary-600 transition-colors"
+                  aria-disabled={item.href === "#" || undefined}
+                  title={item.href === "#" ? "Coming soon" : undefined}
+                  onClick={(event) => {
+                    if (item.href === "#") event.preventDefault();
+                  }}
+                  className={`text-brand-900 hover:text-primary-600 transition-colors ${focusRing}`}
                 >
                   <Icon name={item.icon} className="h-5 w-5" />
                 </a>

@@ -17,8 +17,9 @@ import {
 } from "@/data/siteContent";
 import type { NavItem } from "@/types/marketing";
 
-const navItemClass =
-  "group relative flex h-11 items-center gap-1.5 rounded-lg px-4 text-[15px] font-medium text-brand-900 transition-colors";
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2";
+const navItemClass = `group relative flex h-11 items-center gap-1.5 rounded-lg px-4 text-[15px] font-medium text-brand-900 transition-colors ${focusRing}`;
 
 const SOLUTION_PATHS = new Set<string>(
   MOBILE_SOLUTION_LINKS.map((link) => link.to),
@@ -138,7 +139,16 @@ export default function SiteHeader({
                 <Link
                   key={item.label}
                   href={item.href || "#"}
-                  onClick={closeAll}
+                  aria-disabled={
+                    !item.href || item.href === "#" ? true : undefined
+                  }
+                  title={
+                    !item.href || item.href === "#" ? "Coming soon" : undefined
+                  }
+                  onClick={(event) => {
+                    if (!item.href || item.href === "#") event.preventDefault();
+                    closeAll();
+                  }}
                   aria-current={active ? "page" : undefined}
                   className={`${navItemClass} hover:bg-background-100`}
                 >
@@ -153,11 +163,11 @@ export default function SiteHeader({
           {/* Desktop actions */}
           <div className="hidden items-center gap-3 lg:flex">
             <Link
-              href={ROUTES.requestDemo}
+              href={ROUTES.pricing}
               onClick={closeAll}
-              className="border-brand-900 text-brand-900 hover:bg-brand-50 rounded-lg border px-6 py-2.5 text-[15px] font-semibold transition-colors"
+              className={`border-brand-900 text-brand-900 hover:bg-brand-50 rounded-lg border px-6 py-2.5 text-[15px] font-semibold transition-colors ${focusRing}`}
             >
-              Request Demo
+              See Plans
             </Link>
             <button
               type="button"
@@ -165,7 +175,7 @@ export default function SiteHeader({
                 closeAll();
                 setLoginModalOpen(true);
               }}
-              className="bg-brand-900 hover:bg-brand-800 inline-flex cursor-pointer items-center gap-2 rounded-lg px-6 py-2.5 text-[15px] font-semibold text-white transition-colors"
+              className={`bg-brand-900 hover:bg-brand-800 inline-flex cursor-pointer items-center gap-2 rounded-lg px-6 py-2.5 text-[15px] font-semibold text-white transition-colors ${focusRing}`}
             >
               Login
               <ArrowRight className="h-4 w-4" />
@@ -253,9 +263,21 @@ export default function SiteHeader({
                   <Link
                     key={item.label}
                     href={item.href || "#"}
-                    onClick={closeAll}
+                    aria-disabled={
+                      !item.href || item.href === "#" ? true : undefined
+                    }
+                    title={
+                      !item.href || item.href === "#"
+                        ? "Coming soon"
+                        : undefined
+                    }
+                    onClick={(event) => {
+                      if (!item.href || item.href === "#")
+                        event.preventDefault();
+                      closeAll();
+                    }}
                     aria-current={active ? "page" : undefined}
-                    className={rowClass}
+                    className={`${rowClass} ${focusRing}`}
                   >
                     {item.label}
                   </Link>
@@ -265,11 +287,11 @@ export default function SiteHeader({
 
             <div className="mt-4 flex gap-3">
               <Link
-                href={ROUTES.requestDemo}
+                href={ROUTES.pricing}
                 onClick={closeAll}
-                className="border-brand-900 text-brand-900 flex-1 rounded-lg border px-4 py-2.5 text-center text-[15px] font-semibold"
+                className={`border-brand-900 text-brand-900 flex-1 rounded-lg border px-4 py-2.5 text-center text-[15px] font-semibold ${focusRing}`}
               >
-                Request Demo
+                See Plans
               </Link>
               <button
                 type="button"
@@ -277,7 +299,7 @@ export default function SiteHeader({
                   closeAll();
                   setLoginModalOpen(true);
                 }}
-                className="bg-brand-900 inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold text-white"
+                className={`bg-brand-900 inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[15px] font-semibold text-white ${focusRing}`}
               >
                 Login
                 <ArrowRight className="h-4 w-4" />

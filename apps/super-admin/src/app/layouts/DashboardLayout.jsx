@@ -60,37 +60,52 @@ const NAV_ITEMS = [
     ],
   },
   {
-    id: "finance",
-    label: "Finance",
+    label: "Plans & Limits",
+    path: "/plans",
+    icon: icon(<path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />),
+  },
+  {
+    label: "Offers & Promo Codes",
+    path: "/offers",
     icon: icon(
       <path
-        d="M2 7a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7zM2 11h20"
-        fill="none"
+        d="M20 12l-8 8-8-8V4h8l8 8zM7.5 7.5h.01"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />,
     ),
-    subMenu: [
-      {
-        label: "Subscriptions",
-        path: "/subscriptions",
-        icon: icon(
-          <path
-            d="M8 2v4M16 2v4M3 6h18M3 10h18M3 14h18M3 18h18"
-            strokeLinecap="round"
-          />,
-        ),
-      },
-      {
-        label: "Transactions",
-        path: "/transactions",
-        icon: icon(
-          <path
-            d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
-            strokeLinecap="round"
-          />,
-        ),
-      },
-    ],
+  },
+  {
+    label: "SaaS Invoices",
+    path: "/invoices",
+    icon: icon(
+      <path
+        d="M6 2h9l5 5v15H6zM15 2v5h5M9 12h8M9 16h8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
+  {
+    label: "Transactions",
+    path: "/transactions",
+    icon: icon(
+      <path
+        d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
+        strokeLinecap="round"
+      />,
+    ),
+  },
+  {
+    label: "Leads",
+    path: "/leads",
+    icon: icon(
+      <path
+        d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
   },
   {
     label: "Service Requests",
@@ -98,6 +113,17 @@ const NAV_ITEMS = [
     icon: icon(
       <path
         d="M12 22v-8M5 12l7-7 7 7M5 12v8a2 2 0 002 2h10a2 2 0 002-2v-8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />,
+    ),
+  },
+  {
+    label: "Content",
+    path: "/content",
+    icon: icon(
+      <path
+        d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M4 5h11a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"
         strokeLinecap="round"
         strokeLinejoin="round"
       />,
@@ -142,7 +168,9 @@ function DashboardShell() {
   };
 
   return (
-    <div className="bg-background-50 flex min-h-screen">
+    <div
+      className={`bg-background-50 min-h-screen ${isSidebarOpen ? "lg:pl-56" : "lg:pl-16"}`}
+    >
       <Sidebar
         items={NAV_ITEMS}
         brand={{ title: "HotelOS", subtitle: "Super Admin" }}

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { Header, Button, ConfirmDialog } from "@hotelos/ui/components";
+import { getStoredUser } from "@hotelos/api";
 
 import { useStaff, useDeleteStaff } from "../hooks/useStaff.ts";
 import { StaffKpiStats } from "../components/StaffKpiStats.tsx";
@@ -15,7 +16,13 @@ import type {
 } from "../types.ts";
 
 export const StaffPage: React.FC = () => {
-  const [roleFilter, setRoleFilter] = useState<StaffRoleFilter>("ALL");
+  // POS-only plans have no front-desk team; hide the Receptionist role entirely.
+  const canReceptionist = Boolean(
+    getStoredUser()?.entitlements?.features?.includes("receptionist_access"),
+  );
+  const [roleFilter, setRoleFilter] = useState<StaffRoleFilter>(() =>
+    canReceptionist ? "ALL" : "KITCHEN",
+  );
   const [statusFilter, setStatusFilter] = useState<StaffStatusFilter>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -153,13 +160,14 @@ export const StaffPage: React.FC = () => {
         )}
 
         {/* KPI STATS ROW */}
-        <StaffKpiStats stats={stats} />
+        <StaffKpiStats stats={stats} canReceptionist={canReceptionist} />
 
         {/* STAFF TABLE & FILTERS */}
         <StaffTable
           staff={filteredStaff}
           loading={loading}
           roleFilter={roleFilter}
+          canReceptionist={canReceptionist}
           statusFilter={statusFilter}
           searchQuery={searchQuery}
           onRoleFilterChange={setRoleFilter}
@@ -190,6 +198,7 @@ export const StaffPage: React.FC = () => {
           setSelectedStaffForEdit(null);
         }}
         staff={selectedStaffForEdit}
+        canReceptionist={canReceptionist}
         onSaved={(msg) => showToast(msg)}
       />
 

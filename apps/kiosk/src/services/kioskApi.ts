@@ -14,6 +14,15 @@ function cleanUrl(baseUrl: string, endpoint: string): string {
   return `${base}/${path}`;
 }
 
+export interface PublicSubscriptionStatus {
+  hotelId: string;
+  status: string;
+  isActive: boolean;
+  daysRemaining?: number;
+  expiringSoon?: boolean;
+  ownerContact?: { name?: string; email?: string; phone?: string } | null;
+}
+
 export interface KioskStatusApiResponse {
   success: boolean;
   data: {
@@ -27,6 +36,26 @@ export interface KioskStatusApiResponse {
 }
 
 export const kioskApi = {
+  /**
+   * Public subscription status for the paired property (no device token needed).
+   */
+  async fetchPublicSubscriptionStatus(
+    serverUrl: string,
+    hotelId: string,
+  ): Promise<PublicSubscriptionStatus | null> {
+    const url = cleanUrl(
+      serverUrl,
+      `/api/v1/subscriptions/public-status/${encodeURIComponent(hotelId)}`,
+    );
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!res.ok) return null;
+      return (await res.json()) as PublicSubscriptionStatus;
+    } catch {
+      return null;
+    }
+  },
+
   /**
    * One-time pairing against POST /api/v1/kiosks/pair
    */

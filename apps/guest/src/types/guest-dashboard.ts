@@ -70,16 +70,26 @@ export interface Order {
   updatedAt: string;
 }
 
-export interface RazorpayData {
-  keyId: string;
+export interface PaymentGatewayData {
+  gateway: "CASHFREE" | "RAZORPAY";
+  gatewayOrderId: string;
+  paymentSessionId?: string;
+  environment?: "sandbox" | "production";
+  keyId?: string;
   amount: number;
   currency: string;
-  orderId: string;
 }
 
-export interface RazorpayOrderResponse {
+export interface OrderPaymentResponse {
   id: string;
-  razorpay?: RazorpayData | undefined;
+  payment?: PaymentGatewayData | undefined;
+}
+
+export interface PublicPaymentConfig {
+  onlinePaymentEnabled: boolean;
+  gateway: "CASHFREE" | "RAZORPAY" | null;
+  environment?: "sandbox" | "production";
+  keyId?: string;
 }
 
 export type ServiceRequestType =

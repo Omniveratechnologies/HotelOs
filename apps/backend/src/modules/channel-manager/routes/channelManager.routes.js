@@ -17,6 +17,7 @@ import {
 } from "../distribution/distribution.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
   getLiveRatesQuerySchema,
@@ -38,12 +39,14 @@ router.get(
   "/config",
   authenticate,
   authorize("SUPER_ADMIN"),
+  requireFeature("channel_manager"),
   getChannelManagerConfig,
 );
 router.post(
   "/config",
   authenticate,
   authorize("SUPER_ADMIN"),
+  requireFeature("channel_manager"),
   updateChannelManagerConfig,
 );
 
@@ -52,6 +55,7 @@ router.get(
   "/distribution/rates",
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("channel_manager"),
   validate({ query: getLiveRatesQuerySchema }),
   getLiveRates,
 );
@@ -59,6 +63,7 @@ router.post(
   "/distribution/rates",
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("channel_manager"),
   validate({ body: updateRatesBodySchema }),
   updateRates,
 );
@@ -66,6 +71,7 @@ router.post(
   "/distribution/rate-restrictions",
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("channel_manager"),
   validate({ body: updateRateRestrictionsBodySchema }),
   updateRateRestrictions,
 );
@@ -74,6 +80,7 @@ router.get(
   "/distribution/inventory",
   authenticate,
   authorize("SUPER_ADMIN"),
+  requireFeature("channel_manager"),
   validate({ query: getLiveInventoryQuerySchema }),
   getLiveInventory,
 );
@@ -81,6 +88,7 @@ router.post(
   "/distribution/inventory",
   authenticate,
   authorize("SUPER_ADMIN"),
+  requireFeature("channel_manager"),
   validate({ body: updateInventoryBodySchema }),
   updateInventory,
 );
@@ -88,6 +96,7 @@ router.post(
   "/distribution/inventory-restrictions",
   authenticate,
   authorize("SUPER_ADMIN"),
+  requireFeature("channel_manager"),
   validate({ body: updateInventoryRestrictionsBodySchema }),
   updateInventoryRestrictions,
 );
@@ -96,6 +105,7 @@ router.post(
   "/distribution/mark-noshow",
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("channel_manager"),
   validate({ body: markNoShowBodySchema }),
   markNoShow,
 );

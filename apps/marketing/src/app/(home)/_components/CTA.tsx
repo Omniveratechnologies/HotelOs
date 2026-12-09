@@ -1,5 +1,5 @@
 import CtaBanner from "@/components/marketing/CtaBanner";
-import { ROUTES } from "@/data/siteContent";
+import { ROUTES, checkoutPlanUrl } from "@/data/siteContent";
 
 const PERKS = [
   { icon: "zap", label: "Quick Setup" },
@@ -17,8 +17,11 @@ export default function CTA({ backgroundSrc }: CTAProps) {
       theme="gold"
       title="Ready to Transform Your Business?"
       description="Get a personalized demo and see how HotelOS can help you grow."
-      primaryCta={{ label: "Request a Demo", to: ROUTES.requestDemo }}
-      secondaryCta={{ label: "Talk to Sales", to: ROUTES.requestDemo }}
+      primaryCta={{ label: "See Plans", to: ROUTES.pricing }}
+      secondaryCta={{
+        label: "Buy Now",
+        to: checkoutPlanUrl("HOTELOS_PMS_STARTER"),
+      }}
       perks={PERKS}
       backgroundSrc={backgroundSrc}
       backgroundLabel="Hotel background"

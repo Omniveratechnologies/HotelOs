@@ -99,6 +99,18 @@ export const router = createBrowserRouter([
                     import("../../features/settings/pages/SettingsPage.jsx"),
                 ),
               },
+              {
+                path: "/billing",
+                lazy: lazyPage(
+                  () => import("../../features/billing/pages/BillingPage.jsx"),
+                ),
+              },
+              {
+                path: "/outlets",
+                lazy: lazyPage(
+                  () => import("../../features/outlets/pages/OutletsPage.jsx"),
+                ),
+              },
               // PMS Intelligence
               {
                 path: "/intelligence/pms/revenue",

@@ -5,7 +5,9 @@ import Link from "next/link";
 
 import ImageSlot from "../ui/ImageSlot";
 import { Icon } from "../ui/MarketingIcons";
+import VideoModalButton from "./VideoModalButton";
 import { THEMES } from "@/data/themes";
+import type { VideoSource } from "@/hooks/useContentVideos";
 import type { ThemeColors } from "@/types/marketing";
 
 const BADGE_POSITIONS: Record<string, string> = {
@@ -198,8 +200,8 @@ export interface ProductHeroProps {
   description?: string;
   primaryCta?: { label: string; to: string };
   secondaryCta?: { label: string; to: string };
-  secondaryLabel?: string;
-  onSecondaryClick?: () => void;
+  /** Resolved video source; the Watch Video button is hidden when absent. */
+  videoUrl?: VideoSource | null;
   checks?: string[];
   slides?: string[];
   slideLabel?: string;
@@ -216,8 +218,7 @@ export default function ProductHero({
   description,
   primaryCta,
   secondaryCta,
-  secondaryLabel = "Watch Video",
-  onSecondaryClick,
+  videoUrl,
   checks = [],
   slides = [],
   slideLabel = "Hero image",
@@ -271,33 +272,21 @@ export default function ProductHero({
               {primaryCta && (
                 <Link
                   href={primaryCta.to}
-                  className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${t.heroButton}`}
+                  className={`focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${t.heroButton}`}
                 >
                   {primaryCta.label}
                   <Icon name="arrowRight" className="h-4 w-4" />
                 </Link>
               )}
-              {secondaryCta ? (
+              {secondaryCta && (
                 <Link
                   href={secondaryCta.to}
-                  className="border-surface-300 text-brand-900 hover:bg-background-100 inline-flex items-center rounded-full border bg-white px-6 py-3 text-sm font-semibold transition-colors"
+                  className="border-surface-300 text-brand-900 hover:bg-background-100 focus-visible:ring-primary-500 inline-flex items-center rounded-full border bg-white px-6 py-3 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   {secondaryCta.label}
                 </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onSecondaryClick}
-                  className="border-surface-300 text-brand-900 hover:bg-background-100 inline-flex cursor-pointer items-center gap-2.5 rounded-full border bg-white px-5 py-3 text-sm font-semibold transition-colors"
-                >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${t.playCircle}`}
-                  >
-                    <Icon name="play" className="h-3 w-3 fill-current" />
-                  </span>
-                  {secondaryLabel}
-                </button>
               )}
+              <VideoModalButton video={videoUrl} theme={theme} />
             </div>
 
             {checks.length > 0 && (

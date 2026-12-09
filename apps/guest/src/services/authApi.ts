@@ -13,6 +13,15 @@ export interface LoginResponse {
     bookingStatus?: string;
     reservationNo?: string | null;
     mustChangePassword: boolean;
+    entitlements?: {
+      status?: string;
+      isActive?: boolean;
+      ownerContact?: {
+        name?: string;
+        email?: string;
+        phone?: string;
+      } | null;
+    } | null;
   };
 }
 

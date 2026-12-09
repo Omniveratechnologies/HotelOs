@@ -1,8 +1,10 @@
 import Link from "next/link";
 import ImageSlot from "@/components/ui/ImageSlot";
 import { Icon } from "@/components/ui/MarketingIcons";
-import { ROUTES } from "@/data/siteContent";
+import VideoModalButton from "@/components/marketing/VideoModalButton";
+import { ROUTES, checkoutPlanUrl } from "@/data/siteContent";
 import { THEMES } from "@/data/themes";
+import type { VideoSource } from "@/hooks/useContentVideos";
 
 const t = THEMES.gold;
 
@@ -17,9 +19,11 @@ export interface HeroProps {
     background?: string;
     mockup?: string;
   };
+  /** Resolved from the "home" video slot; omit to hide Watch Video entirely. */
+  videoUrl?: VideoSource | null;
 }
 
-export default function Hero({ images }: HeroProps) {
+export default function Hero({ images, videoUrl }: HeroProps) {
   return (
     <section className="relative isolate overflow-hidden bg-[#faf6ee]">
       <ImageSlot
@@ -53,23 +57,22 @@ export default function Hero({ images }: HeroProps) {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
-              href={ROUTES.requestDemo}
-              className="bg-brand-900 hover:bg-brand-800 inline-flex items-center gap-2 rounded-xl px-7 py-4 text-base font-semibold text-white transition-colors"
+              href={ROUTES.pricing}
+              className="bg-brand-900 hover:bg-brand-800 focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-xl px-7 py-4 text-base font-semibold text-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Request a Demo
+              See Plans
               <Icon name="arrowRight" className="h-5 w-5" />
             </Link>
-            <button
-              type="button"
-              className="border-surface-300 text-brand-900 inline-flex cursor-pointer items-center gap-3 rounded-xl border bg-white/80 px-6 py-4 text-base font-semibold transition-colors hover:bg-white"
+            <Link
+              href={checkoutPlanUrl("HOTELOS_PMS_STARTER")}
+              className="border-surface-300 text-brand-900 focus-visible:ring-primary-500 inline-flex items-center gap-2 rounded-xl border bg-white/80 px-6 py-4 text-base font-semibold transition-colors hover:bg-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-white ${t.playCircle}`}
-              >
-                <Icon name="play" className="h-3.5 w-3.5 fill-current" />
-              </span>
-              Watch Video
-            </button>
+              Buy Now
+            </Link>
+            <VideoModalButton
+              video={videoUrl}
+              buttonClass="border-surface-300 text-brand-900 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 inline-flex cursor-pointer items-center gap-3 rounded-xl border bg-white/80 px-6 py-4 text-base font-semibold transition-colors"
+            />
           </div>
 
           <ul className="text-brand-700 mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">

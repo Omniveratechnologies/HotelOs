@@ -85,7 +85,7 @@ export default function Categories() {
   };
   return (
     <main className="bg-background-50 text-brand-900 min-h-full p-4 md:p-6">
-      <Header
+      <CategoryActions
         onAdd={() =>
           setEditing({
             name: "",
@@ -180,7 +180,7 @@ export default function Categories() {
     </main>
   );
 }
-function Header({ onAdd }) {
+function CategoryActions({ onAdd }) {
   return (
     <div className="mb-5 flex flex-wrap justify-end">
       <button

@@ -29,12 +29,14 @@ interface StaffFormModalContentProps {
   onClose: () => void;
   staff?: SubAdminStaff | null;
   onSaved?: (message: string) => void;
+  canReceptionist?: boolean;
 }
 
 const StaffFormModalContent: React.FC<StaffFormModalContentProps> = ({
   onClose,
   staff = null,
   onSaved,
+  canReceptionist = true,
 }) => {
   const isEdit = !!staff;
   const createStaffMut = useCreateStaff();
@@ -42,7 +44,8 @@ const StaffFormModalContent: React.FC<StaffFormModalContentProps> = ({
 
   const [name, setName] = useState(staff?.name || "");
   const [role, setRole] = useState<SubAdminRole>(
-    (staff?.role as SubAdminRole) || "RECEPTIONIST",
+    (staff?.role as SubAdminRole) ||
+      (canReceptionist ? "RECEPTIONIST" : "KITCHEN"),
   );
   const [username, setUsername] = useState(staff?.username || "");
   const [email, setEmail] = useState(staff?.email || "");
@@ -161,33 +164,35 @@ const StaffFormModalContent: React.FC<StaffFormModalContentProps> = ({
             Staff Role & Department <span className="text-red-500">*</span>
           </label>
           <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setRole("RECEPTIONIST")}
-              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
-                role === "RECEPTIONIST"
-                  ? "border-primary-500 bg-primary-50/50 ring-primary-500/20 ring-2"
-                  : "border-surface-200 hover:border-surface-300 bg-white"
-              }`}
-            >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+            {canReceptionist && (
+              <button
+                type="button"
+                onClick={() => setRole("RECEPTIONIST")}
+                className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                   role === "RECEPTIONIST"
-                    ? "bg-primary-600 text-white"
-                    : "bg-surface-100 text-brand-600"
+                    ? "border-primary-500 bg-primary-50/50 ring-primary-500/20 ring-2"
+                    : "border-surface-200 hover:border-surface-300 bg-white"
                 }`}
               >
-                <UserCheck size={20} />
-              </div>
-              <div>
-                <span className="text-brand-900 block text-sm font-bold">
-                  Receptionist
-                </span>
-                <span className="text-brand-600/70 block text-xs">
-                  Front desk & check-in
-                </span>
-              </div>
-            </button>
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                    role === "RECEPTIONIST"
+                      ? "bg-primary-600 text-white"
+                      : "bg-surface-100 text-brand-600"
+                  }`}
+                >
+                  <UserCheck size={20} />
+                </div>
+                <div>
+                  <span className="text-brand-900 block text-sm font-bold">
+                    Receptionist
+                  </span>
+                  <span className="text-brand-600/70 block text-xs">
+                    Front desk & check-in
+                  </span>
+                </div>
+              </button>
+            )}
 
             <button
               type="button"
@@ -355,6 +360,7 @@ export interface StaffFormModalProps {
   onClose: () => void;
   staff?: SubAdminStaff | null;
   onSaved?: (message: string) => void;
+  canReceptionist?: boolean;
 }
 
 export const StaffFormModal: React.FC<StaffFormModalProps> = ({
@@ -362,6 +368,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
   onClose,
   staff = null,
   onSaved,
+  canReceptionist = true,
 }) => {
   if (!open) return null;
 
@@ -371,6 +378,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
       onClose={onClose}
       staff={staff}
       onSaved={onSaved}
+      canReceptionist={canReceptionist}
     />
   );
 };

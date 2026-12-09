@@ -72,8 +72,8 @@
 
 ### Prerequisites
 
-- Node.js 20.x LTS
-- pnpm 8.x
+- Node.js ≥ 24.15 (see root `package.json` engines)
+- pnpm 12.x (see root `package.json` packageManager)
 - MongoDB 6.0+
 - Redis 7.0+
 - Docker (optional, for containerized deploy)
@@ -95,9 +95,12 @@ GUEST_FRONTEND_URL=https://guest.hotelos.com
 SELF_CHECKIN_FRONTEND_URL=https://checkin.hotelos.com
 TABLE_ORDER_FRONTEND_URL=https://order.hotelos.com
 
-# Optional
-RAZORPAY_KEY_ID=rzp_...
-RAZORPAY_KEY_SECRET=...
+# Required for Cashfree subscription billing (required in production)
+CASHFREE_APP_ID=...
+CASHFREE_SECRET_KEY=...
+CASHFREE_ENV=production
+CASHFREE_API_VERSION=2026-01-01
+CASHFREE_WEBHOOK_SECRET=<same secret configured on the Cashfree webhook>
 EMAIL_HOST=smtp.example.com
 EMAIL_PORT=587
 EMAIL_USER=...
@@ -385,7 +388,7 @@ NODE_OPTIONS="--max-old-space-size=4096" pm2 restart backend
 
 # 3. Rotate secrets
 # Generate new JWT_SECRET
-# Rotate API keys (Razorpay, email, etc.)
+# Rotate API keys (Cashfree, email, etc.)
 # Update .env and restart services
 
 # 4. Force logout all users

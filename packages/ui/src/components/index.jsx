@@ -33,3 +33,9 @@ export { KanbanBoard, KanbanColumn } from "./KanbanBoard.jsx";
 export { TwoFactorSecurityCard } from "./TwoFactorSecurityCard.jsx";
 export { TwoFactorChallenge } from "./TwoFactorChallenge.jsx";
 export { ChangePasswordCard } from "./ChangePasswordCard.jsx";
+export {
+  SubscriptionExpiredScreen,
+  getSubscriptionBlockInfo,
+  isSubscriptionInactive,
+} from "../SubscriptionExpiredScreen.jsx";
+export { useSubscriptionBlock } from "../useSubscriptionBlock.jsx";
