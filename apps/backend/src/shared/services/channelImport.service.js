@@ -6,7 +6,10 @@ import RatePlan from "#/modules/rate-plans/models/RatePlan.js";
 import RoomType from "#/modules/room-types/models/RoomType.js";
 import ChannelApproval from "#/modules/channel-manager/approvals/models/ChannelApproval.js";
 import ChannelManagerConfig from "#/modules/channel-manager/config/models/ChannelManagerConfig.js";
-import { fetchPropertyDetails } from "#/shared/services/aiosell.service.js";
+import {
+  fetchPropertyDetails,
+  default as aiosell,
+} from "#/shared/services/aiosell.service.js";
 import {
   aiosellSyncInventory,
   aiosellSyncRates,
@@ -109,6 +112,37 @@ export async function syncChannelFromAiosell(hotelId) {
     return { ok: false, error: "No room types returned by Aiosell" };
   }
 
+  // Pull live today's rates if available so imported plans reflect real Aiosell rates.
+  const today = new Date().toISOString().slice(0, 10);
+  const liveRateByPlan = new Map();
+  try {
+    const liveRatesRes = await aiosell.fetchRates(
+      hotel.aiosellHotelCode,
+      today,
+      today,
+    );
+    if (liveRatesRes.ok) {
+      for (const block of liveRatesRes.data?.updates || []) {
+        for (const r of block.rates || []) {
+          if (r.rateplanCode && r.rate != null) {
+            liveRateByPlan.set(
+              String(r.rateplanCode).toLowerCase(),
+              Number(r.rate),
+            );
+          }
+        }
+      }
+    }
+  } catch (error) {
+    // Fallback to default calculation when live rates lookup is unavailable,
+    // but never hide the reason — silent fallbacks mask bad credentials or
+    // an Aiosell outage and make imported rates wrong without any signal.
+    logger.warn(
+      { err: error?.message, hotelCode: hotel.aiosellHotelCode },
+      "Live Aiosell rates lookup failed; falling back to computed rates",
+    );
+  }
+
   // --------------------------------------------------------------
   // Rebuild room types from Aiosell ROOM TYPES
   // --------------------------------------------------------------
@@ -173,7 +207,9 @@ export async function syncChannelFromAiosell(hotelId) {
         ratePlanCode,
         roomCode,
         roomType,
-        rate: rateOf(roomCode, roomName, occupancy, mealPlan),
+        rate:
+          liveRateByPlan.get(ratePlanCode) ??
+          rateOf(roomCode, roomName, occupancy, mealPlan),
         occupancy,
         mealPlan,
         isActive: true,
@@ -221,53 +257,65 @@ export async function syncChannelFromAiosell(hotelId) {
     });
   }
 
-  // Reconciliation replaces multiple collections. Keep that destructive work
-  // atomic so an insertion failure cannot leave the hotel half-imported.
+  // Reconciliation replaces multiple collections. Use a transaction when on a
+  // replica set, and gracefully fall back on standalone local MongoDB instances.
+  async function applyReconciliation(txSession = null) {
+    const opt = txSession ? { session: txSession } : {};
+    const [roomDelete, planDelete, roomTypeDelete, approvalDelete] =
+      await Promise.all([
+        Room.deleteMany({ hotelId }, opt),
+        RatePlan.deleteMany({ hotelId }, opt),
+        RoomType.deleteMany({ hotelId }, opt),
+        ChannelApproval.deleteMany({ hotelId }, opt),
+      ]);
+
+    const createdRoomTypes = await RoomType.insertMany(roomTypesToCreate, opt);
+    const createdRooms = await Room.insertMany(roomsToCreate, opt);
+    const createdPlans =
+      ratePlansToCreate.length > 0
+        ? await RatePlan.insertMany(ratePlansToCreate, opt)
+        : [];
+    const createdApprovals =
+      approvalDocs.length > 0
+        ? await ChannelApproval.insertMany(approvalDocs, opt)
+        : [];
+
+    return {
+      rooms: {
+        deleted: roomDelete.deletedCount ?? 0,
+        created: createdRooms.length,
+      },
+      roomTypes: {
+        deleted: roomTypeDelete.deletedCount ?? 0,
+        created: createdRoomTypes.length,
+      },
+      ratePlans: {
+        deleted: planDelete.deletedCount ?? 0,
+        created: createdPlans.length,
+      },
+      approvals: {
+        deleted: approvalDelete.deletedCount ?? 0,
+        created: createdApprovals.length,
+      },
+    };
+  }
+
   let reconciliation;
   const session = await mongoose.startSession();
-
   try {
     await session.withTransaction(async () => {
-      const [roomDelete, planDelete, roomTypeDelete, approvalDelete] =
-        await Promise.all([
-          Room.deleteMany({ hotelId }, { session }),
-          RatePlan.deleteMany({ hotelId }, { session }),
-          RoomType.deleteMany({ hotelId }, { session }),
-          ChannelApproval.deleteMany({ hotelId }, { session }),
-        ]);
-
-      const createdRoomTypes = await RoomType.insertMany(roomTypesToCreate, {
-        session,
-      });
-      const createdRooms = await Room.insertMany(roomsToCreate, { session });
-      const createdPlans =
-        ratePlansToCreate.length > 0
-          ? await RatePlan.insertMany(ratePlansToCreate, { session })
-          : [];
-      const createdApprovals =
-        approvalDocs.length > 0
-          ? await ChannelApproval.insertMany(approvalDocs, { session })
-          : [];
-
-      reconciliation = {
-        rooms: {
-          deleted: roomDelete.deletedCount ?? 0,
-          created: createdRooms.length,
-        },
-        roomTypes: {
-          deleted: roomTypeDelete.deletedCount ?? 0,
-          created: createdRoomTypes.length,
-        },
-        ratePlans: {
-          deleted: planDelete.deletedCount ?? 0,
-          created: createdPlans.length,
-        },
-        approvals: {
-          deleted: approvalDelete.deletedCount ?? 0,
-          created: createdApprovals.length,
-        },
-      };
+      reconciliation = await applyReconciliation(session);
     });
+  } catch (txErr) {
+    const msg = String(txErr?.message || "");
+    if (
+      msg.includes("Transaction numbers are only allowed on a replica set") ||
+      txErr?.code === 20
+    ) {
+      reconciliation = await applyReconciliation(null);
+    } else {
+      throw txErr;
+    }
   } finally {
     await session.endSession();
   }

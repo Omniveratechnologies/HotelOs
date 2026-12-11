@@ -2,12 +2,15 @@ import HotelSubscription from "#/modules/subscriptions/models/HotelSubscription.
 import SubscriptionPlan from "#/modules/subscriptions/models/SubscriptionPlan.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
 import User from "#/modules/users/models/User.js";
+import { redisConnection } from "#/config/redis.js";
 import { sendSubscriptionRenewalEmail } from "#/shared/services/email.service.js";
 import logger from "#/utils/logger.js";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const EXPIRY_WARNING_DAYS = 14;
+const LOCK_KEY = "lock:subscription:expiry_reconcile";
+const LOCK_TTL_MS = 55 * 60 * 1000; // under 1 hour, so one run finishes before next
 
 function computePeriodEnd(startDate, billingCycle) {
   const end = new Date(startDate);
@@ -29,6 +32,21 @@ async function ownerForHotel(hotel) {
     .lean();
 }
 
+async function acquireLock() {
+  const acquired = await redisConnection.set(
+    LOCK_KEY,
+    "1",
+    "PX",
+    LOCK_TTL_MS,
+    "NX",
+  );
+  return acquired === "OK";
+}
+
+async function releaseLock() {
+  await redisConnection.del(LOCK_KEY);
+}
+
 async function reconcileOne(sub, plansByCode, now) {
   const pmsPlan = plansByCode.get(sub.pmsPlanCode);
   const posPlan = plansByCode.get(sub.posPlanCode);
@@ -37,7 +55,7 @@ async function reconcileOne(sub, plansByCode, now) {
     Number(pmsPlan?.graceDays ?? posPlan?.graceDays ?? 0),
   );
   const endDate = sub.endDate ? new Date(sub.endDate) : null;
-  if (!endDate) return;
+  if (!endDate) return null;
 
   // Apply a queued downgrade at the exact moment the paid period ends.
   if (
@@ -51,13 +69,30 @@ async function reconcileOne(sub, plansByCode, now) {
     sub.posOutletCount = q.posOutletCount || 0;
     sub.billingCycle = q.billingCycle || sub.billingCycle;
     sub.endDate = computePeriodEnd(new Date(q.effectiveFrom), sub.billingCycle);
+    // Sync the hotel's plan code/dates so entitlement reads stay consistent.
+    const hotel = await Hotel.findById(sub.hotelId).lean();
+    if (hotel) {
+      await Hotel.updateOne(
+        { _id: hotel._id },
+        {
+          $set: {
+            planCode: q.pmsPlanCode || hotel.planCode,
+            subscriptionStartDate: new Date(),
+            subscriptionEndDate: sub.endDate,
+          },
+        },
+      );
+    }
+    // Reactivate the subscription now that the queued plan took effect.
+    sub.status = "ACTIVE";
     sub.queuedPlan = undefined;
+    sub.renewalNotifiedAt = null;
     await sub.save();
     logger.info(
       { subscriptionId: String(sub._id) },
-      "Queued downgrade applied",
+      "Queued downgrade applied; subscription reactivated",
     );
-    return;
+    return null;
   }
 
   const graceEndsAt = new Date(endDate);
@@ -90,7 +125,7 @@ async function reconcileOne(sub, plansByCode, now) {
         { $set: { renewalNotifiedAt: now } },
       );
     }
-    return;
+    return null;
   }
 
   if (now < graceEndsAt) {
@@ -103,10 +138,13 @@ async function reconcileOne(sub, plansByCode, now) {
         { $set: { status: "GRACE" } },
       );
     }
-    return;
+    return null;
   }
 
-  if (["EXPIRED", "CANCELLED"].includes(sub.status)) return;
+  // Past grace: expire and mark hotel inactive. Skip PENDING_PAYMENT —
+  // those are handled by the payment webhook, not by the expiry worker.
+  if (sub.status === "PENDING_PAYMENT") return null;
+  if (["EXPIRED", "CANCELLED"].includes(sub.status)) return null;
 
   await HotelSubscription.updateOne(
     { _id: sub._id },
@@ -135,33 +173,48 @@ async function reconcileOne(sub, plansByCode, now) {
     { subscriptionId: String(sub._id), hotelId: String(sub.hotelId) },
     "Subscription expired after grace period",
   );
+  return sub._id;
 }
 
 export async function reconcileSubscriptions() {
-  const now = new Date();
-  const subs = await HotelSubscription.find({
-    status: { $in: ["ACTIVE", "TRIAL", "GRACE", "PENDING_PAYMENT"] },
-  }).lean();
-  if (!subs.length) return { checked: 0, expired: 0 };
-
-  const plans = await SubscriptionPlan.find({
-    code: {
-      $in: [
-        ...new Set(
-          subs.flatMap((s) => [s.pmsPlanCode, s.posPlanCode]).filter(Boolean),
-        ),
-      ],
-    },
-  }).lean();
-  const plansByCode = new Map(plans.map((p) => [p.code, p]));
-
-  let expired = 0;
-  for (const raw of subs) {
-    const sub = await HotelSubscription.findById(raw._id);
-    await reconcileOne(sub, plansByCode, now);
-    if (sub.status === "EXPIRED") expired += 1;
+  // Distributed lock so multiple backend instances don't reconcile the same
+  // subscriptions concurrently and double-expire or double-email owners.
+  const hasLock = await acquireLock();
+  if (!hasLock) {
+    logger.info(
+      "Expiry reconcile already running on another instance; skipping.",
+    );
+    return { checked: 0, expired: 0, lockedOut: true };
   }
-  return { checked: subs.length, expired };
+
+  try {
+    const now = new Date();
+    const subs = await HotelSubscription.find({
+      status: { $in: ["ACTIVE", "TRIAL", "GRACE"] },
+    }).lean();
+    if (!subs.length) return { checked: 0, expired: 0 };
+
+    const plans = await SubscriptionPlan.find({
+      code: {
+        $in: [
+          ...new Set(
+            subs.flatMap((s) => [s.pmsPlanCode, s.posPlanCode]).filter(Boolean),
+          ),
+        ],
+      },
+    }).lean();
+    const plansByCode = new Map(plans.map((p) => [p.code, p]));
+
+    let expired = 0;
+    for (const raw of subs) {
+      const sub = await HotelSubscription.findById(raw._id);
+      const newlyExpired = await reconcileOne(sub, plansByCode, now);
+      if (newlyExpired) expired += 1;
+    }
+    return { checked: subs.length, expired };
+  } finally {
+    await releaseLock();
+  }
 }
 
 export function initSubscriptionExpiryWorker() {
@@ -179,6 +232,11 @@ export function initSubscriptionExpiryWorker() {
   return {
     close: async () => {
       clearInterval(timer);
+      try {
+        await releaseLock();
+      } catch {
+        // best effort
+      }
     },
   };
 }

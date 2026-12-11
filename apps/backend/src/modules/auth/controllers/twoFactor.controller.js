@@ -9,6 +9,8 @@ import {
   getUnusedBackupCodesCount,
   getSetupInstructions,
 } from "#/shared/services/twoFactor.service.js";
+import { getHotelEntitlements } from "#/modules/subscriptions/services/entitlement.service.js";
+import { verifyTwoFactorChallengeToken } from "#/shared/utils/jwt.js";
 import logger from "#/utils/logger.js";
 
 /**
@@ -259,7 +261,7 @@ export const disableTwoFactor = async (req, res) => {
     const userId = req.user._id;
 
     const user = await User.findById(userId).select(
-      "+password +twoFactorSecret +twoFactorEnabled +twoFactorBackupCodes",
+      "+password +twoFactorSecret +twoFactorEnabled +twoFactorBackupCodes +twoFactorLastUsedStep",
     );
 
     if (!user) {
@@ -273,6 +275,14 @@ export const disableTwoFactor = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "2FA is not enabled",
+      });
+    }
+
+    // Privileged roles are required to use 2FA — they cannot opt out.
+    if (user.isTwoFactorRequired()) {
+      return res.status(403).json({
+        success: false,
+        message: "2FA is mandatory for this role and cannot be disabled",
       });
     }
 
@@ -308,7 +318,9 @@ export const disableTwoFactor = async (req, res) => {
     let isValid = false;
 
     if (token) {
-      isValid = verifyToken(token, user.twoFactorSecret);
+      // Consume the TOTP step atomically so the same code cannot be replayed
+      // against disable/regenerate (or a later login).
+      isValid = await user.verifyAndConsumeToken(token);
     } else if (backupCode) {
       isValid = await user.verifyBackupCode(backupCode);
     }
@@ -387,7 +399,7 @@ export const regenerateBackupCodes = async (req, res) => {
     const userId = req.user._id;
 
     const user = await User.findById(userId).select(
-      "+password +twoFactorSecret +twoFactorEnabled +twoFactorBackupCodes",
+      "+password +twoFactorSecret +twoFactorEnabled +twoFactorBackupCodes +twoFactorLastUsedStep",
     );
 
     if (!user) {
@@ -417,7 +429,9 @@ export const regenerateBackupCodes = async (req, res) => {
     let isValid = false;
 
     if (token) {
-      isValid = verifyToken(token, user.twoFactorSecret);
+      // Consume the TOTP step atomically so the same code cannot be replayed
+      // against disable/regenerate (or a later login).
+      isValid = await user.verifyAndConsumeToken(token);
     } else if (backupCode) {
       isValid = await user.verifyBackupCode(backupCode);
     }
@@ -473,7 +487,17 @@ export const regenerateBackupCodes = async (req, res) => {
  */
 export const verifyTwoFactorLogin = async (req, res) => {
   try {
-    const { userId, token, backupCode } = req.validated.body;
+    const { userId, challengeToken, token, backupCode } = req.validated.body;
+
+    // The client must prove password verification happened moments ago.
+    if (!verifyTwoFactorChallengeToken(challengeToken, userId)) {
+      return res.status(401).json({
+        success: false,
+        message:
+          "2FA challenge is invalid or has expired. Please sign in again.",
+        code: "INVALID_2FA_CHALLENGE",
+      });
+    }
 
     const user = await User.findById(userId).select(
       "+twoFactorSecret +twoFactorEnabled +twoFactorBackupCodes +password +failedLoginAttempts +lockUntil +mustChangePassword +twoFactorLastUsedStep",
@@ -484,6 +508,26 @@ export const verifyTwoFactorLogin = async (req, res) => {
         success: false,
         message: "User not found",
       });
+    }
+
+    // Step 1 checks these, but re-validate here: the account may have been
+    // disabled/deleted or lost its entitlement between the two requests.
+    if (user.isDeleted || user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: "This account is no longer active",
+      });
+    }
+    if (user.role === "RECEPTIONIST" && user.hotelId) {
+      const entitlements = await getHotelEntitlements(user.hotelId);
+      if (!entitlements?.features?.includes("receptionist_access")) {
+        return res.status(403).json({
+          success: false,
+          code: "PLAN_FEATURE_RESTRICTED",
+          message:
+            "Receptionist access is not included in this property's plan.",
+        });
+      }
     }
 
     if (!user.twoFactorEnabled) {
@@ -547,12 +591,31 @@ export const verifyTwoFactorLogin = async (req, res) => {
     const { generateToken } = await import("#/shared/utils/jwt.js");
     const authToken = generateToken(user);
 
-    // Get hotel info
+    // Get hotel info + subscription entitlements
     let hotelName = null;
     if (user.hotelId) {
       const Hotel = (await import("#/modules/hotels/models/Hotel.js")).default;
       const hotel = await Hotel.findById(user.hotelId).select("name");
       hotelName = hotel?.name ?? null;
+    }
+    const entitlements = user.hotelId
+      ? await getHotelEntitlements(user.hotelId)
+      : null;
+
+    // Match the non-2FA login response: guests need their current stay/room
+    // resolution on the client after the challenge is completed.
+    let roomId = null;
+    let bookingStatus = "none";
+    let reservationNo = null;
+    if (user.role === "GUEST") {
+      const Booking = (await import("#/modules/bookings/models/Booking.js"))
+        .default;
+      const currentBooking = await Booking.findOne({ guestId: user._id }).sort({
+        createdAt: -1,
+      });
+      roomId = currentBooking?.roomId ?? null;
+      bookingStatus = currentBooking?.status ?? "none";
+      reservationNo = currentBooking?.reservationNo ?? null;
     }
 
     await logAuditEvent({
@@ -587,7 +650,11 @@ export const verifyTwoFactorLogin = async (req, res) => {
           role: user.role,
           hotelId: user.hotelId,
           hotelName,
+          roomId,
+          bookingStatus,
+          reservationNo,
           mustChangePassword: user.mustChangePassword,
+          entitlements,
         },
       },
     });

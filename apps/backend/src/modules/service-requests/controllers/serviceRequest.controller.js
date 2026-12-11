@@ -1,6 +1,7 @@
 import ServiceRequest from "../models/ServiceRequest.js";
 import Booking from "#/modules/bookings/models/Booking.js";
 import { ACTIVE_STAY_STATUSES } from "#/modules/bookings/constants.js";
+import Hotel from "#/modules/hotels/models/Hotel.js";
 import Room from "#/modules/rooms/models/Room.js";
 import User from "#/modules/users/models/User.js";
 import {
@@ -381,6 +382,124 @@ export const createTableOrderServiceRequest = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to create assistance request",
+    });
+  }
+};
+
+export const getAdminRequests = async (req, res) => {
+  try {
+    const query = {};
+    if (req.validated?.query?.status) query.status = req.validated.query.status;
+    if (req.validated?.query?.type) query.type = req.validated.query.type;
+    if (req.query?.hotelId) query.hotelId = req.query.hotelId;
+
+    const requests = await ServiceRequest.find(query)
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean();
+
+    const hotelIds = [
+      ...new Set(requests.map((r) => r.hotelId?.toString()).filter(Boolean)),
+    ];
+    const roomIds = [
+      ...new Set(requests.map((r) => r.roomId?.toString()).filter(Boolean)),
+    ];
+    const guestIds = [
+      ...new Set(requests.map((r) => r.guestId?.toString()).filter(Boolean)),
+    ];
+
+    const [hotels, rooms, guests] = await Promise.all([
+      hotelIds.length
+        ? Hotel.find({ _id: { $in: hotelIds } })
+            .select("name hotelCode")
+            .lean()
+        : [],
+      roomIds.length
+        ? Room.find({ _id: { $in: roomIds } })
+            .select("roomNumber")
+            .lean()
+        : [],
+      guestIds.length
+        ? User.find({ _id: { $in: guestIds } })
+            .select("name email")
+            .lean()
+        : [],
+    ]);
+
+    const hotelMap = new Map(hotels.map((h) => [String(h._id), h]));
+    const roomMap = new Map(rooms.map((r) => [String(r._id), r]));
+    const guestMap = new Map(guests.map((g) => [String(g._id), g]));
+
+    const data = requests.map((request) => {
+      const hotel = hotelMap.get(String(request.hotelId));
+      const base = staffServiceRequestDTO(
+        request,
+        roomMap.get(String(request.roomId)),
+        guestMap.get(String(request.guestId)),
+      );
+      return {
+        ...base,
+        hotelId: request.hotelId ? String(request.hotelId) : null,
+        hotelName: hotel?.name || "Unknown Property",
+        hotelCode: hotel?.hotelCode || "",
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Platform service requests fetched successfully",
+      data,
+    });
+  } catch (error) {
+    logger.error(error, "Get admin service requests error");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch platform service requests",
+    });
+  }
+};
+
+export const updateAdminRequestStatus = async (req, res) => {
+  try {
+    const { id } = req.validated.params;
+    const { status } = req.validated.body;
+
+    if (!status || !VALID_REQUEST_STATUSES.has(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid status is required",
+      });
+    }
+
+    const request = await ServiceRequest.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true },
+    );
+
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Service request not found",
+      });
+    }
+
+    const data = await publishRequest(
+      request.hotelId,
+      request,
+      SOCKET_EVENTS.SERVICE_REQUEST_UPDATED,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Service request status updated successfully",
+      data,
+    });
+  } catch (error) {
+    logger.error(error, "Update admin service request status error");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update service request",
     });
   }
 };

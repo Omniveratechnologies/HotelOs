@@ -195,7 +195,11 @@ export function ServicesGrid({
         ) : (
           <button
             type="button"
-            className="text-foreground border-border hidden items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold sm:flex"
+            onClick={() => {
+              const section = document.getElementById("services");
+              section?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="text-foreground border-border hover:bg-muted hidden cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition sm:flex"
           >
             <Grid2X2 className="size-3.5" aria-hidden="true" /> View All
             Services <ChevronRight className="size-3.5" aria-hidden="true" />

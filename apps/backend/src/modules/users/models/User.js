@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { compare, hash } from "bcryptjs";
 import speakeasy from "speakeasy";
@@ -182,6 +183,13 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Used to invalidate JWTs issued before the most recent password change.
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
     // Password history for reuse prevention (last 5 passwords)
     passwordHistory: [
       {
@@ -216,6 +224,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: null,
       select: false,
+    },
+
+    notificationPreferences: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
     },
   },
   {
@@ -281,6 +294,7 @@ userSchema.pre("save", async function () {
   }
 
   this.password = await hash(this.password, 12);
+  this.passwordChangedAt = new Date();
 });
 
 userSchema.methods.comparePassword = async function (password) {
@@ -372,7 +386,7 @@ userSchema.methods.generateTwoFactor = function () {
   for (let i = 0; i < 10; i++) {
     let code = "";
     for (let j = 0; j < 8; j++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
+      code += chars.charAt(crypto.randomInt(0, chars.length));
     }
     backupCodes.push({ code, used: false, usedAt: null });
   }
@@ -487,7 +501,10 @@ userSchema.methods.regenerateBackupCodes = async function () {
   const backupCodes = [];
   for (let i = 0; i < 10; i++) {
     backupCodes.push({
-      code: Math.random().toString(36).substring(2, 10).toUpperCase(),
+      code: Array.from(
+        { length: 8 },
+        () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[crypto.randomInt(0, 32)],
+      ).join(""),
       used: false,
       usedAt: null,
     });

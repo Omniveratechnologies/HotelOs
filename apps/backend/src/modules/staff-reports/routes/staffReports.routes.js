@@ -1,5 +1,6 @@
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import { Router } from "express";
 
 import {
@@ -24,6 +25,7 @@ const staffReportsRoutes = Router();
 staffReportsRoutes.use(
   authenticate,
   authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+  requireFeature("staff_management"),
 );
 
 staffReportsRoutes.get("/daily", dailyReport);

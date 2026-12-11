@@ -86,6 +86,10 @@ const envSchema = z.object({
   AIOSELL_BASE_URL: optionalUrl(),
   AIOSELL_HOTEL_CODE: optionalString(),
   AIOSELL_ENABLED: optionalString(),
+  // Dedicated credentials for INBOUND Aiosell webhooks. Kept separate from
+  // the outbound partner credentials used by the integration client.
+  AIOSELL_WEBHOOK_USERNAME: optionalString(),
+  AIOSELL_WEBHOOK_PASSWORD: optionalString(),
 
   // Super Admin Password Seed (Optional)
   SUPER_ADMIN_PASSWORD: optionalString(),
@@ -188,6 +192,8 @@ export const env = {
     baseUrl: parsed.AIOSELL_BASE_URL,
     hotelCode: parsed.AIOSELL_HOTEL_CODE,
     enabled: parsed.AIOSELL_ENABLED === "true",
+    webhookUsername: parsed.AIOSELL_WEBHOOK_USERNAME,
+    webhookPassword: parsed.AIOSELL_WEBHOOK_PASSWORD,
   },
   superAdminPassword: parsed.SUPER_ADMIN_PASSWORD,
 };

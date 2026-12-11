@@ -327,8 +327,7 @@ export default function BillingPage() {
   });
 
   const cancelQueuedDowngradeMutation = useMutation({
-    mutationFn: () =>
-      subscriptionsApi.cancelQueuedDowngrade(entitlements?.hotelId),
+    mutationFn: () => subscriptionsApi.cancelMyQueuedDowngrade(),
     onSuccess: () => {
       setCheckoutError("");
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
@@ -649,6 +648,10 @@ export default function BillingPage() {
                   )}
                 </p>
               )}
+              <p className="mt-2 text-xs text-slate-500">
+                To cancel or pause your subscription, please contact your Super
+                Admin or Omnivera support.
+              </p>
             </div>
           </div>
 

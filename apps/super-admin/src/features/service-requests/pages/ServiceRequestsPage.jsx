@@ -7,7 +7,13 @@ import {
   useUpdateSuperAdminServiceRequestStatus,
 } from "../hooks/useSuperAdminServiceRequests.js";
 
-const STATUS_OPTIONS = ["open", "in_progress", "resolved"];
+const STATUS_OPTIONS = [
+  "REQUESTED",
+  "ACKNOWLEDGED",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+];
 
 export default function ServiceRequestsPage() {
   const { serviceRequests: requests = [], isLoading: loading } =
@@ -19,7 +25,12 @@ export default function ServiceRequestsPage() {
   }
 
   const reqList = Array.isArray(requests) ? requests : [];
-  const openCount = reqList.filter((r) => r.status !== "resolved").length;
+  const openCount = reqList.filter(
+    (r) =>
+      !["COMPLETED", "CANCELLED"].includes(
+        String(r.status || "").toUpperCase(),
+      ),
+  ).length;
 
   return (
     <>

@@ -57,6 +57,7 @@ export async function calculateSubscriptionQuote({
   offerCode = null,
   customPricing = null,
   creditAmount = 0,
+  hotelId = null,
 }) {
   const lineItems = [];
   let subtotal = 0;
@@ -259,7 +260,15 @@ export async function calculateSubscriptionQuote({
     0,
     Number((subtotal - discountAmount).toFixed(2)),
   );
-  const gstPercent = 18;
+  // Use the hotel's configured tax percent instead of a hardcoded 18%.
+  let gstPercent = 18;
+  if (hotelId) {
+    const Hotel = (await import("#/modules/hotels/models/Hotel.js")).default;
+    const hotel = await Hotel.findById(hotelId).select("taxPercent").lean();
+    if (hotel && Number.isFinite(Number(hotel.taxPercent))) {
+      gstPercent = Number(hotel.taxPercent);
+    }
+  }
   const gstAmount = Number(((taxableAmount * gstPercent) / 100).toFixed(2));
   const totalAmount = Number((taxableAmount + gstAmount).toFixed(2));
 
@@ -318,6 +327,7 @@ export async function getHotelEntitlements(hotelId) {
     User.findOne({
       role: ROLES.SUB_ADMIN,
       isActive: true,
+      isDeleted: { $ne: true },
       $or: [
         { hotelId },
         ...(hotel.ownerKey ? [{ ownerKey: hotel.ownerKey }] : []),
@@ -348,6 +358,15 @@ export async function getHotelEntitlements(hotelId) {
     new Date(endDate) < now
   ) {
     effectiveStatus = graceEndsAt && now < graceEndsAt ? "GRACE" : "EXPIRED";
+  }
+  // A GRACE status persisted in the DB must not stay active past its window
+  // just because the hourly worker has not run yet.
+  if (
+    effectiveStatus === "GRACE" &&
+    graceEndsAt &&
+    now >= new Date(graceEndsAt)
+  ) {
+    effectiveStatus = "EXPIRED";
   }
   if (hotel.status !== "ACTIVE" && effectiveStatus === "ACTIVE") {
     effectiveStatus = "SUSPENDED";
@@ -451,6 +470,11 @@ export async function getHotelEntitlements(hotelId) {
     ),
     customPricing: sub?.customPricing || null,
     limitOverrides: sub?.limitOverrides || null,
+    queuedPlan:
+      sub?.queuedPlan?.effectiveFrom &&
+      (sub.queuedPlan.pmsPlanCode || sub.queuedPlan.posPlanCode)
+        ? sub.queuedPlan
+        : null,
     features: Array.from(featureSet),
     limits: {
       maxRooms,

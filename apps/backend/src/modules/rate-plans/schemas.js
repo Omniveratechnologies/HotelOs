@@ -6,6 +6,8 @@ const mongoIdSchema = z
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid ID format");
 const mealPlanSchema = z.enum(["EP", "CP", "MAP", "AP", "AI"]);
 
+const occupancySchema = z.enum(["single", "double", "triple", "quad"]);
+
 // =====================================================
 // RATE PLAN CREATION
 // =====================================================
@@ -13,8 +15,9 @@ const mealPlanSchema = z.enum(["EP", "CP", "MAP", "AP", "AI"]);
 export const createRatePlanBodySchema = z.object({
   name: z.string().min(1, "Name is required"),
   roomCode: z.string().min(1, "Room code is required"),
+  roomType: z.string().optional(),
   rate: z.number().nonnegative("Rate must be non-negative"),
-  occupancy: z.number().int().positive("Occupancy must be a positive integer"),
+  occupancy: occupancySchema,
   mealPlan: mealPlanSchema.default("EP"),
   ratePlanCode: z.string().optional(),
   isActive: z.boolean().default(true),
@@ -34,11 +37,7 @@ export const updateRatePlanBodySchema = z
     roomCode: z.string().min(1, "Room code cannot be empty").optional(),
     roomType: z.string().optional(),
     rate: z.number().nonnegative("Rate must be non-negative").optional(),
-    occupancy: z
-      .number()
-      .int()
-      .positive("Occupancy must be a positive integer")
-      .optional(),
+    occupancy: occupancySchema.optional(),
     mealPlan: mealPlanSchema.optional(),
     isActive: z.boolean().optional(),
   })

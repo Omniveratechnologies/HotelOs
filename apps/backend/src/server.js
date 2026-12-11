@@ -22,8 +22,9 @@ const HOST = env.host;
 logger.info("SERVER: connecting to MongoDB...");
 
 let httpServer;
+let io;
 
-const gracefulShutdown = async (signal) => {
+const gracefulShutdown = async (signal, exitCode = 0) => {
   logger.info({ signal }, "SERVER: graceful shutdown initiated");
 
   if (httpServer) {
@@ -39,6 +40,16 @@ const gracefulShutdown = async (signal) => {
         resolve();
       }, 10000);
     });
+  }
+
+  // Close Socket.IO before the underlying HTTP server/Redis go away.
+  if (io) {
+    try {
+      await new Promise((resolve) => io.close(() => resolve()));
+      logger.info("SERVER: Socket.IO closed");
+    } catch (error) {
+      logger.error(error, "SERVER: Error closing Socket.IO");
+    }
   }
 
   // Close MongoDB connection
@@ -58,11 +69,23 @@ const gracefulShutdown = async (signal) => {
   }
 
   logger.info("SERVER: graceful shutdown complete");
-  process.exit(0);
+  process.exit(exitCode);
 };
 
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+// Never let an unhandled rejection/exception silently kill or corrupt the
+// process; log with full context and shut down cleanly so the orchestrator
+// can restart it.
+process.on("unhandledRejection", (reason, promise) => {
+  logger.fatal({ err: reason, promise }, "SERVER: unhandled rejection");
+  gracefulShutdown("unhandledRejection", 1);
+});
+process.on("uncaughtException", (error) => {
+  logger.fatal(error, "SERVER: uncaught exception");
+  gracefulShutdown("uncaughtException", 1);
+});
 
 try {
   await connectDB();
@@ -78,7 +101,7 @@ try {
   await seedDefaultSubscriptionPlans();
 
   httpServer = createServer(app);
-  initSocket(httpServer);
+  io = initSocket(httpServer);
   httpServer.listen(PORT, HOST, () => {
     logger.info({ port: PORT, host: HOST }, "SERVER: running");
     logger.info(`http://${HOST}:${PORT}`);

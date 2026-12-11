@@ -1,6 +1,10 @@
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import { route } from "#/utils/http.js";
-import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
+import {
+  requireActiveSubscription,
+  requireAnyFeature,
+} from "#/shared/middleware/subscription.middleware.js";
 import Coupon from "../models/Coupon.js";
 import { couponDTO } from "../dto/billing.dto.js";
 import {
@@ -127,8 +131,23 @@ import {
 
 const router = express.Router();
 
+const publicCouponLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many coupon lookups, try again later",
+  },
+  skip: (req) =>
+    process.env.NODE_ENV === "test" &&
+    req.headers["x-test-rate-limit"] !== "true",
+});
+
 router.get(
   "/coupons/public/:hotelId/:code",
+  publicCouponLimiter,
   route(async (req, res) => {
     try {
       const coupon = await Coupon.findOne({
@@ -158,18 +177,27 @@ router.get(
   "/settings",
   authenticate,
   authorize("SUB_ADMIN", "KITCHEN", "RECEPTIONIST"),
+  requireActiveSubscription(),
   getBillingSettings,
 );
 router.patch(
   "/settings",
   authenticate,
   authorize("SUB_ADMIN"),
-  requireFeature("payment_integrations"),
+  requireAnyFeature([
+    "payment_integrations",
+    "pms_billing",
+    "pos_billing_orders",
+  ]),
   updateBillingSettings,
 );
 
 // keep this ABOVE router.use(authenticate, authorize(...))
-router.use(authenticate, authorize("SUB_ADMIN", "KITCHEN", "RECEPTIONIST"));
+router.use(
+  authenticate,
+  authorize("SUB_ADMIN", "KITCHEN", "RECEPTIONIST"),
+  requireAnyFeature(["pms_billing", "pos_billing_orders"]),
+);
 
 router.get("/dashboard", getBillingDashboard);
 router.get("/payments/summary", getPaymentsDashboard);

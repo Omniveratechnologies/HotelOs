@@ -14,6 +14,7 @@ import {
   type LoginResponse,
 } from "@/features/auth/services/authApi";
 import { connectGuestSocket, disconnectGuestSocket } from "@/services/socket";
+import { API_BASE_URL } from "@/config/api";
 
 export type AuthUser = LoginResponse["user"];
 
@@ -226,7 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storedToken = localStorage.getItem("auth_token");
     if (storedToken) {
       try {
-        const profile = await fetch("/api/v1/guests/me", {
+        const profile = await fetch(`${API_BASE_URL}/guests/me`, {
           headers: { Authorization: `Bearer ${storedToken}` },
         }).then((r) => r.json());
         if (profile?.data?.bookingStatus) {

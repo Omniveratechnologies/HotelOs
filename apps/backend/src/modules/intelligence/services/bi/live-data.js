@@ -48,6 +48,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // --------------------------------------------------
 
 const ROOM_BILL_TYPES = new Set([
+  "room-charge",
   "room",
   "room-only",
   "room_only",

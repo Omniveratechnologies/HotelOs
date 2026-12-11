@@ -14,6 +14,7 @@ import {
   updateInventory,
   updateInventoryRestrictions,
   markNoShow,
+  updateChannelMultiplier,
 } from "../distribution/distribution.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
@@ -27,6 +28,7 @@ import {
   updateInventoryBodySchema,
   updateInventoryRestrictionsBodySchema,
   markNoShowBodySchema,
+  channelMultiplierBodySchema,
 } from "../distribution/distribution.schemas.js";
 
 const router = express.Router();
@@ -108,6 +110,15 @@ router.post(
   requireFeature("channel_manager"),
   validate({ body: markNoShowBodySchema }),
   markNoShow,
+);
+
+router.post(
+  "/distribution/channel-multiplier",
+  authenticate,
+  authorize("SUPER_ADMIN", "SUB_ADMIN"),
+  requireFeature("channel_manager"),
+  validate({ body: channelMultiplierBodySchema }),
+  updateChannelMultiplier,
 );
 
 export default router;

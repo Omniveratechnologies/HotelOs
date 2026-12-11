@@ -579,7 +579,7 @@ export const lookupBookingForCheckIn = async (req, res) => {
     }
 
     // Generate 6-digit numeric OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = String(100000 + crypto.randomInt(0, 900000));
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
     const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 

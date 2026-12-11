@@ -712,7 +712,6 @@ export const createReservation = async (req, res) => {
         bookingId: createdBooking._id,
         reservationNo,
         guestId: guestUser._id,
-        credentials,
       },
       "Reservation created",
     );
@@ -1335,7 +1334,15 @@ export const updateBooking = async (req, res) => {
       if (idNumber !== undefined)
         guestUpdates.idNumber = idNumber ? idNumber.trim() : null;
       if (Object.keys(guestUpdates).length > 0) {
-        await User.findByIdAndUpdate(booking.guestId, guestUpdates);
+        // Use document save so the encrypted virtuals for idNumber and
+        // nationality run — findByIdAndUpdate would drop them silently.
+        const guestUser = await User.findById(booking.guestId).select(
+          "+idNumber +nationality",
+        );
+        if (guestUser) {
+          Object.assign(guestUser, guestUpdates);
+          await guestUser.save();
+        }
       }
     }
 
@@ -1772,7 +1779,10 @@ export const reconfirmBooking = async (req, res) => {
       booking.checkIn,
       booking.checkOut,
     );
+    // A reconfirmed stay still needs its reminder; cancel + reschedule so a
+    // previously queued reminder does not fire for stale check-in details.
     await cancelCheckInReminder(booking._id);
+    await scheduleCheckInReminder(booking);
 
     return res.status(200).json({
       success: true,

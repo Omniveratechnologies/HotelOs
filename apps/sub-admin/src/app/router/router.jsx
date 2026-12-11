@@ -111,6 +111,19 @@ export const router = createBrowserRouter([
                   () => import("../../features/outlets/pages/OutletsPage.jsx"),
                 ),
               },
+              {
+                path: "/housekeeping",
+                lazy: lazyPage(
+                  () =>
+                    import("../../features/housekeeping/pages/HousekeepingPage.jsx"),
+                ),
+              },
+              {
+                path: "/reports",
+                lazy: lazyPage(
+                  () => import("../../features/reports/pages/ReportsPage.jsx"),
+                ),
+              },
               // PMS Intelligence
               {
                 path: "/intelligence/pms/revenue",

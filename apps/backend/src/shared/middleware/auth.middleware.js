@@ -42,13 +42,30 @@ export const authenticate = async (req, res, next) => {
       return next();
     }
 
-    const user = await User.findById(decoded.userId);
+    const user = await User.findById(decoded.userId).select(
+      "+passwordChangedAt",
+    );
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.isDeleted) {
       return res.status(401).json({
         success: false,
         message: "User is not authorized",
       });
+    }
+
+    // A JWT issued before the password was changed is no longer valid.
+    if (user.passwordChangedAt && typeof decoded.iat === "number") {
+      const changedAtSeconds = Math.floor(
+        new Date(user.passwordChangedAt).getTime() / 1000,
+      );
+      if (changedAtSeconds > decoded.iat) {
+        return res.status(401).json({
+          success: false,
+          message:
+            "Session expired after a password change. Please sign in again.",
+          code: "PASSWORD_CHANGED",
+        });
+      }
     }
 
     req.user = user;

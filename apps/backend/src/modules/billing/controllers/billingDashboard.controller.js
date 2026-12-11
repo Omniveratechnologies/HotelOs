@@ -19,6 +19,11 @@ const startOfDay = () => {
 const sum = (rows, field = "amount") =>
   rows.reduce((total, row) => total + Number(row[field] || 0), 0);
 
+const isPositiveAmount = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0;
+};
+
 const paymentRows = async (hotelId) =>
   Payment.find({ hotelId }).sort({ createdAt: -1 }).limit(250).lean();
 
@@ -390,6 +395,22 @@ export const listFolios = async (req, res) => {
     .limit(200)
     .lean();
 
+  // Derive paid amounts from settled payments — paymentStatus can be stale
+  // after a partial payment or a failed settlement.
+  const paidRows = await Payment.aggregate([
+    {
+      $match: {
+        billId: { $in: bills.map((b) => b._id) },
+        hotelId,
+        status: "success",
+      },
+    },
+    { $group: { _id: "$billId", total: { $sum: "$amount" } } },
+  ]);
+  const paidByBill = new Map(
+    paidRows.map((row) => [String(row._id), Number(row.total || 0)]),
+  );
+
   return res.json({
     success: true,
     data: bills.map((bill) => {
@@ -459,9 +480,12 @@ export const listFolios = async (req, res) => {
         nights: booking?.nights || 1,
         charges: bill.items || [],
         total: Number(bill.totalAmount || 0),
-        paid: bill.paymentStatus === "paid" ? Number(bill.totalAmount || 0) : 0,
-        balanceDue:
-          bill.paymentStatus === "paid" ? 0 : Number(bill.totalAmount || 0),
+        paid: paidByBill.get(String(bill._id)) || 0,
+        balanceDue: Math.max(
+          Number(bill.totalAmount || 0) -
+            (paidByBill.get(String(bill._id)) || 0),
+          0,
+        ),
         status,
         createdAt: bill.createdAt,
       };
@@ -676,7 +700,7 @@ export const getFolio = async (req, res) => {
   });
 };
 
-const recalculateBillTotals = (bill) => {
+const recalculateBillTotals = async (bill) => {
   bill.subtotal = bill.items.reduce(
     (total, item) =>
       total + Number(item.price || 0) * Number(item.quantity || 1),
@@ -687,9 +711,13 @@ const recalculateBillTotals = (bill) => {
       0,
   );
   const discount = Number(bill.discountAmount || 0);
+
+  // Use the hotel's configured GST percentage instead of a hardcoded 18%.
+  const hotel = await Hotel.findById(bill.hotelId).select("taxPercent").lean();
+  const taxPercent = Math.max(0, Number(hotel?.taxPercent) || 0);
   const taxableBase = Math.max(0, bill.subtotal - discount + serviceChargeSum);
-  bill.cgst = Math.round(taxableBase * 0.09 * 100) / 100;
-  bill.sgst = Math.round(taxableBase * 0.09 * 100) / 100;
+  bill.cgst = Math.round(taxableBase * (taxPercent / 2) * 100) / 100;
+  bill.sgst = bill.cgst;
   bill.totalAmount =
     Math.round(
       (bill.subtotal - discount + serviceChargeSum + bill.cgst + bill.sgst) *
@@ -714,13 +742,19 @@ export const addFolioCharge = async (req, res) => {
       message: "Closed folios cannot receive charges",
     });
   }
+  if (!isPositiveAmount(amount) || !isPositiveAmount(quantity)) {
+    return res.status(400).json({
+      success: false,
+      message: "Charge amount and quantity must be greater than zero",
+    });
+  }
   bill.items.push({
     name: description,
     price: Number(amount),
     quantity,
     notes: department,
   });
-  recalculateBillTotals(bill);
+  await recalculateBillTotals(bill);
   await bill.save();
   return res.status(201).json({ success: true, data: bill });
 };
@@ -766,6 +800,46 @@ export const getFolioTaxBreakdown = async (req, res) => {
   });
 };
 
+// Recompute a folio's money fields from its own items, splitting shared
+// discounts/service charges proportionally by subtotal so the two halves add
+// back up to the original folio.
+const totalsForFolioSlice = async ({
+  hotelId,
+  items,
+  originalSubtotal,
+  discountAmount = 0,
+  serviceCharges = [],
+}) => {
+  const subtotal = items.reduce(
+    (total, item) =>
+      total + Number(item.price || 0) * Number(item.quantity || 1),
+    0,
+  );
+  const share = originalSubtotal > 0 ? subtotal / originalSubtotal : 0;
+  const discount = Number(discountAmount || 0) * share;
+  const serviceChargeTotal =
+    serviceCharges.reduce((total, sc) => total + Number(sc.amount || 0), 0) *
+    share;
+  const hotel = await Hotel.findById(hotelId).select("taxPercent").lean();
+  const taxPercent = Math.max(0, Number(hotel?.taxPercent) || 0);
+  const taxableBase = Math.max(0, subtotal - discount + serviceChargeTotal);
+  const cgst = Math.round(taxableBase * (taxPercent / 2) * 100) / 100;
+  return {
+    subtotal,
+    discountAmount: Math.round(discount * 100) / 100,
+    serviceCharges: serviceCharges.map((sc) => ({
+      ...sc,
+      amount: Math.round(Number(sc.amount || 0) * share * 100) / 100,
+    })),
+    cgst,
+    sgst: cgst,
+    totalAmount:
+      Math.round(
+        (subtotal - discount + serviceChargeTotal + cgst + cgst) * 100,
+      ) / 100,
+  };
+};
+
 export const splitFolio = async (req, res) => {
   const source = await Bill.findOne({
     _id: req.params.id,
@@ -787,6 +861,26 @@ export const splitFolio = async (req, res) => {
       success: false,
       message: "A split must leave charges in both folios",
     });
+  const originalSubtotal = source.items.reduce(
+    (total, item) =>
+      total + Number(item.price || 0) * Number(item.quantity || 1),
+    0,
+  );
+  const targetTotals = await totalsForFolioSlice({
+    hotelId: source.hotelId,
+    items: moved,
+    originalSubtotal,
+    discountAmount: source.discountAmount,
+    serviceCharges: source.serviceCharges || [],
+  });
+  const sourceTotals = await totalsForFolioSlice({
+    hotelId: source.hotelId,
+    items: retained,
+    originalSubtotal,
+    discountAmount: source.discountAmount,
+    serviceCharges: source.serviceCharges || [],
+  });
+
   const target = await Bill.create({
     billNo: `FOL-${Date.now().toString().slice(-8)}`,
     hotelId: source.hotelId,
@@ -795,15 +889,23 @@ export const splitFolio = async (req, res) => {
     bookingId: source.bookingId,
     guestName: source.guestName,
     items: moved,
+    discountAmount: targetTotals.discountAmount,
+    serviceCharges: targetTotals.serviceCharges,
+    subtotal: targetTotals.subtotal,
+    cgst: targetTotals.cgst,
+    sgst: targetTotals.sgst,
+    totalAmount: targetTotals.totalAmount,
     status: "saved",
   });
   source.items = retained;
-  source.subtotal = retained.reduce(
-    (total, item) =>
-      total + Number(item.price || 0) * Number(item.quantity || 1),
-    0,
-  );
-  source.totalAmount = source.subtotal;
+  Object.assign(source, {
+    discountAmount: sourceTotals.discountAmount,
+    serviceCharges: sourceTotals.serviceCharges,
+    subtotal: sourceTotals.subtotal,
+    cgst: sourceTotals.cgst,
+    sgst: sourceTotals.sgst,
+    totalAmount: sourceTotals.totalAmount,
+  });
   await source.save();
   await BillingEntity.create({
     hotelId: source.hotelId,
@@ -844,12 +946,13 @@ export const mergeFolio = async (req, res) => {
       .json({ success: false, message: "Only open folios can be merged" });
   }
   target.items.push(...source.items);
-  target.subtotal = target.items.reduce(
-    (total, item) =>
-      total + Number(item.price || 0) * Number(item.quantity || 1),
-    0,
-  );
-  target.totalAmount = target.subtotal;
+  target.discountAmount =
+    Number(target.discountAmount || 0) + Number(source.discountAmount || 0);
+  target.serviceCharges = [
+    ...(target.serviceCharges || []),
+    ...(source.serviceCharges || []),
+  ];
+  await recalculateBillTotals(target);
   source.status = "cancelled";
   await Promise.all([source.save(), target.save()]);
   await BillingEntity.create({
@@ -907,7 +1010,12 @@ export const collectFolioPayment = async (req, res) => {
     Number(bill.totalAmount || 0) - Number(paid[0]?.total || 0),
     0,
   );
-  if (!amount || amount > balance)
+  if (!isPositiveAmount(amount))
+    return res.status(400).json({
+      success: false,
+      message: "Payment amount must be greater than zero",
+    });
+  if (amount > balance)
     return res
       .status(400)
       .json({ success: false, message: "Payment exceeds the folio balance" });
@@ -1143,7 +1251,7 @@ export const correctFolioCharge = async (req, res) => {
     quantity: 1,
     notes: req.body.reason,
   });
-  recalculateBillTotals(bill);
+  await recalculateBillTotals(bill);
   await bill.save();
   await BillingEntity.create({
     hotelId: bill.hotelId,

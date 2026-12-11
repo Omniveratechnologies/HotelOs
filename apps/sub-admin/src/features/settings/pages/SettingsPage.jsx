@@ -36,9 +36,21 @@ function SettingsForm({ hotel, onSave, saving }) {
     const checkIn = valueOf("checkInTime", "14:00");
     const checkOut = valueOf("checkOutTime", "12:00");
 
-    if (checkOut && checkIn && checkOut <= checkIn) {
+    // Overnight stays are valid: check-out "12:00" after check-in "14:00"
+    // means midday the next day. Compare as minutes-since-midnight and only
+    // reject same-day check-outs that are not after check-in.
+    const toMinutes = (t) => {
+      const [h, m] = String(t || "")
+        .split(":")
+        .map(Number);
+      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+    };
+    const checkInM = toMinutes(checkIn);
+    const checkOutM = toMinutes(checkOut);
+
+    if (checkInM !== null && checkOutM !== null && checkOutM === checkInM) {
       setErrors({
-        checkOutTime: "Check-out must be after check-in time.",
+        checkOutTime: "Check-out time must differ from check-in time.",
       });
       return;
     }
@@ -275,15 +287,21 @@ function SettingsForm({ hotel, onSave, saving }) {
 export default function SettingsPage() {
   const { hotel, isLoading: loading, error: loadError } = useMyHotel();
   const updateMyHotelMutation = useUpdateMyHotel();
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState({ message: "", type: "success" });
 
   async function handleSave(payload) {
     try {
       await updateMyHotelMutation.mutateAsync(payload);
-      setToast("Hotel details saved and under review.");
+      setToast({
+        message: "Hotel details saved and under review.",
+        type: "success",
+      });
     } catch (error) {
       console.error("Save hotel error:", error);
-      setToast(error.message || "Failed to save hotel details.");
+      setToast({
+        message: error.message || "Failed to save hotel details.",
+        type: "error",
+      });
     }
   }
 
@@ -296,14 +314,20 @@ export default function SettingsPage() {
       />
 
       <main className="max-w-3xl px-6 py-8 lg:px-10">
-        {toast && (
-          <div className="mb-6 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            {toast}
+        {toast.message && (
+          <div
+            className={`mb-6 flex items-center justify-between rounded-lg px-4 py-3 text-sm ${
+              toast.type === "error"
+                ? "border border-rose-200 bg-rose-50 text-rose-700"
+                : "border border-emerald-200 bg-emerald-50 text-emerald-700"
+            }`}
+          >
+            {toast.message}
 
             <button
               type="button"
               className="ml-4 font-semibold"
-              onClick={() => setToast("")}
+              onClick={() => setToast({ message: "", type: "success" })}
             >
               OK
             </button>

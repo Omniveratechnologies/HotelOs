@@ -43,6 +43,8 @@ export const disableTwoFactorBodySchema = z
 export const verifyTwoFactorLoginBodySchema = z
   .object({
     userId: mongoIdSchema,
+    // Proof that username+password were already verified in this login flow.
+    challengeToken: z.string().min(1, "Challenge token is required"),
     token: z
       .string()
       .length(6, "Token must be 6 digits")

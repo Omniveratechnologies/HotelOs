@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Modal, Button } from "@hotelos/ui/components";
 import { useUpdateGuestCredentials } from "../hooks/useGuests.js";
 
@@ -9,6 +9,17 @@ export default function CredentialsModal({ open, onClose, guest }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Reset transient password state when the modal closes so a prior guest's
+  // temporary password is never shown to a new guest.
+  useEffect(() => {
+    if (!open) {
+      setTemporaryPassword("");
+      setCopied(false);
+      setError("");
+      setSuccess("");
+    }
+  }, [open]);
 
   const handleRegenerate = async () => {
     if (!guest) return;
@@ -46,7 +57,7 @@ export default function CredentialsModal({ open, onClose, guest }) {
       open={open}
       onClose={onClose}
       title="Guest Portal Credentials"
-      subtitle={`Manage Harmony portal login for ${guest.name}`}
+      subtitle={`Manage guest portal login for ${guest.name}`}
     >
       <div className="space-y-5">
         {success && (

@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { BadgeCheck, Check, Copy, Eye, Info, X } from "lucide-react";
-import { Header } from "@hotelos/ui/components";
+import { Header, ConfirmDialog } from "@hotelos/ui/components";
 import Badge from "../../../components/ui/Badge.jsx";
 import { TableSkeleton, EmptyState } from "../../../components/ui/States.jsx";
 import {
   useChannelApprovals,
   useVerifyChannelApproval,
+  useRejectChannelApproval,
 } from "../hooks/useChannelApprovals.js";
 
 const KIND_OPTIONS = ["all", "ROOM", "RATE_PLAN", "ROOM_TYPE", "HOTEL"];
-const STATUS_OPTIONS = ["under_review", "completed"];
+const STATUS_OPTIONS = ["under_review", "completed", "rejected"];
 
 const KIND_LABELS = {
   ROOM: "Room",
@@ -781,9 +782,13 @@ export default function ChannelApprovals() {
   });
 
   const verifyApprovalMutation = useVerifyChannelApproval();
+  const rejectApprovalMutation = useRejectChannelApproval();
   const error = queryError
     ? queryError.message || "Failed to load channel approvals"
     : "";
+
+  const [rejectingId, setRejectingId] = useState(null);
+  const [rejectModalOpen, setRejectModalOpen] = useState(false);
 
   const handleKindChange = (value) => {
     setKind(value);
@@ -813,6 +818,37 @@ export default function ChannelApprovals() {
         message: err.message || "Failed to verify request",
       });
       throw err;
+    }
+  };
+
+  const openReject = (id) => {
+    setRejectingId(id);
+    setRejectModalOpen(true);
+  };
+
+  const handleReject = async () => {
+    if (!rejectingId) return;
+    setToast(null);
+    try {
+      const result = await rejectApprovalMutation.mutateAsync({
+        approvalId: rejectingId,
+      });
+      const success = !!result?.success;
+      setToast({
+        ok: success,
+        message:
+          result?.message ||
+          (success ? "Request rejected" : "Rejection failed"),
+      });
+      setRejectModalOpen(false);
+      setRejectingId(null);
+      await refetch();
+    } catch (err) {
+      console.error("Rejection failed:", err);
+      setToast({
+        ok: false,
+        message: err.message || "Failed to reject request",
+      });
     }
   };
 
@@ -897,7 +933,11 @@ export default function ChannelApprovals() {
                     : "text-brand-700/60 hover:text-brand-700"
                 }`}
               >
-                {s === "under_review" ? "Under review" : "Completed"}
+                {s === "under_review"
+                  ? "Under review"
+                  : s === "completed"
+                    ? "Completed"
+                    : "Rejected"}
               </button>
             ))}
           </div>
@@ -1007,19 +1047,30 @@ export default function ChannelApprovals() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       {approval.status === "under_review" ? (
-                        <button
-                          onClick={() => setViewing(approval)}
-                          className="bg-primary-600 hover:bg-primary-500 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition-colors"
-                        >
-                          <Eye size={14} strokeWidth={2.25} />
-                          View
-                        </button>
+                        <>
+                          <button
+                            onClick={() => setViewing(approval)}
+                            className="bg-primary-600 hover:bg-primary-500 mr-2 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition-colors"
+                          >
+                            <Eye size={14} strokeWidth={2.25} />
+                            View
+                          </button>
+                          <button
+                            onClick={() => openReject(approval.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500"
+                          >
+                            <X size={14} strokeWidth={2.25} />
+                            Reject
+                          </button>
+                        </>
                       ) : approval.status === "completed" ? (
                         <span className="text-xs font-medium text-green-600">
                           Verified
                         </span>
                       ) : (
-                        <span className="text-brand-700/60 text-xs">—</span>
+                        <span className="text-xs font-medium text-rose-600">
+                          Rejected
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -1038,6 +1089,19 @@ export default function ChannelApprovals() {
           onTabSwitch={setStatus}
         />
       )}
+
+      {/* REJECT CONFIRMATION */}
+      <ConfirmDialog
+        open={rejectModalOpen}
+        onClose={() => setRejectModalOpen(false)}
+        title="Reject Channel Request?"
+        message="Are you sure you want to reject this request?"
+        confirmLabel="Reject"
+        cancelLabel="Cancel"
+        tone="danger"
+        loading={rejectApprovalMutation.isPending}
+        onConfirm={handleReject}
+      />
     </>
   );
 }

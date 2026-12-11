@@ -9,7 +9,6 @@ import { ROLES } from "#/shared/constants/roles.js";
 function isBillingRenewalPath(req) {
   const path = (req.originalUrl || req.path || "").split("?")[0];
   return (
-    path.startsWith("/api/v1/billing") ||
     path.startsWith("/api/v1/subscriptions/me") ||
     path.startsWith("/api/v1/auth/hotels") ||
     path.startsWith("/api/v1/auth/switch-hotel")
@@ -105,6 +104,40 @@ export function requireFeature(featureKey) {
             entitlements.posPlan?.name ||
             "Current Plan",
           message: `This feature (${featureKey}) is not included in your current plan. Please upgrade in Billing.`,
+        });
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+/**
+ * Ensures the hotel's active plan includes at least one of `featureKeys`.
+ */
+export function requireAnyFeature(featureKeys) {
+  return async (req, res, next) => {
+    try {
+      if (!req.user || req.user.role === ROLES.SUPER_ADMIN) {
+        return next();
+      }
+      const entitlements = await loadEntitlements(req);
+      if (!entitlements || !entitlements.isActive) {
+        if (req.user.role === ROLES.SUB_ADMIN && isBillingRenewalPath(req)) {
+          return next();
+        }
+        return friendlyInactiveResponse(res, entitlements);
+      }
+      if (!featureKeys.some((key) => entitlements.features.includes(key))) {
+        return res.status(403).json({
+          code: "PLAN_FEATURE_RESTRICTED",
+          requiredFeature: featureKeys[0],
+          currentPlan:
+            entitlements.pmsPlan?.name ||
+            entitlements.posPlan?.name ||
+            "Current Plan",
+          message: `This feature (${featureKeys.join(" or ")}) is not included in your current plan. Please upgrade in Billing.`,
         });
       }
       next();

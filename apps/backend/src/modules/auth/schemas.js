@@ -139,3 +139,14 @@ export const changePasswordBodySchema = z
 export const userIdParamsSchema = z.object({
   id: mongoIdSchema,
 });
+
+export const updateProfileBodySchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required").max(120).optional(),
+    email: z.string().trim().email("Invalid email address").optional(),
+    phone: z.string().trim().max(30).optional(),
+    notificationPreferences: z.record(z.boolean()).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one profile field must be provided",
+  });

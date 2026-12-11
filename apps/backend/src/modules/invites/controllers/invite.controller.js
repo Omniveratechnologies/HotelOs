@@ -1,4 +1,6 @@
-import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
+
+import { generateToken } from "#/shared/utils/jwt.js";
 
 import User from "#/modules/users/models/User.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
@@ -14,6 +16,29 @@ import { sendInvitationEmail } from "#/shared/services/email.service.js";
 import { ROLES } from "#/shared/constants/roles.js";
 import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
+
+// Invite links carry a high-entropy token; persist only its digest. The
+// plaintext lookup keeps existing (pre-migration) invites usable once.
+const hashInviteToken = (token) =>
+  crypto.createHash("sha256").update(String(token)).digest("hex");
+
+async function findPendingInviteByToken(token) {
+  const invite = await UserInvite.findOne({
+    $or: [{ token: hashInviteToken(token) }, { token }],
+    status: "PENDING",
+  });
+  if (invite && invite.token === token) {
+    invite.token = hashInviteToken(token);
+    await invite.save();
+  }
+  return invite;
+}
+
+function resolveInviteBaseUrl(role) {
+  if (role === ROLES.RECEPTIONIST) return env.frontendUrls.receptionist;
+  if (role === ROLES.KITCHEN) return env.frontendUrls.kitchen;
+  return env.frontendUrls.subAdmin;
+}
 
 // =====================================================
 // SEND INVITATION
@@ -81,8 +106,9 @@ export const cancelInvite = async (req, res) => {
 
 export const sendInvite = async (req, res) => {
   try {
+    // Do not log req.body: it can contain temporary passwords/tokens.
     logger.info(
-      { database: User.db.name, body: req.body },
+      { database: User.db.name, role: req.validated?.body?.role },
       "Send invite request",
     );
 
@@ -315,7 +341,7 @@ export const sendInvite = async (req, res) => {
 
       role,
 
-      token,
+      token: hashInviteToken(token),
 
       expiresAt,
 
@@ -328,9 +354,12 @@ export const sendInvite = async (req, res) => {
     // FRONTEND URL
     // =================================================
 
-    const inviteUrl = `${env.frontendUrls.subAdmin}/accept-invitation?token=${token}`;
+    const inviteUrl = `${resolveInviteBaseUrl(user.role)}/accept-invitation?token=${token}`;
 
-    logger.info({ inviteUrl }, "Invitation URL");
+    logger.info(
+      { inviteId: invite._id, role: user.role, email: user.email },
+      "Invitation prepared",
+    );
 
     // =================================================
     // SEND EMAIL
@@ -415,10 +444,7 @@ export const verifyInvite = async (req, res) => {
     // FIND INVITATION
     // =================================================
 
-    const invite = await UserInvite.findOne({
-      token,
-      status: "PENDING",
-    });
+    const invite = await findPendingInviteByToken(token);
 
     if (!invite) {
       return res.status(404).json({
@@ -525,10 +551,7 @@ export const acceptInvite = async (req, res) => {
     // FIND INVITATION
     // =================================================
 
-    const invite = await UserInvite.findOne({
-      token,
-      status: "PENDING",
-    });
+    const invite = await findPendingInviteByToken(token);
 
     if (!invite) {
       return res.status(404).json({
@@ -613,37 +636,10 @@ export const acceptInvite = async (req, res) => {
     logger.info({ inviteId: invite._id }, "Invitation accepted");
 
     // =================================================
-    // JWT SECRET CHECK
-    // =================================================
-
-    if (!process.env.JWT_SECRET) {
-      logger.error("JWT_SECRET is missing from environment variables");
-
-      return res.status(500).json({
-        success: false,
-        message: "Server authentication configuration error",
-      });
-    }
-
-    // =================================================
     // GENERATE JWT
     // =================================================
 
-    const authToken = jwt.sign(
-      {
-        userId: user._id,
-
-        role: user.role,
-
-        hotelId: user.hotelId,
-      },
-
-      process.env.JWT_SECRET,
-
-      {
-        expiresIn: "7d",
-      },
-    );
+    const authToken = generateToken(user);
 
     // =================================================
     // SUCCESS
@@ -687,5 +683,90 @@ export const acceptInvite = async (req, res) => {
       message: "Failed to create account",
       error: error.message,
     });
+  }
+};
+
+export const resendInvite = async (req, res) => {
+  try {
+    const { inviteId } = req.params;
+    const { hotelId } = req.body || {};
+
+    let invite = null;
+    if (inviteId) {
+      const filter = { _id: inviteId };
+      if (req.user.role === ROLES.SUB_ADMIN) filter.hotelId = req.user.hotelId;
+      invite = await UserInvite.findOne(filter);
+    } else if (hotelId) {
+      if (
+        req.user.role === ROLES.SUB_ADMIN &&
+        String(hotelId) !== String(req.user.hotelId)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Forbidden for this hotel",
+        });
+      }
+      invite = await UserInvite.findOne({
+        hotelId,
+        role: ROLES.SUB_ADMIN,
+        status: { $in: ["PENDING", "EXPIRED"] },
+      }).sort({ createdAt: -1 });
+    }
+
+    if (!invite) {
+      return res.status(404).json({
+        success: false,
+        message: "No pending invitation found to resend",
+      });
+    }
+
+    if (invite.status === "ACCEPTED" || invite.status === "CANCELLED") {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot resend an invitation with status ${invite.status}`,
+      });
+    }
+
+    const [user, hotel] = await Promise.all([
+      User.findById(invite.userId),
+      Hotel.findById(invite.hotelId).select("name"),
+    ]);
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Invited user not found" });
+    }
+
+    const newToken = generateInviteToken();
+    invite.token = hashInviteToken(newToken);
+    invite.expiresAt = getInviteExpiry();
+    invite.status = "PENDING";
+    await invite.save();
+
+    const inviteUrl = `${resolveInviteBaseUrl(user.role)}/accept-invitation?token=${newToken}`;
+    await sendInvitationEmail({
+      email: user.email,
+      name: user.name,
+      inviteUrl,
+      role: user.role,
+      hotelName: hotel?.name || "HotelOS Property",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Invitation resent to ${user.email}`,
+      data: {
+        inviteId: invite._id,
+        email: user.email,
+        role: user.role,
+        expiresAt: invite.expiresAt,
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Resend invite error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to resend invitation" });
   }
 };

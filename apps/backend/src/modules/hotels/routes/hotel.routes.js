@@ -1,3 +1,4 @@
+import { z } from "zod";
 import express from "express";
 
 import {
@@ -16,11 +17,13 @@ import {
   setHotelAiosellCode,
   getChannelApprovals,
   verifyChannelApproval,
+  rejectChannelApproval,
   syncFromAiosell,
 } from "../controllers/hotel.controller.js";
 
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 import { validate } from "#/shared/middleware/validate.middleware.js";
 import {
   createHotelBodySchema,
@@ -97,6 +100,13 @@ router.patch(
   verifyChannelApproval,
 );
 
+router.patch(
+  "/channel-approvals/:approvalId/reject",
+  validate({ params: approvalIdParamsSchema }),
+  validate({ body: z.object({ reason: z.string().optional() }) }),
+  rejectChannelApproval,
+);
+
 // =====================================================
 // GET SINGLE HOTEL
 // UPDATE HOTEL DETAILS
@@ -126,9 +136,14 @@ router.patch(
 // CHANNEL MANAGER CONFIG (SUPER_ADMIN)
 // =====================================================
 
-router.get("/channel-manager/config", getChannelManagerConfig);
+router.get(
+  "/channel-manager/config",
+  requireFeature("channel_manager"),
+  getChannelManagerConfig,
+);
 router.post(
   "/channel-manager/config",
+  requireFeature("channel_manager"),
   validate({ body: updateChannelManagerConfigBodySchema }),
   updateChannelManagerConfig,
 );

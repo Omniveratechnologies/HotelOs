@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 
 import { Modal, Input, Button } from "@hotelos/ui/components";
 
 import { useCreateHotel } from "../hooks/useHotels.js";
-import { invitationsApi, ApiError } from "@hotelos/api";
+import { invitationsApi, ApiError, fetchAllPlans } from "@hotelos/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -76,6 +76,32 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
   const [activationMode, setActivationMode] = useState("DIRECT_ADMIN");
 
   const [aiosellHotelCode, setAiosellHotelCode] = useState("");
+
+  // Dynamic plans fetched from the backend — no hardcoded prices.
+  const [allPlans, setAllPlans] = useState([]);
+  const [plansLoading, setPlansLoading] = useState(true);
+
+  async function loadPlans() {
+    try {
+      const plans = await fetchAllPlans();
+      setAllPlans(Array.isArray(plans) ? plans : []);
+    } catch {
+      setAllPlans([]);
+    } finally {
+      setPlansLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadPlans();
+  }, []);
+
+  const pmsPlans = allPlans.filter(
+    (p) => p.type === "PMS" || p.category === "PMS",
+  );
+  const posPlans = allPlans.filter(
+    (p) => p.type === "POS" || p.category === "POS",
+  );
 
   // =====================================================
   // SUB ADMIN STATE
@@ -572,44 +598,52 @@ export default function CreateHotelModal({ open, onClose, onCreated }) {
                 <label className="text-brand-700 mb-1 block text-xs font-medium">
                   PMS Plan (Hotel)
                 </label>
-                <select
-                  value={pmsPlanCode}
-                  onChange={(e) => setPmsPlanCode(e.target.value)}
-                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">None (POS Only)</option>
-                  <option value="HOTELOS_PMS_STARTER">
-                    HotelOS PMS – Starter (₹4,999/mo, ≤25 rooms)
-                  </option>
-                  <option value="HOTELOS_PMS_GROWTH">
-                    HotelOS PMS – Growth (₹7,999/mo, ≤100 rooms)
-                  </option>
-                  <option value="HOTELOS_PMS_ENTERPRISE">
-                    HotelOS PMS – Enterprise (₹14,999/mo, Unlimited)
-                  </option>
-                  <option value="NEXUS_PMS">
-                    Nexus PMS (Custom Quote + Devices)
-                  </option>
-                </select>
+                {plansLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <span className="h-3 w-3 animate-pulse rounded-full bg-gray-200"></span>
+                    Loading plans…
+                  </div>
+                ) : (
+                  <select
+                    value={pmsPlanCode}
+                    onChange={(e) => setPmsPlanCode(e.target.value)}
+                    className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">None (POS Only)</option>
+                    {pmsPlans.map((plan) => (
+                      <option key={plan.code} value={plan.code}>
+                        {plan.name} (
+                        {plan.pricingModel === "CUSTOM"
+                          ? "Custom Quote"
+                          : `₹${plan.monthlyPrice}/mo`}
+                        )
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
-
               <div>
                 <label className="text-brand-700 mb-1 block text-xs font-medium">
                   POS Plan (Restaurant)
                 </label>
-                <select
-                  value={posPlanCode}
-                  onChange={(e) => setPosPlanCode(e.target.value)}
-                  className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">None (PMS Only)</option>
-                  <option value="HOTELOS_POS">
-                    HotelOS POS (₹2,999/outlet/mo)
-                  </option>
-                  <option value="NEXUS_POS">
-                    Nexus POS (Custom Quote + Devices)
-                  </option>
-                </select>
+                {plansLoading ? null : (
+                  <select
+                    value={posPlanCode}
+                    onChange={(e) => setPosPlanCode(e.target.value)}
+                    className="border-surface-200 w-full rounded-xl border bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">None (PMS Only)</option>
+                    {posPlans.map((plan) => (
+                      <option key={plan.code} value={plan.code}>
+                        {plan.name} (
+                        {plan.pricingModel === "CUSTOM"
+                          ? "Custom Quote"
+                          : `₹${plan.monthlyPrice}/outlet/mo`}
+                        )
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             </div>
 

@@ -10,6 +10,7 @@
     "sync:ip": "node scripts/sync-kiosk-ip.mjs",
     "build": "turbo build",
     "preview": "turbo preview",
+    "test": "pnpm --filter backend test",
     "typecheck": "turbo typecheck",
     "lint": "turbo lint",
     "lint:fix": "turbo lint:fix",

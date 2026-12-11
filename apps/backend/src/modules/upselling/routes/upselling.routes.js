@@ -12,6 +12,7 @@ import {
 } from "../controllers/upselling.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import { requireAnyFeature } from "#/shared/middleware/subscription.middleware.js";
 
 const router = express.Router();
 
@@ -22,7 +23,11 @@ router.get("/public/:hotelId/fast-items", getFastItems);
 router.post("/public/track", trackEvent);
 
 // Staff-managed
-router.use(authenticate, authorize("SUB_ADMIN", "RECEPTIONIST", "KITCHEN"));
+router.use(
+  authenticate,
+  authorize("SUB_ADMIN", "RECEPTIONIST", "KITCHEN"),
+  requireAnyFeature(["pos_access", "pos_billing_orders"]),
+);
 router.get("/analytics", getAnalytics);
 
 router.get("/rules", ruleCrud.list);

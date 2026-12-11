@@ -8,6 +8,7 @@ import { Input } from "./Input.jsx";
  *
  * @param {object} props
  * @param {string} props.userId
+ * @param {string} props.challengeToken - Signed proof from the password step
  * @param {string} [props.username]
  * @param {string} [props.expectedRole]
  * @param {() => void} props.onSuccess
@@ -15,6 +16,7 @@ import { Input } from "./Input.jsx";
  */
 export function TwoFactorChallenge({
   userId,
+  challengeToken,
   username,
   expectedRole,
   onSuccess,
@@ -44,6 +46,7 @@ export function TwoFactorChallenge({
 
       await authApi.verify2FALogin({
         userId,
+        challengeToken,
         ...(useBackupCode ? { backupCode: trimmed } : { token: trimmed }),
         expectedRole,
       });

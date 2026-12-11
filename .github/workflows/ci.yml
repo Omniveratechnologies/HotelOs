@@ -33,11 +33,11 @@ jobs:
       - name: Run lint
         run: pnpm lint
 
-      - name: Type check (if applicable)
-        run: |
-          if [ -f "tsconfig.json" ]; then
-            pnpm run typecheck 2>/dev/null || echo "No typecheck script"
-          fi
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
 
   # ============================================================
   # TESTS (UNIT & INTEGRATION)

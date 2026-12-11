@@ -1,15 +1,16 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import { getStoredUser, isAuthenticated } from "@hotelos/api";
+import { clearAuth, getStoredUser, isAuthenticated } from "@hotelos/api";
 
 export default function AuthLayout() {
   const location = useLocation();
+  const user = getStoredUser();
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated() || user?.role !== "RECEPTIONIST") {
+    if (isAuthenticated()) clearAuth();
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   // POS-only plans have no front desk. Block the app even for an existing token.
-  const user = getStoredUser();
   const features = user?.entitlements?.features;
   if (Array.isArray(features) && !features.includes("receptionist_access")) {
     const owner = user?.entitlements?.ownerContact || {};

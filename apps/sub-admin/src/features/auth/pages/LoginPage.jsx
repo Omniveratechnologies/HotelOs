@@ -71,6 +71,7 @@ export default function LoginPage() {
       <div className="bg-background-50 relative flex min-h-screen items-center justify-center px-6">
         <TwoFactorChallenge
           userId={challenge.userId}
+          challengeToken={challenge.challengeToken}
           username={challenge.username}
           expectedRole="SUB_ADMIN"
           onSuccess={() => {

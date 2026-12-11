@@ -3,23 +3,35 @@ import { socketAuth } from "#/shared/middleware/socket-auth.middleware.js";
 import KioskDevice from "#/modules/kiosks/models/KioskDevice.js";
 import { resolveKioskAssignedUrl } from "#/modules/kiosks/config/kioskDashboards.js";
 import logger from "#/utils/logger.js";
+import { env } from "#/config/env.js";
 
 let io;
 
-// Allow a comma-separated list of frontend origins (e.g.
-// SOCKET_CORS_ORIGINS=http://localhost:5175,http://localhost:5177). Falls
-// back to reflecting the request origin so local dev and LAN clients work.
+// Strict allowlist for browser Socket.IO clients. In production an explicit
+// SOCKET_CORS_ORIGINS is required — reflecting arbitrary origins would let
+// any site open an authenticated socket and read hotel/guest rooms.
 function resolveOrigins() {
   const origins = process.env.SOCKET_CORS_ORIGINS;
-  if (!origins || origins.trim() === "*") return true;
+  if (!origins || origins.trim() === "*") {
+    if (env.nodeEnv === "production") {
+      throw new Error(
+        "SOCKET_CORS_ORIGINS must be set to an explicit allowlist in production",
+      );
+    }
+    return true; // local dev / LAN only
+  }
   const allowedOrigins = new Set(
-    origins.split(",").map((origin) => origin.trim()),
+    origins
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean),
   );
   return (origin, callback) => {
-    // Allow non-browser clients (e.g. Expo / React Native Android kiosk)
+    // Non-browser clients (Expo / React Native kiosks) still authenticate
+    // via socketAuth; they simply have no Origin header.
     if (!origin) return callback(null, true);
     if (allowedOrigins.has(origin)) return callback(null, true);
-    return callback(null, true);
+    return callback(new Error("Origin not allowed by Socket.IO CORS"), false);
   };
 }
 

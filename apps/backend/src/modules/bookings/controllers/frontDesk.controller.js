@@ -20,6 +20,7 @@ import {
 } from "#/modules/billing/services/folioLifecycle.service.js";
 import Payment from "#/modules/billing/models/Payment.js";
 import logger from "#/utils/logger.js";
+import { env } from "#/config/env.js";
 
 // =====================================================
 // FRONT DESK ARRIVALS QUEUE
@@ -84,7 +85,10 @@ export const getArrivals = async (req, res) => {
     const formatted = arrivals
       .filter((b) => {
         if (!q?.trim()) return true;
-        const rx = new RegExp(q.trim(), "i");
+        const rx = new RegExp(
+          q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "i",
+        );
         return (
           rx.test(b.reservationNo || "") ||
           rx.test(b.guestId?.name || "") ||
@@ -243,7 +247,10 @@ export const getDepartures = async (req, res) => {
     const formatted = departures
       .filter((b) => {
         if (!q?.trim()) return true;
-        const rx = new RegExp(q.trim(), "i");
+        const rx = new RegExp(
+          q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "i",
+        );
         return (
           rx.test(b.reservationNo || "") ||
           rx.test(b.guestId?.name || "") ||
@@ -467,7 +474,8 @@ export const checkInBooking = async (req, res) => {
     await Promise.all(
       staleBookings.map(async (stale) => {
         stale.status = "checked-out";
-        stale.paymentStatus = "paid";
+        // Room was reassigned; the old folio is NOT settled. Never mark it
+        // paid — that would silently erase an outstanding balance.
         stale.auditTrail.push({
           at: new Date(),
           by: req.user._id,
@@ -711,7 +719,7 @@ export const checkInBooking = async (req, res) => {
                 hotelId,
                 roomId: targetId,
               },
-              process.env.JWT_SECRET || "default_jwt_secret",
+              env.jwtSecret,
               { expiresIn: "8h" },
             )
           : null;
@@ -808,7 +816,29 @@ export const checkOutBooking = async (req, res) => {
 
     const roomId = booking.roomId;
 
-    // Transition booking
+    // Settle and close the canonical Master Folio FIRST. A checkout must
+    // never mark the booking paid when settlement fails.
+    try {
+      await settleAndCloseFolio(booking._id, {
+        settlementMode: settlementMode
+          ? String(settlementMode).toLowerCase()
+          : "cash",
+        userId: req.user._id,
+        notes,
+      });
+    } catch (folioErr) {
+      logger.error(
+        { err: folioErr, bookingId: booking._id },
+        "Failed to settle Master Folio on checkout",
+      );
+      return res.status(409).json({
+        success: false,
+        message:
+          "Checkout blocked: the folio could not be settled. Resolve the balance and retry.",
+      });
+    }
+
+    // Transition booking only after the folio is settled.
     const previousStatus = booking.status;
     booking.status = "checked-out";
     booking.paymentStatus = "paid";
@@ -821,22 +851,6 @@ export const checkOutBooking = async (req, res) => {
       note: `Front desk check-out. Settlement mode: ${settlementMode}. ${notes || ""}`,
     });
     await booking.save();
-
-    // Settle and close canonical Master Folio in billing ledger
-    try {
-      await settleAndCloseFolio(booking._id, {
-        settlementMode: settlementMode
-          ? String(settlementMode).toLowerCase()
-          : "cash",
-        userId: req.user._id,
-        notes,
-      });
-    } catch (folioErr) {
-      logger.warn(
-        { err: folioErr, bookingId: booking._id },
-        "Failed to settle Master Folio on checkout",
-      );
-    }
 
     // Release all assigned rooms to cleaning state & dispatch turnover tasks
     const targetRoomIds = [
@@ -1073,7 +1087,7 @@ export const getBookingFolio = async (req, res) => {
             : null) ||
           "Unassigned",
         nights,
-        nightlyRate: booking.pricing?.nightlyRate || 2999,
+        nightlyRate: Number(booking.pricing?.nightlyRate) || 0,
         stayTariffTotal: bill.subtotal,
         stayCharges,
         otherCharges,

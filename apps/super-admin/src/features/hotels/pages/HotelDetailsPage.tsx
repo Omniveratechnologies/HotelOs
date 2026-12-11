@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { Header, Button, ConfirmDialog } from "@hotelos/ui/components";
-import { staffApi } from "@hotelos/api";
+import { invitationsApi, staffApi } from "@hotelos/api";
 import { EditHotelSectionModal } from "../components/EditHotelSectionModal.tsx";
 import { HotelHeroCard } from "../components/HotelHeroCard.tsx";
 import { HotelStaffTab } from "../components/HotelStaffTab.tsx";
@@ -158,10 +158,21 @@ export const HotelDetailsPage: React.FC = () => {
   }
 
   // Resend Sub-Admin Invite Action
-  function handleResendInvite() {
-    showToast(
-      `Sub-Admin invitation email resent for ${hotel?.name || "hotel"}.`,
-    );
+  async function handleResendInvite() {
+    if (!hotel?._id) return;
+    try {
+      const res = await invitationsApi.resendInvitation({ hotelId: hotel._id });
+      showToast(
+        res?.message ||
+          `Sub-Admin invitation email resent for ${hotel?.name || "hotel"}.`,
+      );
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "No pending Sub-Admin invitation found for this hotel.";
+      showToast(message, "error");
+    }
   }
 
   // Delete Staff Action (Soft or Permanent)
