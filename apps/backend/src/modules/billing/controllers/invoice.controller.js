@@ -264,26 +264,19 @@ export const sendInvoice = async (req, res) => {
       totalAmount: invoice.amount || 0,
     });
   } else if (channel === "whatsapp") {
-    // TODO: integrate WhatsApp Business API (e.g. Meta Cloud API / Twilio)
-    logger.info(
-      {
-        event: "whatsapp_notification_queued",
-        recipient,
-        invoiceNo: invoice.reference,
-      },
-      "WhatsApp notification queued",
-    );
+    // No WhatsApp Business API integration is configured. Do not claim a
+    // delivery that did not happen.
+    return res.status(501).json({
+      success: false,
+      code: "NOT_IMPLEMENTED",
+      message: "WhatsApp delivery is not configured. Use email instead.",
+    });
   }
 
   const delivery = await BillingEntity.create({
     hotelId: invoice.hotelId,
     entityType: "audit-log",
-    status:
-      channel === "email"
-        ? emailResult?.success
-          ? "delivered"
-          : "queued"
-        : "delivered",
+    status: emailResult?.success ? "delivered" : "queued",
     reference: `invoice-delivery:${invoice._id}`,
     createdBy: req.user._id,
     data: {
@@ -293,7 +286,7 @@ export const sendInvoice = async (req, res) => {
       recipient,
       trackingId,
       sentAt: new Date(),
-      deliveryStatus: "delivered",
+      deliveryStatus: emailResult?.success ? "delivered" : "queued",
       emailResult,
     },
   });
@@ -341,11 +334,7 @@ export const streamInvoicePdf = async (req, res) => {
       invoice,
       bill: bill || { items: invoice.data?.items || [] },
       booking: booking || {},
-      hotel: hotel || {
-        name: "Stayscape Dev",
-        city: "Kolkata",
-        state: "West Bengal",
-      },
+      hotel: hotel || {},
     });
   } catch (error) {
     logger.error({ err: error }, "Failed to stream invoice PDF");

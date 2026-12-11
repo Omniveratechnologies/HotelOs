@@ -1,4 +1,5 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { hotelsApi } from "@hotelos/api";
 import {
   ChevronLeft,
   ChevronRight,
@@ -141,6 +142,50 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
   // No-show state
   const [noShowBookingId, setNoShowBookingId] = useState("");
   const [noShowChannel, setNoShowChannel] = useState("gommt");
+
+  // Channels this property is actually mapped to (from channel-manager config).
+  // Full Aiosell channel list is used as the fallback until config loads.
+  const [mappedChannels, setMappedChannels] = useState([
+    "agoda",
+    "airbnb",
+    "akbartravels.com",
+    "booking.com",
+    "bookingsmaker",
+    "cleartrip",
+    "ctrip",
+    "easemytrip",
+    "expedia",
+    "goibibo",
+    "google_hotels",
+    "happyeasygo",
+    "hotels.com",
+    "hostelworld",
+    "hotelbeds",
+    "makemytrip",
+    "reconline",
+    "tiket",
+    "travelguru",
+    "traveloka",
+    "travolounge",
+    "trip.com",
+    "vhshub",
+    "vrbo",
+    "yatra",
+    "gommt",
+  ]);
+  useEffect(() => {
+    hotelsApi
+      .getChannelManagerConfig()
+      .then((cfg) => {
+        if (Array.isArray(cfg?.channels) && cfg.channels.length) {
+          setMappedChannels(cfg.channels);
+          setNoShowChannel((current) =>
+            cfg.channels.includes(current) ? current : cfg.channels[0],
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const showToast = (msg, ok = true) => {
     setToast({ msg, ok });
@@ -313,7 +358,7 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
         minimumAdvanceReservation: null,
         maximumAdvanceReservation: null,
       };
-      const defaultChannels = ["booking.com", "agoda", "gommt"];
+      const defaultChannels = mappedChannels;
 
       if (restScope === "rate" || restScope === "both") {
         const ratePayload = {
@@ -1056,8 +1101,11 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
                     onChange={(e) => setNoShowChannel(e.target.value)}
                     className="border-surface-200 w-full rounded-lg border p-2 text-xs"
                   >
-                    <option value="gommt">Goibibo / MakeMyTrip (gommt)</option>
-                    <option value="booking.com">Booking.com</option>
+                    {mappedChannels.map((ch) => (
+                      <option key={ch} value={ch}>
+                        {ch === "gommt" ? "Goibibo / MakeMyTrip (gommt)" : ch}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

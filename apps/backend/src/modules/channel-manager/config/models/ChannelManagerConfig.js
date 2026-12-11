@@ -1,4 +1,5 @@
 import { model, Schema } from "mongoose";
+import { AIOSELL_CHANNELS } from "../../constants.js";
 
 // Global Aiosell configuration — a singleton (one document per platform
 // deployment). Holds the PARTNER credentials (pmsSlug + Basic Auth pair) and
@@ -24,6 +25,13 @@ const channelManagerConfigSchema = new Schema(
       default: "https://live.aiosell.com/api/v2/cm",
     },
     isEnabled: { type: Boolean, default: false },
+    // OTA channels this property is mapped to; used when pushing restrictions
+    // so we don't apply them to channels the hotel does not sell on.
+    channels: {
+      type: [String],
+      default: AIOSELL_CHANNELS,
+      enum: AIOSELL_CHANNELS,
+    },
     lastSyncAt: { type: Date, default: null },
   },
   { timestamps: true },

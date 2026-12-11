@@ -2,6 +2,7 @@ import Bill from "../models/Bill.js";
 import Payment from "../models/Payment.js";
 import Booking from "#/modules/bookings/models/Booking.js";
 import Room from "#/modules/rooms/models/Room.js";
+import Hotel from "#/modules/hotels/models/Hotel.js";
 import logger from "#/utils/logger.js";
 
 /**
@@ -237,6 +238,95 @@ export async function ensureFolioForBooking(bookingIdOrDoc) {
  * @param {string} [paymentInfo.source='desk']
  * @returns {Promise<Object>} Created Payment document
  */
+// Keep the canonical room-charge folio in sync when a booking's stay dates or
+// pricing change (update / extend). Manual POS charges are left untouched.
+export async function syncFolioRoomCharges(bookingIdOrDoc) {
+  const booking =
+    bookingIdOrDoc && typeof bookingIdOrDoc.save === "function"
+      ? bookingIdOrDoc
+      : await Booking.findById(bookingIdOrDoc);
+  if (!booking) return null;
+
+  const bill = await Bill.findOne({
+    bookingId: booking._id,
+    hotelId: booking.hotelId,
+  });
+  if (!bill || ["paid", "cancelled"].includes(bill.status)) return null;
+
+  const checkIn = new Date(booking.checkIn);
+  const checkOut = new Date(booking.checkOut);
+  const nights = Math.max(
+    1,
+    Math.round(
+      (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24),
+    ),
+  );
+  const pricing = booking.pricing || {};
+  const roomTypeCode = (
+    booking.roomTypeCode ||
+    booking.roomId?.type ||
+    "Standard"
+  ).toUpperCase();
+  const nightlyRate =
+    Number(pricing.nightlyRate || booking.roomId?.rate || 0) ||
+    Math.round((pricing.taxableBase || pricing.roomCharge || 0) / nights);
+
+  const addOnItems = (bill.items || []).filter((i) =>
+    String(i.notes || "").startsWith("Reservation Add-on"),
+  );
+
+  const newRoomItems =
+    Array.isArray(pricing.itemizedLines) && pricing.itemizedLines.length
+      ? pricing.itemizedLines.map((line) => ({
+          name: `Room Tariff - ${String(line.roomTypeCode || roomTypeCode).toUpperCase()} (${line.nights || nights}N)`,
+          price: Number(line.nightlyRate || nightlyRate),
+          quantity: Number((line.rooms || 1) * (line.nights || nights)),
+          notes: `Stay from ${checkIn.toLocaleDateString("en-IN")} to ${checkOut.toLocaleDateString("en-IN")}`,
+        }))
+      : [
+          {
+            name: `Room Tariff - ${roomTypeCode} (${nights} Night${nights > 1 ? "s" : ""})`,
+            price: nightlyRate,
+            quantity: nights,
+            notes: `Stay from ${checkIn.toLocaleDateString("en-IN")} to ${checkOut.toLocaleDateString("en-IN")}`,
+          },
+        ];
+
+  bill.items = [
+    ...newRoomItems,
+    ...(pricing.addOns || []).map((a) => ({
+      name: a.label || a.name || "Add-on Service",
+      price: Number(a.amount || 0),
+      quantity: Number(a.quantity || 1),
+      notes: "Reservation Add-on",
+    })),
+    ...addOnItems,
+  ];
+
+  bill.subtotal = bill.items.reduce(
+    (sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 1),
+    0,
+  );
+  const hotel = await Hotel.findById(booking.hotelId)
+    .select("taxPercent")
+    .lean();
+  const taxPercent = Number(hotel?.taxPercent) || 0;
+  const serviceCharge = (bill.serviceCharges || []).reduce(
+    (sum, sc) => sum + Number(sc.amount || 0),
+    0,
+  );
+  const taxable = Math.max(
+    0,
+    bill.subtotal - Number(bill.discountAmount || 0) + serviceCharge,
+  );
+  bill.cgst = Math.round(taxable * (taxPercent / 2) * 100) / 100;
+  bill.sgst = bill.cgst;
+  bill.totalAmount = Math.round((taxable + bill.cgst + bill.sgst) * 100) / 100;
+
+  await bill.save();
+  return bill;
+}
+
 export async function recordFolioPayment(billId, paymentInfo) {
   const bill = await Bill.findById(billId);
   if (!bill) {
@@ -351,6 +441,7 @@ export async function settleAndCloseFolio(bookingId, options = {}) {
 
 export default {
   ensureFolioForBooking,
+  syncFolioRoomCharges,
   recordFolioPayment,
   settleAndCloseFolio,
 };

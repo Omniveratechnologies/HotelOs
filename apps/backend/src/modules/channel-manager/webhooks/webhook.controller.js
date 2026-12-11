@@ -1,3 +1,4 @@
+import { redisConnection } from "#/config/redis.js";
 import Room from "#/modules/rooms/models/Room.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
 import User from "#/modules/users/models/User.js";
@@ -693,16 +694,44 @@ export const handleWebhook = async (req, res) => {
 
     let result;
 
-    switch (action) {
-      case "book":
-        result = await handleBooking(req.body);
-        break;
-      case "modify":
-        result = await handleModification(req.body);
-        break;
-      case "cancel":
-        result = await handleCancellation(req.body);
-        break;
+    // Serialize inventory-affecting webhooks per hotel with a short Redis
+    // lock. Two concurrent OTA bookings for different ids could otherwise both
+    // pass findAvailableRoomsForBooking and claim the same physical room.
+    const lockKey = `lock:ota:webhook:${hotelCode}`;
+    const lockToken = `${bookingId}:${Date.now()}`;
+    const lockAcquired =
+      (await redisConnection.set(lockKey, lockToken, "PX", 15000, "NX")) ===
+      "OK";
+    if (!lockAcquired) {
+      return res.status(429).json({
+        success: false,
+        message:
+          "Another reservation is being processed for this hotel. Retry shortly.",
+      });
+    }
+
+    try {
+      switch (action) {
+        case "book":
+          result = await handleBooking(req.body);
+          break;
+        case "modify":
+          result = await handleModification(req.body);
+          break;
+        case "cancel":
+          result = await handleCancellation(req.body);
+          break;
+      }
+    } finally {
+      // Release only our own lock (Lua compare-and-delete).
+      await redisConnection
+        .eval(
+          "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end",
+          1,
+          lockKey,
+          lockToken,
+        )
+        .catch(() => {});
     }
 
     const statusCode = result?.success ? 200 : 400;

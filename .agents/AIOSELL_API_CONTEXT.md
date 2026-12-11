@@ -1,6 +1,6 @@
 # Aiosell API - LLM Context File
 
-> Generated: 2026-09-17. Drop this file into your AI coding tool (Claude Code, Cursor, Copilot, Aider, etc.) as a context/rules file before asking it to write Aiosell integration code.
+> Generated: 2026-09-17. Updated: 2026-12-11 from https://apidocs.aiosell.com/ (live docs). Drop this file into your AI coding tool (Claude Code, Cursor, Copilot, Aider, etc.) as a context/rules file before asking it to write Aiosell integration code.
 
 ## Integration Workflow (read this first)
 
@@ -27,10 +27,25 @@ You CAN build the full integration now. You CANNOT make it go live until the use
 11. **Guest details depend on the OTA and are never guaranteed.** Every `guest.*` field (name, email, phone, address) plus `rooms[].guestName` is optional - each channel decides what it shares, and many mask or withhold contact details. Treat these fields as nullable/absent, never mark them required, and never reject or fail a booking because they are missing.
 12. **`specialRequests` is OTA-dependent free text.** It usually holds guest requests, but some channels put other booking information there. It is optional and may be empty, `null`, or missing. Store it as plain text - do not parse it into fields, and do not assume any fixed format.
 13. **Restriction fields:** unset = `null`. Do not omit the key - send `null` explicitly.
-14. **No-Show (Mark No Show) uses body field `channel` (not `partner`) and currently supports `channel: "booking.com"` and `channel: "gommt"` only.** Do not fabricate other channels.
+14. **No-Show (Mark No Show) uses body field `channel` (not `partner`) and currently supports `channel: "booking.com"` and `channel: "gommt"` only.** Do not fabricate other channels for No-Show.
 15. **If asked to generate code, prefer the language/runtime the user is already using.** Always use `Content-Type: application/json` and parse the `success`/`message` response shape.
 16. **If a request fails, surface the response body.** Don't suppress errors or retry blindly.
-17. **OTA channel keys are lowercase strings.** Allowed in this doc: `agoda`, `airbnb`, `booking.com`, `bookingsmaker`, `cleartrip`, `ctrip`, `easemytrip`, `expedia`, `Goibibo`, `happyeasygo`, `hostelworld`, `hotelbeds`, `MakeMyTrip`, `reconline`, `tiket`, `travelguru`, `traveloka`, `travolounge`, `vhshub`, `travelguru`.
+17. **OTA channel keys are lowercase strings.** Full set from the live docs / Webhook Tester: `agoda`, `airbnb`, `akbartravels.com`, `booking.com`, `bookingsmaker`, `cleartrip`, `ctrip`, `easemytrip`, `expedia`, `goibibo`, `google_hotels`, `happyeasygo`, `hotels.com`, `hostelworld`, `hotelbeds`, `makemytrip`, `reconline`, `tiket`, `travelguru`, `traveloka`, `travolounge`, `trip.com`, `vhshub`, `vrbo`, `yatra`, plus `gommt` (Goibibo + Make My Trip combined, used by Mark No Show). Do not assume only the "big three".
+
+## Rate limit (added 2026-12-11)
+
+API calls are rate limited to **40 calls per minute, per hotel**. The limit is counted separately for each hotel code, across **all** endpoints. Polling the Fetch Reservations API (e.g. as a backup for missed reservation webhooks) counts toward the same limit. Requests over the limit are rejected with **429 Too Many Requests** — back off and retry. Space out bulk pushes; do not run unbounded parallel loops against one hotel.
+
+## Conventions (added 2026-12-11)
+
+| Term               | Meaning                                                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hotel code         | Unique identifier of one property. One account can manage many hotels; the hotel code tells Aiosell which property a request applies to. Sandbox value: `sandbox-pms`.                                                            |
+| Partner id `{pms}` | Identifier for your PMS / software integration, assigned by Aiosell at onboarding. Goes in the URL path, e.g. `/update/{pms}`. Distinct from hotel code: **partner id = which software is calling, hotel code = which property**. |
+| Room code          | A room type / category (not a physical room), e.g. `executive`, `suite`. Availability is counted per room type.                                                                                                                   |
+| Rate plan code     | Format `{room}-{occupancy}-{mealplan}`, e.g. `executive-s-ep` = Executive, single, room-only.                                                                                                                                     |
+| Occupancy letter   | `s` single, `d` double, `t` triple, `q` quad, etc.                                                                                                                                                                                |
+| Meal plan code     | `EP` European Plan (room only); `CP` Continental Plan (room + breakfast); `MAP` Modified American Plan (room + breakfast + one more meal / half board); `AP` American Plan (room + all three meals / full board).                 |
 
 ## Base URL
 
@@ -98,6 +113,8 @@ requests.post(url, json=payload, auth=HTTPBasicAuth('<USERNAME>', '<PASSWORD>'))
 - **Reservation: Modify** - `POST https://sample-pms.com/update_reservation`
 - **Reservation: Cancel** - `POST https://sample-pms.com/update_reservation`
 - **Channel Multiplier** - `POST https://live.aiosell.com/api/v2/cm/channel_multiplier/sample-pms`
+- **Message Webhook** - `POST https://sample-pms.com/messages` (Aiosell → PMS; inbound)
+- **Message Reply** - `POST https://live.aiosell.com/api/v2/cm/message-reply/sample-pms` (PMS → Aiosell)
 
 ---
 
@@ -1130,6 +1147,126 @@ Apply a rate multiplier to a property. Every rate is scaled by the factor before
 
 ---
 
+## Message Webhook (added 2026-12-11)
+
+- **Method:** `POST`
+- **URL:** `https://sample-pms.com/messages` (your endpoint)
+- **Direction:** Aiosell → PMS (inbound webhook). Test with the Message Webhook Tester at `https://apidocs.aiosell.com/messages/webhook-tester`.
+
+Aiosell calls YOUR webhook whenever a guest or property message arrives on an OTA conversation. Supported channels: **Expedia, Airbnb, Booking.com only**.
+
+**Notes:**
+
+- Use `conversation_id` to thread messages; de-duplicate deliveries on `message_id`.
+- `sender_type` tells who wrote the message (e.g. `property` for the hotel).
+- `attachments` may be empty or missing.
+- Payload carries guest PII (name, phone, email) — treat as sensitive.
+- Reply via the Message Reply API below.
+
+**Headers:** `Content-Type: application/json`, `Authorization: Basic <base64(user:pass)>` (both required).
+
+**Body fields** (only fields marked "Yes" are always sent; the rest vary by OTA/booking/guest):
+
+| Field                       | Type                         | Always sent | Description                                            |
+| --------------------------- | ---------------------------- | ----------- | ------------------------------------------------------ |
+| `hotel_id`                  | string                       | Yes         | Property identifier.                                   |
+| `channel`                   | string                       | Yes         | OTA the conversation belongs to.                       |
+| `booking_id`                | string                       | No          | Booking the conversation relates to.                   |
+| `guest_details`             | object                       | No          | Guest contact details; any field may be empty/missing. |
+| `- guest_details.name`      | string \| null               | No          | Guest name.                                            |
+| `- guest_details.phone`     | string \| null               | No          | Guest phone.                                           |
+| `- guest_details.email`     | string \| null               | No          | Guest email.                                           |
+| `conversation_id`           | string                       | Yes         | Conversation identifier; send back in Message Reply.   |
+| `message_id`                | string                       | Yes         | Unique message identifier; use for de-duplication.     |
+| `attachments`               | array<Attachment>            | No          | Attached files.                                        |
+| `- attachments[].filename`  | string                       | No          | File name.                                             |
+| `- attachments[].path`      | string                       | No          | Location of the file.                                  |
+| `- attachments[].mime_type` | string                       | No          | MIME type.                                             |
+| `message_type`              | string                       | Yes         | Type of message.                                       |
+| `time_sent`                 | string (YYYY-MM-DD HH:MM:SS) | Yes         | Time sent.                                             |
+| `content`                   | string                       | Yes         | Message text.                                          |
+| `sender_id`                 | string                       | Yes         | Sender identifier.                                     |
+| `sender_type`               | string                       | Yes         | Who sent it, e.g. `property`.                          |
+
+**Sample payload:**
+
+```json
+{
+  "hotel_id": "sandbox-pms",
+  "channel": "expedia",
+  "booking_id": "EXP123456789",
+  "guest_details": {
+    "name": "John Doe",
+    "phone": "+1-555-000-0000",
+    "email": "guest@example.com"
+  },
+  "conversation_id": "CONV-000001",
+  "message_id": "MSG-000001",
+  "attachments": [
+    {
+      "filename": "hotel_information.pdf",
+      "path": "/attachments/hotel_information.pdf",
+      "mime_type": "application/pdf"
+    }
+  ],
+  "message_type": "text",
+  "time_sent": "2026-01-15 12:54:00",
+  "content": "Hello, how can we assist you?",
+  "sender_id": "hotel_sandbox-pms",
+  "sender_type": "property"
+}
+```
+
+**Expected response:**
+
+```json
+{ "success": true, "message": "received" }
+```
+
+## Message Reply (added 2026-12-11)
+
+- **Method:** `POST`
+- **URL:** `https://live.aiosell.com/api/v2/cm/message-reply/sample-pms` (replace `{pms}` with your PMS slug). Test with the Reply Sandbox at `https://apidocs.aiosell.com/sandbox?api=message-reply`.
+
+Aiosell forwards the reply to the OTA the conversation came from.
+
+**Notes:**
+
+- Copy `channel` and `conversation_id` from the incoming Message Webhook payload.
+- Identify the property with `hotel_code` (`hotel_id` is also accepted).
+- **Booking.com / Airbnb:** `room_code` is required.
+- **Booking.com only:** `booking_id` is also required.
+- Missing required fields → `success: false` with a message listing them.
+
+**Headers:** `Content-Type: application/json`, `Authorization: Basic <base64(user:pass)>`.
+
+**Body fields:**
+
+| Field             | Type   | Required | Description                                           |
+| ----------------- | ------ | -------- | ----------------------------------------------------- |
+| `channel`         | string | Yes      | OTA the conversation belongs to.                      |
+| `content`         | string | Yes      | Reply text.                                           |
+| `hotel_code`      | string | Yes      | Property identifier (`hotel_id` accepted instead).    |
+| `conversation_id` | string | Yes      | Conversation to reply to, from the webhook.           |
+| `room_code`       | string | No       | OTA room code; required for `booking.com` / `airbnb`. |
+| `booking_id`      | string | No       | Booking; required only for `booking.com`.             |
+
+**Sample request (Expedia):**
+
+```json
+{
+  "channel": "expedia",
+  "content": "Thank you, your request has been noted.",
+  "hotel_code": "23320659",
+  "conversation_id": "10672480-fbde-45d6-9cf2-d58ee3f9bc9f"
+}
+```
+
+**Expected response:** `{ "success": true }`
+**Error response:** `{ "success": false, "message": "Missing required fields: channel, content, conversationId, hotelId or hotelCode" }`
+
+---
+
 ## Quick Guardrails Checklist Before Shipping Integration Code
 
 - [ ] All endpoint URLs match the table above byte-for-byte.
@@ -1143,3 +1280,7 @@ Apply a rate multiplier to a property. Every rate is scaled by the factor before
 - [ ] Guest fields treated as optional - no crash or rejection when the OTA withholds them.
 - [ ] `specialRequests` stored as free text, not parsed into a fixed structure.
 - [ ] No invented fields, partners, or auth schemes.
+- [ ] Respect the 40 calls/minute/hotel rate limit; handle 429 with backoff + retry.
+- [ ] Meal-plan codes use `EP`/`CP`/`MAP`/`AP`; occupancy uses `s`/`d`/`t`/`q`.
+- [ ] Message webhook de-duplicates on `message_id` and threads on `conversation_id`; treats `guest_details` and `attachments` as optional and PII as sensitive.
+- [ ] Message Reply sends `room_code` for booking.com/airbnb and `booking_id` for booking.com.

@@ -391,5 +391,33 @@ export async function seedDefaultSubscriptionPlans() {
     );
   }
 
+  // Feature-key backfill: drop any legacy/non-canonical keys from persisted
+  // plans so the new backend and frontend gates (which match literal keys)
+  // cannot be bypassed or silently mis-evaluated.
+  const canonical = new Set(Object.values(PLAN_FEATURES));
+  const storedPlans = await SubscriptionPlan.find({}, "code features").lean();
+  await Promise.all(
+    storedPlans
+      .filter(
+        (plan) =>
+          Array.isArray(plan.features) &&
+          plan.features.some((key) => !canonical.has(key)),
+      )
+      .map(async (plan) => {
+        const cleaned = plan.features.filter((key) => canonical.has(key));
+        await SubscriptionPlan.updateOne(
+          { _id: plan._id },
+          { $set: { features: cleaned } },
+        );
+        logger.warn(
+          {
+            code: plan.code,
+            removed: plan.features.filter((key) => !canonical.has(key)),
+          },
+          "Removed non-canonical feature keys from plan",
+        );
+      }),
+  );
+
   logger.info("Subscription plans verified/seeded");
 }

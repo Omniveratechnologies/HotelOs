@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { registerAllModels } from "#/config/models.js";
 import { seedDefaultSubscriptionPlans } from "#/modules/subscriptions/services/planSeeder.service.js";
@@ -251,11 +252,20 @@ async function run() {
   const ago45Days = new Date(now.getTime() - 45 * DAY_MS);
 
   // 1. Ensure Super Admin
+  const seededSuperAdminPassword =
+    process.env.SUPER_ADMIN_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  if (!process.env.SUPER_ADMIN_PASSWORD) {
+    logger.warn(
+      { password: seededSuperAdminPassword },
+      "DEV SEED: generated a random SUPER_ADMIN password (set SUPER_ADMIN_PASSWORD to control it)",
+    );
+  }
   const superAdmin = await ensureUser({
     username: "superadmin",
     name: "Super Admin",
     email: "contact.omnivera@gmail.com",
-    password: process.env.SUPER_ADMIN_PASSWORD || "000000000000",
+    password: seededSuperAdminPassword,
     role: "SUPER_ADMIN",
   });
 
@@ -265,7 +275,9 @@ async function run() {
     await ChannelManagerConfig.create({
       pmsSlug: env.aiosell?.pmsSlug || "sample-pms",
       username: env.aiosell?.partnerUsername || "aiosell",
-      password: env.aiosell?.partnerPassword || "AIOsell@123",
+      password:
+        env.aiosell?.partnerPassword ||
+        crypto.randomBytes(18).toString("base64url"),
       baseUrl: env.aiosell?.baseUrl || "https://live.aiosell.com/api/v2/cm",
       isEnabled: true,
     });

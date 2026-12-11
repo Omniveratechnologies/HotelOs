@@ -35,6 +35,7 @@ import "#/modules/invites/models/UserInvite.js";
 import "#/modules/integrations/models/FolioTransaction.js";
 import "#/modules/channel-manager/config/models/ChannelManagerConfig.js";
 import "#/modules/channel-manager/approvals/models/ChannelApproval.js";
+import "#/modules/channel-manager/webhooks/models/ChannelMessage.js";
 import "#/modules/subscriptions/models/SubscriptionPlan.js";
 import "#/modules/subscriptions/models/HotelSubscription.js";
 import "#/modules/subscriptions/models/SubscriptionInvoice.js";

@@ -20,10 +20,19 @@ const transporter = createTransport({
  * password-reset endpoints still return the same generic success response so
  * account existence is not disclosed and tests don't depend on a live server.
  */
-async function deliverMail(message) {
+async function deliverMail(message, strict = false) {
   try {
     return await transporter.sendMail(message);
   } catch (err) {
+    if (strict) {
+      // Queue workers pass strict=true so BullMQ retries the job. Auth/billing
+      // callers keep the non-blocking default (no account enumeration).
+      logger.warn(
+        { err: err.message, to: message.to },
+        "Email delivery failed (strict — retrying job)",
+      );
+      throw err;
+    }
     logger.warn(
       { err: err.message, to: message.to },
       "Email delivery failed (non-blocking)",
@@ -257,6 +266,7 @@ export const sendCheckInEmail = async ({
   body,
   actionUrl,
   actionLabel,
+  strict = false,
 }) => {
   const html = `
     <div
@@ -305,12 +315,15 @@ export const sendCheckInEmail = async ({
     </div>
   `;
 
-  await deliverMail({
-    from: process.env.EMAIL_USER,
-    to: email,
-    subject: `${subject} - ${hotelName}`,
-    html,
-  });
+  await deliverMail(
+    {
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: `${subject} - ${hotelName}`,
+      html,
+    },
+    strict,
+  );
 };
 
 // =====================================================
@@ -544,7 +557,7 @@ export const sendFolioStatementEmail = async ({
   roomNumber = "101",
   totalAmount = 0,
   balanceDue = 0,
-  hotelName = "Stayscape Dev",
+  hotelName = "Hotel",
 }) => {
   const subject = `Your Folio Statement [${folioNo}] - ${hotelName}`;
 
@@ -632,7 +645,7 @@ export const sendTaxInvoiceEmail = async ({
   guestName = "Guest",
   invoiceNo = "INV-2026-1001",
   totalAmount = 0,
-  hotelName = "Stayscape Dev",
+  hotelName = "Hotel",
 }) => {
   const subject = `Tax Invoice [${invoiceNo}] - ${hotelName}`;
 

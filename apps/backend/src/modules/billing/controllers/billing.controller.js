@@ -1,10 +1,6 @@
 import Hotel from "#/modules/hotels/models/Hotel.js";
+import { isPositiveAmount } from "#/shared/utils/money.js";
 import Bill from "../models/Bill.js";
-
-const isPositiveAmount = (value) => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0;
-};
 import Payment from "../models/Payment.js";
 import Refund from "../models/Refund.js";
 import KOT from "../models/KOT.js";
@@ -398,12 +394,10 @@ export const createPayment = async (req, res) => {
       0,
     );
     if (!isPositiveAmount(amount))
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Payment amount must be greater than zero",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Payment amount must be greater than zero",
+      });
     if (Number(amount) > balance)
       return res
         .status(400)
@@ -508,9 +502,10 @@ export const sendPaymentLink = async (req, res) => {
     return res
       .status(404)
       .json({ success: false, message: "Payment not found" });
-  return res.status(202).json({
-    success: true,
-    data: { paymentId: payment._id, status: "link_queued" },
+  return res.status(501).json({
+    success: false,
+    code: "NOT_IMPLEMENTED",
+    message: "Payment link delivery is not configured.",
   });
 };
 

@@ -46,7 +46,10 @@ import {
   scheduleCheckInReminder,
   cancelCheckInReminder,
 } from "#/modules/check-ins/queues/checkInEmail.queue.js";
-import { ensureFolioForBooking } from "#/modules/billing/services/folioLifecycle.service.js";
+import {
+  ensureFolioForBooking,
+  syncFolioRoomCharges,
+} from "#/modules/billing/services/folioLifecycle.service.js";
 
 // =====================================================
 // HELPERS
@@ -1548,6 +1551,17 @@ export const updateBooking = async (req, res) => {
 
     await booking.save();
 
+    // Keep the canonical master folio's room charges aligned with the new
+    // dates/pricing (manual charges are preserved by the helper).
+    try {
+      await syncFolioRoomCharges(booking);
+    } catch (folioErr) {
+      logger.warn(
+        { err: folioErr, bookingId: booking._id },
+        "Failed to sync master folio after booking update",
+      );
+    }
+
     // =================================================
     // SYNC INVENTORY TO AIOSELL (non-critical side effect)
     // =================================================
@@ -1996,6 +2010,17 @@ export const extendBookingStay = async (req, res) => {
       note: null,
     });
     await booking.save();
+
+    // Extending the stay changes the room-charge total; keep the master folio
+    // in sync so the guest is not under/over-charged at checkout.
+    try {
+      await syncFolioRoomCharges(booking);
+    } catch (folioErr) {
+      logger.warn(
+        { err: folioErr, bookingId: booking._id },
+        "Failed to sync master folio after stay extension",
+      );
+    }
 
     if (booking.roomId) {
       await Room.findByIdAndUpdate(booking.roomId, {

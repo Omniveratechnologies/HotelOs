@@ -18,6 +18,16 @@ export const getLiveInventoryQuerySchema = z.object({
   endDate: dateSchema.optional(),
 });
 
+// Message reply schema (Aiosell Message Reply API).
+export const messageReplyBodySchema = z.object({
+  hotelId: z.string().optional(),
+  channel: z.string().min(1, "channel is required"),
+  content: z.string().min(1, "content is required"),
+  conversationId: z.string().min(1, "conversationId is required"),
+  roomCode: z.string().optional(),
+  bookingId: z.string().optional(),
+});
+
 // Rate update schemas
 const rateUpdateSchema = z.object({
   roomCode: z.string().min(1, "roomCode is required"),

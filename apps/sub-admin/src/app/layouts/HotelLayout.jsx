@@ -332,8 +332,10 @@ function HotelShell() {
     const features = Array.isArray(entitlements?.features)
       ? entitlements.features
       : null;
-    // Keep the full menu until entitlements load to avoid a flicker.
-    if (!features && subLoading) return items;
+    // Fail closed: never show feature-gated menu items until live
+    // entitlements have loaded. Showing the full menu first leaks PMS/BI
+    // navigation to POS-only and expired properties.
+    if (!features) return [];
 
     const isPosOnly = !entitlements?.pmsPlan && Boolean(entitlements?.posPlan);
     const FEATURE_BY_PATH = {
@@ -343,6 +345,7 @@ function HotelShell() {
       "/room-types": "room_management",
       "/rate-plans": "room_management",
       "/housekeeping": "housekeeping",
+      "/staff": "staff_management",
       "/outlets": "pos_access",
     };
 
@@ -353,8 +356,8 @@ function HotelShell() {
         path.startsWith("/intelligence/bi")
       )
         return "advanced_reports";
-      if (path === "/intelligence/reports" || path === "/reports")
-        return "advanced_reports";
+      if (path === "/reports") return "basic_reports";
+      if (path === "/intelligence/reports") return "advanced_reports";
       return FEATURE_BY_PATH[path] || null;
     };
 

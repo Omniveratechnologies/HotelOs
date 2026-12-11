@@ -401,3 +401,19 @@ export async function updateChannelMultiplier({
   );
   return result.data;
 }
+
+export async function sendChannelMessageReply({
+  hotelId,
+  channel,
+  content,
+  conversationId,
+  roomCode,
+  bookingId,
+}) {
+  const result = await api.post(
+    "/api/v1/channel-manager/distribution/message-reply",
+    { hotelId, channel, content, conversationId, roomCode, bookingId },
+    { auth: true },
+  );
+  return result.data;
+}

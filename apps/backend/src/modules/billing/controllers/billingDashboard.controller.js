@@ -16,13 +16,10 @@ const startOfDay = () => {
   return date;
 };
 
+import { isPositiveAmount } from "#/shared/utils/money.js";
+
 const sum = (rows, field = "amount") =>
   rows.reduce((total, row) => total + Number(row[field] || 0), 0);
-
-const isPositiveAmount = (value) => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0;
-};
 
 const paymentRows = async (hotelId) =>
   Payment.find({ hotelId }).sort({ createdAt: -1 }).limit(250).lean();
@@ -1065,26 +1062,17 @@ export const shareFolio = async (req, res) => {
       balanceDue: bill.paymentStatus === "paid" ? 0 : bill.totalAmount || 0,
     });
   } else if (channel === "whatsapp") {
-    // TODO: integrate WhatsApp Business API (e.g. Meta Cloud API / Twilio)
-    logger.info(
-      {
-        event: "whatsapp_notification_queued",
-        recipient: recipient || bill.guestPhone,
-        folioNo: bill.billNo,
-      },
-      "WhatsApp notification queued",
-    );
+    return res.status(501).json({
+      success: false,
+      code: "NOT_IMPLEMENTED",
+      message: "WhatsApp delivery is not configured. Use email instead.",
+    });
   }
 
   const log = await BillingEntity.create({
     hotelId: bill.hotelId,
     entityType: "audit-log",
-    status:
-      channel === "email"
-        ? emailResult?.success
-          ? "sent"
-          : "queued"
-        : "queued",
+    status: emailResult?.success ? "sent" : "queued",
     reference: `folio-share:${bill._id}`,
     data: {
       billId: bill._id,
@@ -1203,11 +1191,7 @@ export const streamFolioPdf = async (req, res) => {
       folio: folioData,
       charges: bill.items || [],
       payments,
-      hotel: hotel || {
-        name: "Stayscape Dev",
-        city: "Kolkata",
-        state: "West Bengal",
-      },
+      hotel: hotel || {},
     });
   } catch (error) {
     logger.error({ err: error }, "Failed to stream folio PDF");

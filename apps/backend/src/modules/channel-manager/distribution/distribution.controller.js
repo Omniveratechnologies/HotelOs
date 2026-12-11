@@ -414,6 +414,50 @@ export const markNoShow = async (req, res) => {
   }
 };
 
+// POST /distribution/message-reply — reply to an OTA conversation in Aiosell.
+export const sendMessageReply = async (req, res) => {
+  try {
+    const { hotelId, channel, content, conversationId, roomCode, bookingId } =
+      req.validated?.body || {};
+    const hotelIdResolved =
+      req.user?.role === "SUPER_ADMIN"
+        ? hotelId || req.user.hotelId
+        : req.user.hotelId;
+    const hotel = await Hotel.findById(hotelIdResolved);
+    if (!hotel?.aiosellHotelCode) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Hotel not mapped to Aiosell" });
+    }
+
+    const result = await aiosell.sendMessageReply({
+      channel,
+      content,
+      hotelCode: hotel.aiosellHotelCode,
+      conversationId,
+      roomCode,
+      bookingId,
+    });
+    if (!result.ok) {
+      return res.status(502).json({
+        success: false,
+        message: result.error || "Message reply failed",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: "Reply sent via Aiosell",
+      data: result.data,
+    });
+  } catch (error) {
+    logger.error(error, "Message reply error");
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to send reply",
+    });
+  }
+};
+
 // POST /distribution/channel-multiplier
 export const updateChannelMultiplier = async (req, res) => {
   try {
