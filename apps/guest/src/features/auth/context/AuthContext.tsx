@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -13,7 +14,10 @@ import {
   fetchKioskRoomStatus,
   type LoginResponse,
 } from "@/features/auth/services/authApi";
-import { connectGuestSocket, disconnectGuestSocket } from "@/services/socket";
+import {
+  connectGuestSocket,
+  type GuestSocketHandlers,
+} from "@/services/socket";
 import { API_BASE_URL } from "@/config/api";
 
 export type AuthUser = LoginResponse["user"];
@@ -281,64 +285,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [performKioskExchange, refreshKioskSession]);
 
-  // Socket listener for real-time check-in, check-out, and status updates
-  useEffect(() => {
-    const socket = connectGuestSocket({
-      // Auto-login in-room kiosk tablet immediately when front desk completes check-in
-      onKioskGuestCheckedIn: (payload) => {
-        if (!isKiosk) return;
-        const data =
-          typeof payload === "object" && payload !== null
-            ? (payload as KioskGuestCheckedInPayload)
-            : null;
-        if (data?.guestToken && data.user) {
-          const u: AuthUser = {
-            ...data.user,
-            bookingStatus: "checked-in",
-            reservationNo: data.booking?.reservationNo,
-            roomId: data.roomId ?? data.user.roomId,
-          };
-          localStorage.setItem("auth_token", data.guestToken);
-          localStorage.setItem("auth_user", JSON.stringify(u));
-          setToken(data.guestToken);
-          setUser(u);
-          setBookingStatus("checked-in");
-          setKioskIdle(false);
-        } else {
-          refreshKioskSession();
-        }
-      },
-      onKioskGuestCheckedOut: () => {
-        if (isKiosk) {
-          // In-room tablet auto-logout on check-out: immediately purge guest tokens and return to standby screen
+  // Socket listener for real-time check-in, check-out, and status updates.
+  // Handlers live in a ref so the same function reference is attached and
+  // detached (socket.off needs the identical reference). The socket is shared
+  // with GuestDashboardContext to avoid opening a second connection.
+  const socketHandlersRef = useRef<GuestSocketHandlers>({
+    onKioskGuestCheckedIn: (payload: unknown) => {
+      if (!isKiosk) return;
+      const data =
+        typeof payload === "object" && payload !== null
+          ? (payload as KioskGuestCheckedInPayload)
+          : null;
+      if (data?.guestToken && data.user) {
+        const u: AuthUser = {
+          ...data.user,
+          bookingStatus: "checked-in",
+          reservationNo: data.booking?.reservationNo,
+          roomId: data.roomId ?? data.user.roomId,
+        };
+        localStorage.setItem("auth_token", data.guestToken);
+        localStorage.setItem("auth_user", JSON.stringify(u));
+        setToken(data.guestToken);
+        setUser(u);
+        setBookingStatus("checked-in");
+        setKioskIdle(false);
+      } else {
+        refreshKioskSession();
+      }
+    },
+    onKioskGuestCheckedOut: () => {
+      if (isKiosk) {
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("auth_user");
+        setToken(null);
+        setUser(null);
+        setKioskIdle(true);
+        setBookingStatus("none");
+      }
+    },
+    onStayStatusUpdated: (data: { status: string }) => {
+      if (data?.status) {
+        setBookingStatus(data.status);
+        if (data.status === "checked-out" && isKiosk) {
           localStorage.removeItem("auth_token");
           localStorage.removeItem("auth_user");
           setToken(null);
           setUser(null);
           setKioskIdle(true);
-          setBookingStatus("none");
+        } else if (data.status === "checked-in" && isKiosk) {
+          refreshKioskSession();
         }
-      },
-      onStayStatusUpdated: (data) => {
-        if (data?.status) {
-          setBookingStatus(data.status);
-          if (data.status === "checked-out" && isKiosk) {
-            localStorage.removeItem("auth_token");
-            localStorage.removeItem("auth_user");
-            setToken(null);
-            setUser(null);
-            setKioskIdle(true);
-          } else if (data.status === "checked-in" && isKiosk) {
-            refreshKioskSession();
-          }
-        }
-      },
-    });
+      }
+    },
+  });
 
-    return () => {
-      disconnectGuestSocket(socket);
-    };
-  }, [isKiosk, refreshKioskSession]);
+  useEffect(() => {
+    const { release } = connectGuestSocket(socketHandlersRef.current);
+    return () => release();
+  }, []);
 
   const login = useCallback(async (username: string, password: string) => {
     setError(null);

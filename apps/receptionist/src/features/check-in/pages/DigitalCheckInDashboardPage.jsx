@@ -351,7 +351,11 @@ export default function DigitalCheckInDashboardPage() {
   const tabs = TAB_OPTIONS.map((t) => ({
     id: t.id,
     label: t.label,
-    count: sessions.filter((s) => s.status === t.id).length,
+    // "All" shows the total session count; other tabs match by status.
+    count:
+      t.id === "all"
+        ? sessions.length
+        : sessions.filter((s) => s.status === t.id).length,
   }));
 
   const handleDateRangeChange = (range) => {

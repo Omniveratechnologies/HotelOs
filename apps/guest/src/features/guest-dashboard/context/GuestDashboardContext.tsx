@@ -28,7 +28,10 @@ import {
   fetchMyOrders,
 } from "@/features/guest-dashboard/services/orderApi";
 import { openPaymentCheckout } from "@/features/guest-dashboard/services/paymentCheckout";
-import { connectGuestSocket, disconnectGuestSocket } from "@/services/socket";
+import {
+  connectGuestSocket,
+  type GuestSocketHandlers,
+} from "@/services/socket";
 import type { Socket } from "socket.io-client";
 
 type LoadState = "loading" | "success" | "error";
@@ -182,26 +185,32 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null);
   const hasConnectedRef = useRef(false);
 
+  // Handlers live in a ref so the same function reference is attached and
+  // detached (socket.off needs the identical reference). setOrders/setRequests/
+  // setGuest are stable state setters, so mount-time closures are safe.
+  const socketHandlersRef = useRef<GuestSocketHandlers>({
+    onOrderCreated: (order: Order) => setOrders((prev) => [order, ...prev]),
+    onOrderUpdated: (order: Order) =>
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? order : o))),
+    onRequestCreated: (request: ServiceRequest) =>
+      setRequests((prev) => [request, ...prev]),
+    onRequestUpdated: (request: ServiceRequest) =>
+      setRequests((prev) =>
+        prev.map((r) => (r.id === request.id ? request : r)),
+      ),
+    onDndUpdated: (newDnd: boolean) => {
+      setGuest((current) =>
+        current ? { ...current, dndEnabled: newDnd } : current,
+      );
+    },
+  });
+
   useEffect(() => {
     if (!guest?.id) return;
 
     hasConnectedRef.current = false;
 
-    const socket = connectGuestSocket({
-      onOrderCreated: (order) => setOrders((prev) => [order, ...prev]),
-      onOrderUpdated: (order) =>
-        setOrders((prev) => prev.map((o) => (o.id === order.id ? order : o))),
-      onRequestCreated: (request) => setRequests((prev) => [request, ...prev]),
-      onRequestUpdated: (request) =>
-        setRequests((prev) =>
-          prev.map((r) => (r.id === request.id ? request : r)),
-        ),
-      onDndUpdated: (newDnd) => {
-        setGuest((current) =>
-          current ? { ...current, dndEnabled: newDnd } : current,
-        );
-      },
-    });
+    const { socket, release } = connectGuestSocket(socketHandlersRef.current);
 
     socket.on("connect", () => {
       if (hasConnectedRef.current) {
@@ -215,7 +224,7 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
     socketRef.current = socket;
 
     return () => {
-      disconnectGuestSocket(socketRef.current);
+      release();
       socketRef.current = null;
       hasConnectedRef.current = false;
     };

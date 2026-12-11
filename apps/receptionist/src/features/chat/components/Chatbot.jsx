@@ -57,7 +57,10 @@ export default function Chatbot({
       const availList = rooms
         .filter((r) => r.status === "available")
         .slice(0, 8)
-        .map((r) => `Room ${r.roomNumber} (${r.type})`)
+        .map(
+          (r) =>
+            `Room ${r.roomNumber || r.number || r.room || "N/A"} (${r.type})`,
+        )
         .join(", ");
       return `${hotelName || "Hotel"} status: ${occupied}/${totalRooms} occupied, ${available} available, ${cleaning} cleaning.${availList ? ` Ready rooms: ${availList}.` : ""}`;
     }
@@ -70,7 +73,10 @@ export default function Chatbot({
         return "There are no pending service requests right now.";
       return `${pendingReqs.length} open request(s): ${pendingReqs
         .slice(0, 5)
-        .map((r) => `${r.type} (Room ${r.roomNumber || "N/A"}: ${r.status})`)
+        .map(
+          (r) =>
+            `${r.type} (Room ${r.roomNumber || r.number || r.room || "N/A"}: ${r.status})`,
+        )
         .join("; ")}.`;
     }
     if (q.includes("food") || q.includes("order") || q.includes("kitchen")) {
@@ -78,7 +84,10 @@ export default function Chatbot({
         return "There are no active food orders right now.";
       return `${pendingOrders.length} active food order(s): ${pendingOrders
         .slice(0, 5)
-        .map((o) => `Room ${o.roomNumber || "Table"} (${o.status})`)
+        .map(
+          (o) =>
+            `Room ${o.roomNumber || o.number || o.room || "Table"} (${o.status})`,
+        )
         .join("; ")}.`;
     }
     if (q.includes("guest") || q.includes("check")) {

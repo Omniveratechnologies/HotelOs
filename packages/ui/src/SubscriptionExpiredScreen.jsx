@@ -183,7 +183,7 @@ export function SubscriptionExpiredScreen({
   ownerContact = EMPTY_CONTACT,
   hotelName,
   message,
-  loginHref = "/login",
+  loginHref = "/",
   loginLabel = "Back to login",
   fullPage = true,
   className = "",

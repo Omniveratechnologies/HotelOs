@@ -1051,6 +1051,45 @@ function TabPlaceholder({ tab, payments = EMPTY_ARRAY, folio }) {
     );
   }
 
+  if (tab === "Invoices") {
+    return (
+      <div className="p-5">
+        <h2 className="font-display text-brand-900 mb-3 text-sm font-semibold">
+          Invoices
+        </h2>
+        <div className="rounded-xl border border-gray-200 bg-white p-4 text-xs">
+          <div className="mb-3 flex justify-between border-b border-gray-100 pb-2">
+            <span className="text-gray-500">Folio No.</span>
+            <span className="font-mono font-medium">
+              {folio.folioNo || "—"}
+            </span>
+          </div>
+          <div className="mb-3 flex justify-between border-b border-gray-100 pb-2">
+            <span className="text-gray-500">Subtotal</span>
+            <span className="font-medium">
+              {money(folio.summary?.subtotal || 0)}
+            </span>
+          </div>
+          <div className="mb-3 flex justify-between border-b border-gray-100 pb-2">
+            <span className="text-gray-500">Tax (CGST + SGST)</span>
+            <span className="font-medium">
+              {money(
+                Number(folio.summary?.cgst || 0) +
+                  Number(folio.summary?.sgst || 0),
+              )}
+            </span>
+          </div>
+          <div className="flex justify-between pt-2 font-bold">
+            <span className="text-gray-700">Grand Total</span>
+            <span className="text-brand-900 font-medium">
+              {money(folio.summary?.grandTotal || folio.total || 0)}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (tab === "Guest Details") {
     return (
       <div className="space-y-4 p-5 text-xs">
@@ -1203,13 +1242,13 @@ function TabPlaceholder({ tab, payments = EMPTY_ARRAY, folio }) {
               <div>
                 <span className="block text-gray-400">Total Stays</span>
                 <strong className="text-gray-900">
-                  {folio.stayCount || 3} stays
+                  {folio.stayCount ?? 0} stays
                 </strong>
               </div>
               <div>
                 <span className="block text-gray-400">Lifetime Spend</span>
                 <strong className="font-bold text-emerald-700">
-                  {money(folio.totalSpend || 32500)}
+                  {money(folio.totalSpend ?? 0)}
                 </strong>
               </div>
             </div>
@@ -1765,7 +1804,7 @@ function FolioDrawer({
           <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-blue-900">
             <span className="font-bold">Indian GST &amp; Tax Structure</span>
             <p className="mt-0.5 text-[11px] text-blue-700">
-              GSTIN: 19ABCDE1234F1Z5 · Stayscape Dev (Kolkata, India)
+              GSTIN: {folio.companyGstin || "—"} · {folio.hotelName || "Hotel"}
             </p>
           </div>
           <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white">

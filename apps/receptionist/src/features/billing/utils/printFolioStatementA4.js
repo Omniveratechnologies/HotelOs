@@ -195,9 +195,9 @@ export function printFolioStatementA4(folio = {}, charges = [], payments = []) {
       <body>
         <div class="header">
           <div>
-            <div class="hotel-name">Stayscape Dev</div>
-            <div class="hotel-sub">Salt Lake Sector V, Bidhannagar, Kolkata, West Bengal 700091</div>
-            <div class="hotel-sub">GSTIN: 19AAACH7409R1ZZ · Phone: +91 33 2955 8000</div>
+            <div class="hotel-name">${folio.hotelName || "Hotel"}</div>
+            <div class="hotel-sub">${folio.hotelAddress || "—"}</div>
+            <div class="hotel-sub">GSTIN: ${folio.companyGstin || "—"} · Phone: ${folio.hotelPhone || "—"}</div>
           </div>
           <div class="statement-title">
             <h1>GUEST FOLIO STATEMENT</h1>
@@ -280,7 +280,7 @@ export function printFolioStatementA4(folio = {}, charges = [], payments = []) {
         </div>
 
         <div class="footer">
-          <span>Thank you for staying at Stayscape Dev.</span>
+          <span>Thank you for staying at ${folio.hotelName || "our property"}.</span>
           <span>Computer generated folio statement.</span>
         </div>
       </body>

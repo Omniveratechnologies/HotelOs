@@ -2,9 +2,13 @@ import { API_BASE_URL } from "@/config/api";
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code: string | null;
+  data: unknown;
+  constructor(message: string, status: number, code = null, data = null) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.data = data;
   }
 }
 
@@ -34,15 +38,37 @@ export async function apiRequest<T>(
     },
   });
 
+  const json = await res.json().catch(() => ({}));
+
   if (res.status === 401) {
     handleUnauthorized();
-    throw new ApiError("Session expired — please log in again", 401);
+    throw new ApiError(
+      json.message || "Session expired — please log in again",
+      401,
+      json.code,
+      json.data,
+    );
   }
 
-  const json = await res.json();
+  if (res.status === 403) {
+    // Preserve subscription-expiry info so the guest portal can show the
+    // owner contact and a useful "Back to login" path instead of a generic
+    // error.
+    throw new ApiError(
+      json.message || "Access forbidden",
+      403,
+      json.code,
+      json.data,
+    );
+  }
 
   if (!res.ok || !json.success) {
-    throw new ApiError(json.message || "Request failed", res.status);
+    throw new ApiError(
+      json.message || "Request failed",
+      res.status,
+      json.code,
+      json.data,
+    );
   }
 
   return json.data as T;

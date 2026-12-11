@@ -82,6 +82,7 @@ export default function KeyCardAssignmentPage() {
       cardNumber: cardNo.trim(),
       bookingId: currentGuest.id,
       roomId: currentGuest.roomId,
+      keyType,
       notes: `Issued via Front Desk Console for ${currentGuest.name} (${currentGuest.room || "Room unassigned"})`,
     });
   };

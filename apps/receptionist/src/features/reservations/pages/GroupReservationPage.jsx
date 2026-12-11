@@ -160,16 +160,6 @@ export default function GroupReservationPage() {
     onFieldChange("adults", Math.max(1, totalAdults));
   };
 
-  const handleAutoAssign = () => {
-    let nextRoomNum = 101;
-    setGuests((prev) =>
-      prev.map((g) => ({
-        ...g,
-        assignedRoom: String(nextRoomNum++),
-      })),
-    );
-  };
-
   const summaryPanel = (
     <GroupAllocationSummary
       form={form}
@@ -231,7 +221,6 @@ export default function GroupReservationPage() {
             next.splice(idx, 1);
             setGuests(next);
           }}
-          onAutoAssign={handleAutoAssign}
         />
       )}
 

@@ -49,8 +49,7 @@ export default function CorporateCompaniesPage() {
       queryClient.invalidateQueries({ queryKey: ["corporate-companies"] });
       setBannerVariant("success");
       setBannerMsg("Corporate company removed.");
-      if (selectedCompany?._id === selectedCompany?._id)
-        setSelectedCompany(null);
+      setSelectedCompany(null);
       setTimeout(() => setBannerMsg(""), 4000);
     },
     onError: (err) => {

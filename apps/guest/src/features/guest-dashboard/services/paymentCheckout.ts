@@ -49,6 +49,13 @@ export async function openPaymentCheckout(options: GatewayCheckoutOptions) {
       else options.onDismiss();
       return;
     }
+    // A modal dismissal without payment resolves with no error AND no
+    // paymentDetails. Only treat the result as a success when the gateway
+    // confirms payment; otherwise treat it as a dismissal.
+    if (!res?.paymentDetails) {
+      options.onDismiss();
+      return;
+    }
     await options.onSuccess({
       gateway: "CASHFREE",
       gatewayOrderId: options.gatewayOrderId,

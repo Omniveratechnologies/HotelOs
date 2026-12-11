@@ -2,15 +2,25 @@
 // origin and any storage keys out of the browser bundle. GET handlers run at
 // request time under Cache Components; no `dynamic` flag is needed.
 
+function apiBase() {
+  const base = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+  if (!base) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "API_URL / NEXT_PUBLIC_API_URL is not set — marketing proxy falling back to localhost. Set it in production.",
+      );
+    }
+    return "http://localhost:5001";
+  }
+  return base;
+}
+
 export async function GET() {
-  const apiBase =
-    process.env.API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5001";
+  const base = apiBase();
 
   try {
     const res = await fetch(
-      `${apiBase.replace(/\/$/, "")}/api/v1/content/videos`,
+      `${base.replace(/\/$/, "")}/api/v1/content/videos`,
       { headers: { Accept: "application/json" }, cache: "no-store" },
     );
     if (!res.ok) return Response.json({ videos: {} });
