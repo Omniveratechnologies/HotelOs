@@ -9,6 +9,7 @@ import {
 import { GuestDashboardContext } from "./guest-dashboard-context";
 import { fetchMyProfile } from "@/features/guest-dashboard/services/guestApi";
 import { fetchFoodItems } from "@/features/guest-dashboard/services/foodApi";
+import { ApiError } from "@/services/apiClient";
 import {
   createServiceRequest as createServiceRequestApi,
   fetchMyServiceRequests,
@@ -36,7 +37,12 @@ import type { Socket } from "socket.io-client";
 
 type LoadState = "loading" | "success" | "error";
 
-type Failure = { message: string; retry: (() => void) | null };
+type Failure = {
+  message: string;
+  retry: (() => void) | null;
+  code: string | null;
+  status: number | null;
+};
 
 export type GuestDashboardValue = {
   guest: GuestInfo | null;
@@ -97,8 +103,12 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
   const dndTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearFailure = useCallback(() => setFailure(null), []);
   const reportFailure = useCallback(
-    (message: string, retry: (() => void) | null = null) =>
-      setFailure({ message, retry }),
+    (
+      message: string,
+      retry: (() => void) | null = null,
+      code: string | null = null,
+      status: number | null = null,
+    ) => setFailure({ message, retry, code, status }),
     [],
   );
 
@@ -296,10 +306,13 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
         setPendingPayment({ orderId: result.id, payment: result.payment });
         await runCheckout(result.id, result.payment);
       } catch (err) {
+        const apiErr = err as ApiError;
         reportFailure(
           err instanceof Error ? err.message : "Failed to place order",
           // oxlint-disable-next-line react/immutability -- retry resolves through the stable callback defined above
           () => retryPayment(),
+          apiErr?.code ?? null,
+          apiErr?.status ?? null,
         );
         throw err;
       }
@@ -318,8 +331,12 @@ export function GuestDashboardProvider({ children }: { children: ReactNode }) {
         await createServiceRequestApi(type, description, items, details);
         await loadRequests();
       } catch (err) {
+        const apiErr = err as ApiError;
         reportFailure(
           err instanceof Error ? err.message : "Failed to send request",
+          null,
+          apiErr?.code ?? null,
+          apiErr?.status ?? null,
         );
         throw err;
       }

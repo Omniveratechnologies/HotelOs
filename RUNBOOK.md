@@ -1,7 +1,7 @@
 # HotelOS Operations Runbook
 
-**Version:** 1.0  
-**Last Updated:** 2024  
+**Version:** 1.1  
+**Last Updated:** 2026-12-12  
 **Maintainer:** DevOps Team
 
 ---
@@ -189,6 +189,53 @@ jobs:
             sleep 10
             curl -f http://localhost:5001/api/v1/health || exit 1
           "
+```
+
+### Deploy & Rollback Scripts
+
+HotelOS includes Node.js deploy and rollback scripts under `scripts/`:
+
+#### Deploy
+
+```bash
+# Deploy to staging (default)
+node scripts/deploy/deploy.js staging
+
+# Deploy to production
+node scripts/deploy/deploy.js production
+```
+
+The deploy script:
+
+1. Verifies the working tree is clean
+2. Runs `pnpm lint`, `pnpm typecheck`, `pnpm test`
+3. Builds all frontend apps
+4. Creates a git release tag
+5. Outputs push and deployment instructions
+
+#### Rollback
+
+```bash
+# Rollback to a previous tag
+node scripts/rollback/rollback.js production release/production/1.0.0-2026-12-01
+```
+
+The rollback script:
+
+1. Verifies the working tree is clean
+2. Checks out the specified tag
+3. Reinstalls dependencies with `--frozen-lockfile`
+4. Rebuilds all frontend apps
+5. Outputs restart and verification instructions
+
+After either script completes, restart the backend and verify health:
+
+```bash
+pm2 restart backend
+# OR
+docker-compose restart backend
+
+curl -f https://api.hotelos.com/api/v1/health
 ```
 
 ---

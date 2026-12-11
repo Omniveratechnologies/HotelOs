@@ -377,6 +377,19 @@ export const HotelDetailsPage: React.FC = () => {
             <Monitor size={16} />
             Kiosks & Hardware ({kiosksStats?.total || kiosks.length})
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("audit-logs")}
+            className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-semibold transition-all ${
+              activeTab === "audit-logs"
+                ? "border-primary-600 text-primary-700"
+                : "text-brand-600 hover:text-brand-900 border-transparent"
+            }`}
+          >
+            <Mail size={16} />
+            Audit Logs
+          </button>
         </div>
 
         {/* TAB CONTENTS */}
@@ -418,6 +431,28 @@ export const HotelDetailsPage: React.FC = () => {
 
         {activeTab === "kiosks" && (
           <HotelKiosksTab hotelId={hotel._id} hotelName={hotel.name} />
+        )}
+
+        {activeTab === "audit-logs" && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-slate-900">
+              Audit Logs for {hotel.name}
+            </h2>
+            <p className="text-sm text-slate-500">
+              Authentication and account management events for this property.
+            </p>
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <p className="text-sm text-slate-500">
+                View platform-wide audit logs at{" "}
+                <Link
+                  to="/audit-logs"
+                  className="text-brand-900 underline underline-offset-2"
+                >
+                  Audit Logs
+                </Link>
+              </p>
+            </div>
+          </div>
         )}
       </main>
 

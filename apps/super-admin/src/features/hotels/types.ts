@@ -144,4 +144,5 @@ export interface KioskFilters {
 export type HotelEditSection =
   "identity" | "contact" | "tax" | "operations" | "policies" | "subscription";
 
-export type HotelDetailsTab = "staff" | "profile" | "subscription" | "kiosks";
+export type HotelDetailsTab =
+  "staff" | "profile" | "subscription" | "kiosks" | "audit-logs";

@@ -64,6 +64,7 @@ import subscriptionRoutes, {
 import outletRoutes from "#/modules/outlets/index.js";
 import onboardingRoutes from "#/modules/onboarding/index.js";
 import contentRoutes from "#/modules/content/index.js";
+import auditRoutes from "#/modules/audit/routes/audit.routes.js";
 
 const app = express();
 
@@ -280,6 +281,7 @@ app.use("/api/v1/holidays", holidayRoutes);
 app.use("/api/v1/staffReports", staffReportsRoutes);
 app.use("/api/v1/manageStaffDashboard", manageStaffDashboardRoutes);
 app.use("/api/v1/faces", faceRecognitionRoutes);
+app.use("/api/v1/audit", auditRoutes);
 
 app.use((err, req, res, _next) => {
   let status =

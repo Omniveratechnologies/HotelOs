@@ -4,7 +4,11 @@ import logger from "#/utils/logger.js";
 import { env } from "./env.js";
 
 const connectDB = async (overrideUri) => {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  // Only override DNS in non-production environments. In production, let the
+  // OS/resolver handle DNS to avoid interfering with service mesh discovery.
+  if (process.env.NODE_ENV !== "production") {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
   try {
     const uri = overrideUri || process.env.MONGODB_URI || env.mongoUri;
 

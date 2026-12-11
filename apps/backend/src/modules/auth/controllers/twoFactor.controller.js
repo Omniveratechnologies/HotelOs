@@ -1,4 +1,5 @@
 import User from "#/modules/users/models/User.js";
+import { hash } from "bcryptjs";
 import {
   logAuditEvent,
   AUDIT_EVENTS,
@@ -9,6 +10,7 @@ import {
   getUnusedBackupCodesCount,
   getSetupInstructions,
 } from "#/shared/services/twoFactor.service.js";
+import { encrypt } from "#/shared/services/encryption.service.js";
 import { getHotelEntitlements } from "#/modules/subscriptions/services/entitlement.service.js";
 import { verifyTwoFactorChallengeToken } from "#/shared/utils/jwt.js";
 import logger from "#/utils/logger.js";
@@ -62,9 +64,17 @@ export const setupTwoFactor = async (req, res) => {
     const { secret, qrCodeUrl, backupCodes, manualEntryKey, backupCodesFull } =
       await generateTwoFactorSecret(userId, user.username);
 
+    // Encrypt secret and hash backup codes at rest before persisting
+    const encryptedSecret = encrypt(secret);
+    const hashedBackupCodes = await Promise.all(
+      backupCodesFull.map((b) =>
+        hash(b.code, 12).then((c) => ({ code: c, used: false, usedAt: null })),
+      ),
+    );
+
     // Store secret and backup codes (not enabled until verified)
-    user.twoFactorSecret = secret;
-    user.twoFactorBackupCodes = backupCodesFull;
+    user.twoFactorSecret = encryptedSecret;
+    user.twoFactorBackupCodes = hashedBackupCodes;
     user.twoFactorEnabled = false;
     await user.save();
 
@@ -140,8 +150,12 @@ export const verifyTwoFactorSetup = async (req, res) => {
       });
     }
 
+    // Decrypt the stored secret before verification
+    const { decrypt } = await import("#/shared/services/encryption.service.js");
+    const plainSecret = decrypt(user.twoFactorSecret);
+
     // Verify the token
-    const isValid = verifyToken(token, user.twoFactorSecret);
+    const isValid = verifyToken(token, plainSecret);
 
     if (!isValid) {
       await logAuditEvent({

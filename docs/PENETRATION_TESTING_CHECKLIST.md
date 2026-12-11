@@ -3,9 +3,9 @@
 ## OWASP Top 10 2021 Verification
 
 **Project:** HotelOS - Hotel Management System  
-**Date:** 2024  
+**Date:** 2026-12-12  
 **Tester:** Security Team  
-**Version:** 1.0
+**Version:** 1.1
 
 ---
 
@@ -41,14 +41,14 @@ This checklist verifies that HotelOS addresses all OWASP Top 10 2021 vulnerabili
 
 ### Implemented Controls
 
-| Control                   | Implementation                            | Status |
-| ------------------------- | ----------------------------------------- | ------ |
-| Password hashing          | bcrypt with cost factor 12                | ✅     |
-| JWT signing               | HS256 with 32+ char secret                | ✅     |
-| TLS enforcement           | Helmet HSTS, secure cookies in production | ✅     |
-| PII encryption at rest    | AES-256-GCM with PBKDF2 key derivation    | ✅     |
-| Encryption key management | Derived from JWT_SECRET, not hardcoded    | ✅     |
-| Secure key generation     | crypto.randomBytes for secrets/tokens     | ✅     |
+| Control                   | Implementation                                                                                | Status |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ------ |
+| Password hashing          | bcrypt with cost factor 12                                                                    | ✅     |
+| JWT signing               | HS256 with 32+ char secret                                                                    | ✅     |
+| TLS enforcement           | Helmet HSTS, secure cookies in production                                                     | ✅     |
+| PII encryption at rest    | AES-256-GCM with PBKDF2 key derivation; 2FA secrets and backup codes encrypted/hashed at rest | ✅     |
+| Encryption key management | Derived from JWT_SECRET, not hardcoded                                                        | ✅     |
+| Secure key generation     | crypto.randomBytes for secrets/tokens                                                         | ✅     |
 
 ### Test Cases
 
@@ -108,14 +108,14 @@ This checklist verifies that HotelOS addresses all OWASP Top 10 2021 vulnerabili
 
 ### Implemented Controls
 
-| Control               | Implementation                                        | Status |
-| --------------------- | ----------------------------------------------------- | ------ |
-| Security headers      | Helmet.js (CSP, HSTS, X-Frame-Options, etc.)          | ✅     |
-| CORS policy           | Strict origin validation, credentials allowed         | ✅     |
-| Error handling        | Generic error messages, no stack traces in production | ✅     |
-| Default accounts      | No default passwords, super admin seeded with env var | ✅     |
-| Unnecessary features  | No debug endpoints in production                      | ✅     |
-| Dependency management | `npm audit` in CI, lockfile integrity                 | ✅     |
+| Control               | Implementation                                                                                                                                           | Status |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Security headers      | Helmet.js (CSP, HSTS, X-Frame-Options, etc.)                                                                                                             | ✅     |
+| CORS policy           | Strict origin validation, credentials allowed                                                                                                            | ✅     |
+| Error handling        | Generic error messages, no stack traces in production                                                                                                    | ✅     |
+| Default accounts      | No default passwords; all seed accounts use randomly generated passwords unless overridden via env vars (SUPER_ADMIN_PASSWORD, SUB_ADMIN_PASSWORD, etc.) | ✅     |
+| Unnecessary features  | No debug endpoints in production                                                                                                                         | ✅     |
+| Dependency management | `npm audit` in CI, lockfile integrity                                                                                                                    | ✅     |
 
 ### Test Cases
 
@@ -293,11 +293,14 @@ This checklist verifies that HotelOS addresses all OWASP Top 10 2021 vulnerabili
 
 ## Remediation Tracking
 
-| Finding                             | Severity | Status  | Target Date | Owner         |
-| ----------------------------------- | -------- | ------- | ----------- | ------------- |
-| Breached password check integration | Medium   | Planned | Q1 2025     | Security Team |
-| SIEM integration                    | Low      | Planned | Q2 2025     | DevOps        |
-| WAF implementation                  | Low      | Planned | Q2 2025     | DevOps        |
+| Finding                             | Severity | Status   | Target Date | Owner         |
+| ----------------------------------- | -------- | -------- | ----------- | ------------- |
+| Default seed passwords              | High     | Resolved | 2026-12-12  | Security Team |
+| 2FA secrets at rest                 | High     | Resolved | 2026-12-12  | Security Team |
+| Breached password check integration | Medium   | Planned  | Q1 2025     | Security Team |
+| SIEM integration                    | Low      | Planned  | Q2 2025     | DevOps        |
+| WAF implementation                  | Low      | Planned  | Q2 2025     | DevOps        |
+| DNS setServers production gate      | Low      | Resolved | 2026-12-12  | DevOps        |
 
 ---
 

@@ -339,11 +339,26 @@ async function run() {
   });
 
   // Sub-admin, Receptionist, Kitchen on Primary Hotel
+  const subAdminPassword =
+    process.env.SUB_ADMIN_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  const subResPassword =
+    process.env.SUB_RES_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  const subKitchenPassword =
+    process.env.SUB_KITCHEN_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  if (!process.env.SUB_ADMIN_PASSWORD) {
+    logger.warn(
+      { password: subAdminPassword },
+      "DEV SEED: generated a random subadmin password (set SUB_ADMIN_PASSWORD to control it)",
+    );
+  }
   await ensureUser({
     username: "subadmin",
     name: "Sub Admin",
     email: ownerKey,
-    password: "111111111111",
+    password: subAdminPassword,
     role: "SUB_ADMIN",
     hotelId: primaryHotel._id,
     ownerKey,
@@ -353,7 +368,7 @@ async function run() {
     username: "sub_res",
     name: "Front Desk Receptionist",
     email: "reception@stayscape.dev",
-    password: "Abcd@1234",
+    password: subResPassword,
     role: "RECEPTIONIST",
     hotelId: primaryHotel._id,
   });
@@ -361,7 +376,7 @@ async function run() {
     username: "sub_kitchen",
     name: "Kitchen Chef",
     email: "kitchen@stayscape.dev",
-    password: "Ns2R28*ud$kK",
+    password: subKitchenPassword,
     role: "KITCHEN",
     hotelId: primaryHotel._id,
   });
@@ -442,11 +457,20 @@ async function run() {
   );
 
   // Ensure QA Guest with an active checked-in stay
+  const qaGuestPassword =
+    process.env.QA_GUEST_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  if (!process.env.QA_GUEST_PASSWORD) {
+    logger.warn(
+      { password: qaGuestPassword },
+      "DEV SEED: generated a random qa_guest password (set QA_GUEST_PASSWORD to control it)",
+    );
+  }
   const qaGuest = await ensureUser({
     username: "qa_guest",
     name: "QA Checked-In Guest",
     email: "qa.guest@stayscape.dev",
-    password: "Guest@1234",
+    password: qaGuestPassword,
     role: "GUEST",
     hotelId: primaryHotel._id,
   });
@@ -540,11 +564,14 @@ async function run() {
     prefix: "STR",
     roomCount: 2,
   });
+  const starterSubPassword =
+    process.env.STARTER_SUB_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
   await ensureUser({
     username: "starter_sub",
     name: "Starter Owner",
     email: "starter.owner@hotelos.dev",
-    password: "Starter@1234",
+    password: starterSubPassword,
     role: "SUB_ADMIN",
     hotelId: starterHotel._id,
     allowedHotelIds: [starterHotel._id],
@@ -582,11 +609,17 @@ async function run() {
     },
     { upsert: true },
   );
+  const posSubPassword =
+    process.env.POS_SUB_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  const posResPassword =
+    process.env.POS_RES_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
   await ensureUser({
     username: "pos_sub",
     name: "POS Owner",
     email: "pos.owner@hotelos.dev",
-    password: "PosOnly@1234",
+    password: posSubPassword,
     role: "SUB_ADMIN",
     hotelId: posHotel._id,
     allowedHotelIds: [posHotel._id],
@@ -595,7 +628,7 @@ async function run() {
     username: "pos_res",
     name: "POS Blocked Receptionist",
     email: "pos.res@hotelos.dev",
-    password: "PosRes@1234",
+    password: posResPassword,
     role: "RECEPTIONIST",
     hotelId: posHotel._id,
   });
@@ -618,11 +651,14 @@ async function run() {
     endDate: in7Days,
     assignedBy: superAdmin._id,
   });
+  const expiringSubPassword =
+    process.env.EXPIRING_SUB_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
   await ensureUser({
     username: "expiring_sub",
     name: "Expiring Owner",
     email: "expiring@hotelos.dev",
-    password: "Expiring@1234",
+    password: expiringSubPassword,
     role: "SUB_ADMIN",
     hotelId: expiringHotel._id,
     allowedHotelIds: [expiringHotel._id],
@@ -645,11 +681,14 @@ async function run() {
     endDate: ago2Days,
     assignedBy: superAdmin._id,
   });
+  const graceSubPassword =
+    process.env.GRACE_SUB_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
   await ensureUser({
     username: "grace_sub",
     name: "Grace Owner",
     email: "grace@hotelos.dev",
-    password: "Grace@1234",
+    password: graceSubPassword,
     role: "SUB_ADMIN",
     hotelId: graceHotel._id,
     allowedHotelIds: [graceHotel._id],
@@ -672,11 +711,17 @@ async function run() {
     endDate: ago15Days,
     assignedBy: superAdmin._id,
   });
+  const expiredSubPassword =
+    process.env.EXPIRED_SUB_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
+  const expiredResPassword =
+    process.env.EXPIRED_RES_PASSWORD ||
+    crypto.randomBytes(18).toString("base64url");
   await ensureUser({
     username: "expired_sub",
     name: "Expired Owner",
     email: "expired@hotelos.dev",
-    password: "Expired@1234",
+    password: expiredSubPassword,
     role: "SUB_ADMIN",
     hotelId: expiredHotel._id,
     allowedHotelIds: [expiredHotel._id],
@@ -685,7 +730,7 @@ async function run() {
     username: "expired_res",
     name: "Expired Receptionist",
     email: "expired.res@hotelos.dev",
-    password: "ExpiredRes@1234",
+    password: expiredResPassword,
     role: "RECEPTIONIST",
     hotelId: expiredHotel._id,
   });
