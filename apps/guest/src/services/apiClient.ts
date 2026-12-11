@@ -41,7 +41,11 @@ export async function apiRequest<T>(
   const json = await res.json().catch(() => ({}));
 
   if (res.status === 401) {
-    handleUnauthorized();
+    // Do not force a full reload on the login endpoint — invalid credentials
+    // legitimately return 401 and LoginPage renders the error inline.
+    if (!path.includes("/auth/login")) {
+      handleUnauthorized();
+    }
     throw new ApiError(
       json.message || "Session expired — please log in again",
       401,
