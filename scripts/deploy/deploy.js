@@ -18,9 +18,12 @@
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFileSync } from "node:fs";
+import { assertProductionEnv } from "../validate-production-env.js";
 
 const env = process.argv[2] || "staging";
 const validEnvironments = ["staging", "production"];
+const envFileArg = process.argv.find((a) => a.startsWith("--env-file="));
+const envFile = envFileArg ? envFileArg.slice("--env-file=".length) : null;
 
 if (!validEnvironments.includes(env)) {
   console.error(
@@ -66,6 +69,21 @@ function runChecks() {
   run("pnpm lint");
   run("pnpm typecheck");
   run("pnpm test");
+
+  if (env === "production") {
+    console.log("\n🔐 Validating production environment...");
+    try {
+      assertProductionEnv({ envFile });
+    } catch (error) {
+      console.error(`\n❌ ${error.message}`);
+      console.error(
+        "   Supply production values via --env-file=<path>, exported env vars, or apps/*/.env.production files.",
+      );
+      process.exit(1);
+    }
+    console.log("✅ Production environment validated");
+  }
+
   console.log("✅ All checks passed");
 }
 

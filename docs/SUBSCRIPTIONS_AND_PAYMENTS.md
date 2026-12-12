@@ -18,15 +18,20 @@
 ### Platform SaaS Subscriptions (Cashfree PG)
 
 - All hotel/restaurant SaaS subscription checkouts, renewals, and upgrades use **Cashfree PG (`cashfree-pg` SDK, API `2026-01-01`)**.
-- Configured globally in `apps/backend/.env`:
+- Configured globally in `apps/backend/.env` (development) or `apps/backend/.env.production` (production):
   ```env
   CASHFREE_APP_ID=...
   CASHFREE_SECRET_KEY=...
-  CASHFREE_ENV=sandbox # or production
+  CASHFREE_ENV=sandbox          # development: sandbox TEST* keys
   CASHFREE_WEBHOOK_SECRET=...
   CASHFREE_API_VERSION=2026-01-01
   ```
-- Webhook endpoint: `POST /api/v1/subscriptions/webhook` (raw-body HMAC-SHA256 verified). `CASHFREE_WEBHOOK_SECRET` is **required** in production (there is no fallback to the app secret). The handler rejects replays older than 5 minutes and deduplicates retried events.
+- **Development vs production keys:** use sandbox `TEST*` app IDs/secrets with `CASHFREE_ENV=sandbox` in development. For production, obtain live credentials from the Cashfree dashboard and set `CASHFREE_ENV=production`. The production env validator (`scripts/validate-production-env.js`) requires `CASHFREE_ENV=production` and rejects any `TEST*` app ID, so sandbox keys can never be shipped live by accident.
+- **Webhook registration:** register these URLs on the Cashfree dashboard, using the public API origin (never localhost):
+  - `https://api.<BASE_DOMAIN>/api/v1/subscriptions/webhook`
+  - `https://api.<BASE_DOMAIN>/api/v1/orders/webhook`
+- Webhook endpoint: `POST /api/v1/subscriptions/webhook` (raw-body HMAC-SHA256 verified). `CASHFREE_WEBHOOK_SECRET` is **required** in production (there is no fallback to the app secret) and must match the secret configured on the Cashfree webhook. The handler rejects replays older than 5 minutes and deduplicates retried events.
+- **Credential precedence:** Super Admin → **Settings → Payment Gateway (Cashfree)** can store encrypted platform credentials in the database; those values override the env values at runtime. Keep the two sources in sync so the env fallback is valid if the DB record is absent. See `config/platformGateway.js` (`getEffectivePlatformCashfreeConfig`).
 
 ### Per-Hotel Guest & Dining Payments (`NONE` / `CASHFREE` / `RAZORPAY`)
 

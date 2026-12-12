@@ -2,6 +2,7 @@ import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
 import { createServer } from "node:http";
 import { initSocket } from "#/config/socket.js";
+import { assertProductionEnv } from "../../../scripts/validate-production-env.js";
 import mongoose from "mongoose";
 import { redisConnection } from "#/config/redis.js";
 
@@ -88,6 +89,15 @@ process.on("uncaughtException", (error) => {
 });
 
 try {
+  // Fail fast before any external connection is opened: an incomplete or
+  // insecure production env must never bring up a half-configured server.
+  if (env.nodeEnv === "production") {
+    // Frontend build-time env files are not part of the backend runtime image;
+    // those are validated separately by deploy.js before the frontend build.
+    assertProductionEnv({ checkFrontendFiles: false });
+    logger.info("Production environment validation passed");
+  }
+
   await connectDB();
 
   logger.info("SERVER: MongoDB connected");
