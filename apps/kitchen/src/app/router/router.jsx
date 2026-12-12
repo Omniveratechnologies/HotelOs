@@ -373,7 +373,7 @@ export const router = createBrowserRouter([
                 path: "/manage-staff/shift-schedule",
                 lazy: lazyPage(
                   () =>
-                    import("../../features/staff/pages/ShiftschedulePage.jsx"),
+                    import("../../features/staff/pages/ShiftSchedulePage.jsx"),
                 ),
               },
               {
