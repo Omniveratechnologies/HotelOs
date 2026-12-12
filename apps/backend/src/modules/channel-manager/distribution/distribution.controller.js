@@ -59,8 +59,8 @@ export const getLiveRates = async (req, res) => {
     const dates = getDatesInRange(startDate, endDate);
     const [fetched, localRoomTypes, localRatePlans] = await Promise.all([
       aiosell.fetchRates(hotel.aiosellHotelCode, startDate, endDate),
-      RoomType.find({ hotelId }).lean(),
-      RatePlan.find({ hotelId }).lean(),
+      RoomType.find({ hotelId: hotelIdResolved }).lean(),
+      RatePlan.find({ hotelId: hotelIdResolved }).lean(),
     ]);
 
     if (!fetched.ok) {
@@ -173,7 +173,7 @@ export const updateRates = async (req, res) => {
 // POST /distribution/rate-restrictions
 export const updateRateRestrictions = async (req, res) => {
   try {
-    const { hotelId, updates } = req.validated?.body || {};
+    const { hotelId, updates, toChannels } = req.validated?.body || {};
 
     const hotelIdResolved =
       req.user?.role === "SUPER_ADMIN"
@@ -189,6 +189,7 @@ export const updateRateRestrictions = async (req, res) => {
     const result = await aiosell.pushRateRestrictions(
       hotel.aiosellHotelCode,
       updates,
+      toChannels,
     );
     if (!result.ok) {
       return res.status(502).json({
@@ -246,8 +247,8 @@ export const getLiveInventory = async (req, res) => {
     const dates = getDatesInRange(startDate, endDate);
     const [fetched, localRoomTypes, totalRooms] = await Promise.all([
       aiosell.fetchInventory(hotel.aiosellHotelCode, startDate, endDate),
-      RoomType.find({ hotelId }).lean(),
-      Room.countDocuments({ hotelId }),
+      RoomType.find({ hotelId: hotelIdResolved }).lean(),
+      Room.countDocuments({ hotelId: hotelIdResolved }),
     ]);
 
     if (!fetched.ok) {
@@ -324,7 +325,7 @@ export const updateInventory = async (req, res) => {
 // POST /distribution/inventory-restrictions (Super-Admin)
 export const updateInventoryRestrictions = async (req, res) => {
   try {
-    const { hotelId, updates } = req.validated?.body || {};
+    const { hotelId, updates, toChannels } = req.validated?.body || {};
 
     const hotelIdResolved = hotelId || req.user.hotelId;
     const hotel = await Hotel.findById(hotelIdResolved);
@@ -333,9 +334,15 @@ export const updateInventoryRestrictions = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Hotel not mapped to Aiosell" });
     }
+    const resolvedChannels = toChannels?.length
+      ? toChannels
+      : updates?.[0]?.toChannels?.length
+        ? updates[0].toChannels
+        : undefined;
     const result = await aiosell.pushInventoryRestrictions(
       hotel.aiosellHotelCode,
       updates,
+      resolvedChannels,
     );
     if (!result.ok) {
       return res.status(502).json({
@@ -361,7 +368,7 @@ export const updateInventoryRestrictions = async (req, res) => {
 // POST /distribution/mark-noshow
 export const markNoShow = async (req, res) => {
   try {
-    const { hotelId, bookingId } = req.validated?.body || {};
+    const { hotelId, bookingId, channel } = req.validated?.body || {};
 
     const hotelIdResolved =
       req.user?.role === "SUPER_ADMIN"
@@ -375,13 +382,17 @@ export const markNoShow = async (req, res) => {
         .json({ success: false, message: "Hotel not mapped to Aiosell" });
     }
 
-    if (!bookingId) {
+    if (!bookingId || !channel) {
       return res
         .status(400)
-        .json({ success: false, message: "bookingId required" });
+        .json({ success: false, message: "bookingId and channel required" });
     }
 
-    const result = await aiosell.markNoShow(hotel.aiosellHotelCode, bookingId);
+    const result = await aiosell.markNoShow(
+      hotel.aiosellHotelCode,
+      bookingId,
+      channel,
+    );
     if (!result.ok) {
       return res.status(502).json({
         success: false,
@@ -399,6 +410,93 @@ export const markNoShow = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to mark no-show",
+    });
+  }
+};
+
+// POST /distribution/message-reply — reply to an OTA conversation in Aiosell.
+export const sendMessageReply = async (req, res) => {
+  try {
+    const { hotelId, channel, content, conversationId, roomCode, bookingId } =
+      req.validated?.body || {};
+    const hotelIdResolved =
+      req.user?.role === "SUPER_ADMIN"
+        ? hotelId || req.user.hotelId
+        : req.user.hotelId;
+    const hotel = await Hotel.findById(hotelIdResolved);
+    if (!hotel?.aiosellHotelCode) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Hotel not mapped to Aiosell" });
+    }
+
+    const result = await aiosell.sendMessageReply({
+      channel,
+      content,
+      hotelCode: hotel.aiosellHotelCode,
+      conversationId,
+      roomCode,
+      bookingId,
+    });
+    if (!result.ok) {
+      return res.status(502).json({
+        success: false,
+        message: result.error || "Message reply failed",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: "Reply sent via Aiosell",
+      data: result.data,
+    });
+  } catch (error) {
+    logger.error(error, "Message reply error");
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to send reply",
+    });
+  }
+};
+
+// POST /distribution/channel-multiplier
+export const updateChannelMultiplier = async (req, res) => {
+  try {
+    const { hotelId, multiplier, channels } = req.validated?.body || {};
+
+    const hotelIdResolved =
+      req.user?.role === "SUPER_ADMIN"
+        ? hotelId || req.user.hotelId
+        : req.user.hotelId;
+
+    const hotel = await Hotel.findById(hotelIdResolved);
+    if (!hotel?.aiosellHotelCode) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Hotel not mapped to Aiosell" });
+    }
+
+    const result = await aiosell.pushChannelMultiplier(
+      hotel.aiosellHotelCode,
+      multiplier,
+      channels,
+    );
+    if (!result.ok) {
+      return res.status(502).json({
+        success: false,
+        message: result.error || "Channel multiplier update failed",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Channel multiplier updated in Aiosell",
+      data: result.data,
+    });
+  } catch (error) {
+    logger.error(error, "Channel multiplier error");
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to update channel multiplier",
     });
   }
 };

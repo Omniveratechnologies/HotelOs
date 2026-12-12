@@ -12,6 +12,7 @@ const VARIANTS = {
   neutral: "bg-brand-950/5 text-brand-700/70",
   under_review: "bg-amber-50 text-amber-700",
   completed: "bg-emerald-50 text-emerald-700",
+  cancelled: "bg-slate-100 text-slate-700",
 };
 
 const LABELS = {
@@ -27,6 +28,7 @@ const LABELS = {
   low: "Low",
   under_review: "Under review",
   completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 /**
@@ -36,8 +38,12 @@ const LABELS = {
  * @returns {React.ReactElement}
  */
 export default function Badge({ status, children = undefined }) {
-  const variant = VARIANTS[status] || VARIANTS.neutral;
-  const label = children ?? LABELS[status] ?? status;
+  // Normalize to lowercase so uppercase statuses (e.g. REQUESTED, IN_PROGRESS,
+  // CANCELLED) match the lowercase VARIANTS/LABELS keys instead of falling
+  // back to neutral and rendering a raw uppercase label.
+  const statusKey = String(status || "").toLowerCase();
+  const variant = VARIANTS[statusKey] || VARIANTS.neutral;
+  const label = children ?? LABELS[statusKey] ?? status;
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${variant}`}

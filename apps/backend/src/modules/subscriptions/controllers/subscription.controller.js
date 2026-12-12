@@ -90,8 +90,8 @@ async function activatePaidInvoice(invoice, cfPaymentId) {
         endDate,
         appliedOfferCode: invoice.offerCode || null,
         activeInvoiceId: invoice._id,
-        queuedPlan: undefined,
       },
+      $unset: { queuedPlan: 1 },
     },
     { upsert: true, new: true },
   );
@@ -342,9 +342,13 @@ async function computeUpgradeCredit(hotelId) {
     new Date(paid.periodEnd).getTime() - new Date(paid.periodStart).getTime();
   const remaining = new Date(paid.periodEnd).getTime() - Date.now();
   if (span <= 0 || remaining <= 0) return 0;
-  return Number(
-    ((Number(paid.totalAmount || 0) * remaining) / span).toFixed(2),
+  // Credit on a GST-exclusive basis: use subtotal minus discount, not the
+  // GST-inclusive totalAmount, so the credit never overstates the refundable
+  // amount. Cap at 100% is applied in calculateSubscriptionQuote.
+  const gstExclusive = Number(
+    ((paid.subtotal || 0) - (paid.discountAmount || 0)).toFixed(2),
   );
+  return Number(((gstExclusive * remaining) / span).toFixed(2));
 }
 
 /**
@@ -379,7 +383,10 @@ async function validateDowngrade({ hotelId, body }) {
     err.statusCode = 400;
     throw err;
   }
-  if (current.queuedPlan?.effectiveFrom && !current.queuedPlan.invoiceId) {
+  if (
+    current.queuedPlan?.effectiveFrom &&
+    (current.queuedPlan?.pmsPlanCode || current.queuedPlan?.posPlanCode)
+  ) {
     const err = new Error("A downgrade is already queued for this property");
     err.statusCode = 409;
     throw err;
@@ -431,6 +438,19 @@ async function buildCashfreeCheckout({ hotel, user, body }) {
   } = body;
   const hotelId = hotel._id;
 
+  // Sub-Admins self-service must not select custom-priced plans or create
+  // ₹0 orders — custom pricing is a Super-Admin/Nexus action.
+  if (user.role === "SUB_ADMIN") {
+    const isCustom =
+      (pmsPlanCode && String(pmsPlanCode).toUpperCase() === "CUSTOM") ||
+      (posPlanCode && String(posPlanCode).toUpperCase() === "CUSTOM");
+    if (isCustom) {
+      const err = new Error("Custom pricing is not available in self-service");
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
   let invoice;
   if (invoiceId) {
     invoice = await SubscriptionInvoice.findOne({
@@ -455,14 +475,40 @@ async function buildCashfreeCheckout({ hotel, user, body }) {
     }
     const billing = await resolveBillingIntent({ hotelId, body });
 
-    // Reuse an existing payable invoice: repeated requests must not create
-    // duplicate Cashfree orders for the same subscription.
+    // Reuse an existing payable invoice ONLY if it matches the same plan,
+    // cycle, intent, and offer; otherwise void stale pending checkouts.
     invoice = await SubscriptionInvoice.findOne({
       hotelId,
       status: "PENDING",
       gateway: "CASHFREE",
+      pmsPlanCode: pmsPlanCode ? pmsPlanCode.toUpperCase() : null,
+      posPlanCode: posPlanCode ? posPlanCode.toUpperCase() : null,
+      posOutletCount: posPlanCode ? Math.max(1, posOutletCount || 1) : 0,
+      billingCycle,
+      intent: billing.intent,
+      offerCode: offerCode ? String(offerCode).trim().toUpperCase() : null,
     });
     if (!invoice) {
+      // Only expire abandoned invoices that never reached Cashfree and are
+      // old enough to be safely considered abandoned. Voiding every pending
+      // invoice here would let one browser tab cancel another tab's live order.
+      // Timestamps are supplied by the schema's `timestamps: true` option.
+      const abandonedBefore = new Date(Date.now() - 60 * 60 * 1000);
+      await SubscriptionInvoice.updateMany(
+        {
+          hotelId,
+          status: "PENDING",
+          gateway: "CASHFREE",
+          cfOrderId: { $in: [null, ""] },
+          createdAt: { $lt: abandonedBefore },
+        },
+        {
+          $set: {
+            status: "VOID",
+            notes: "Abandoned checkout superseded by a new selection",
+          },
+        },
+      );
       const quote = await calculateSubscriptionQuote({
         pmsPlanCode,
         posPlanCode,
@@ -470,6 +516,7 @@ async function buildCashfreeCheckout({ hotel, user, body }) {
         billingCycle,
         offerCode,
         creditAmount: billing.creditAmount,
+        hotelId,
       });
       const { periodStart, periodEnd } = billing;
       const sub = await HotelSubscription.findOne({ hotelId }).lean();
@@ -497,6 +544,13 @@ async function buildCashfreeCheckout({ hotel, user, body }) {
         effectiveFrom: periodStart,
       });
     }
+  }
+
+  // Reject ₹0 orders — no free checkouts via Cashfree.
+  if (!Number.isFinite(invoice.totalAmount) || invoice.totalAmount <= 0) {
+    const err = new Error("Subscription amount must be greater than zero");
+    err.statusCode = 400;
+    throw err;
   }
 
   const cfOrderId = `sub_${hotel.hotelCode}_${Date.now()}_${invoice._id.toString().slice(-6)}`;
@@ -986,10 +1040,13 @@ export async function upsertHotelSubscription(req, res, next) {
 
 export async function cancelQueuedDowngrade(req, res, next) {
   try {
-    const { hotelId } = req.params;
+    const hotelId = req.params.hotelId || req.user?.hotelId;
+    if (!hotelId) {
+      return res.status(400).json({ message: "hotelId is required" });
+    }
     const sub = await HotelSubscription.findOneAndUpdate(
       { hotelId },
-      { $set: { queuedPlan: undefined } },
+      { $unset: { queuedPlan: 1 } },
       { new: true },
     ).lean();
     if (!sub)

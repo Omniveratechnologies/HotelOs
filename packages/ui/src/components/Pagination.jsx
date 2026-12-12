@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const BUTTON_BASE =
   "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs font-medium transition-colors focus-visible:ring-brand-300 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40";

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
 import logger from "#/utils/logger.js";
@@ -62,7 +63,7 @@ function generateBackupCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // No confusing chars (O, I, 0, 1)
   let code = "";
   for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(crypto.randomInt(0, chars.length));
   }
   return code;
 }

@@ -47,3 +47,15 @@ export function useVerifyChannelApproval() {
     },
   });
 }
+
+export function useRejectChannelApproval() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ approvalId, reason }) =>
+      hotelsApi.rejectChannelApproval(approvalId, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.hotels.all });
+    },
+  });
+}

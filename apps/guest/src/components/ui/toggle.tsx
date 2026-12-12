@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as TogglePrimitive from "@radix-ui/react-toggle";
 
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import {
   toggleVariants,
   type ToggleVariantsType,

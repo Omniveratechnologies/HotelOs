@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { hotelsApi } from "@hotelos/api";
 import {
   ChevronLeft,
   ChevronRight,
@@ -140,6 +141,51 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
 
   // No-show state
   const [noShowBookingId, setNoShowBookingId] = useState("");
+  const [noShowChannel, setNoShowChannel] = useState("gommt");
+
+  // Channels this property is actually mapped to (from channel-manager config).
+  // Full Aiosell channel list is used as the fallback until config loads.
+  const [mappedChannels, setMappedChannels] = useState([
+    "agoda",
+    "airbnb",
+    "akbartravels.com",
+    "booking.com",
+    "bookingsmaker",
+    "cleartrip",
+    "ctrip",
+    "easemytrip",
+    "expedia",
+    "goibibo",
+    "google_hotels",
+    "happyeasygo",
+    "hotels.com",
+    "hostelworld",
+    "hotelbeds",
+    "makemytrip",
+    "reconline",
+    "tiket",
+    "travelguru",
+    "traveloka",
+    "travolounge",
+    "trip.com",
+    "vhshub",
+    "vrbo",
+    "yatra",
+    "gommt",
+  ]);
+  useEffect(() => {
+    hotelsApi
+      .getChannelManagerConfig()
+      .then((cfg) => {
+        if (Array.isArray(cfg?.channels) && cfg.channels.length) {
+          setMappedChannels(cfg.channels);
+          setNoShowChannel((current) =>
+            cfg.channels.includes(current) ? current : cfg.channels[0],
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const showToast = (msg, ok = true) => {
     setToast({ msg, ok });
@@ -300,20 +346,31 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
     try {
       const calls = [];
 
+      const restrictions = {
+        stopSell,
+        minimumStay: minStay ? Number(minStay) : null,
+        maximumStay: maxStay ? Number(maxStay) : null,
+        closeOnArrival: cta,
+        closeOnDeparture: ctd,
+        minimumStayArrival: null,
+        maximumStayArrival: null,
+        exactStayArrival: null,
+        minimumAdvanceReservation: null,
+        maximumAdvanceReservation: null,
+      };
+      const defaultChannels = mappedChannels;
+
       if (restScope === "rate" || restScope === "both") {
         const ratePayload = {
           roomCode: restRoomCode,
           ...(restPlanCode ? { rateplanCode: restPlanCode } : {}),
-          ...(minStay ? { min_stay: Number(minStay) } : {}),
-          ...(maxStay ? { max_stay: Number(maxStay) } : {}),
-          closed_to_arrival: cta,
-          closed_to_departure: ctd,
-          stop_sell: stopSell,
+          restrictions,
         };
 
         calls.push(
           updateRateRestrictionsMut.mutateAsync({
             hotelId,
+            toChannels: defaultChannels,
             updates: [
               { startDate: restStart, endDate: restEnd, rates: [ratePayload] },
             ],
@@ -324,14 +381,13 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
       if (restScope === "inventory" || restScope === "both") {
         const invPayload = {
           roomCode: restRoomCode,
-          closed_to_arrival: cta,
-          closed_to_departure: ctd,
-          stop_sell: stopSell,
+          restrictions,
         };
 
         calls.push(
           updateInventoryRestrictionsMut.mutateAsync({
             hotelId,
+            toChannels: defaultChannels,
             updates: [
               { startDate: restStart, endDate: restEnd, rooms: [invPayload] },
             ],
@@ -360,6 +416,7 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
       await markChannelNoShowMut.mutateAsync({
         hotelId,
         bookingId: noShowBookingId.trim(),
+        channel: noShowChannel,
       });
       showToast(`Reservation ${noShowBookingId} marked as No-Show in Aiosell`);
       setNoShowBookingId("");
@@ -607,7 +664,7 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
               <tbody className="divide-y divide-gray-100 text-xs">
                 {roomTypes.map((rt) => {
                   return (
-                    <div key={rt.roomCode} style={{ display: "contents" }}>
+                    <Fragment key={rt.roomCode}>
                       {/* ROOM TYPE SECTION HEADER */}
                       <tr className="bg-gray-100/60 font-bold text-gray-900">
                         <td className="sticky left-0 z-10 bg-gray-100/90 px-4 py-2 tracking-wide uppercase backdrop-blur-xs">
@@ -676,7 +733,7 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
                           })}
                         </tr>
                       ))}
-                    </div>
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -1035,6 +1092,23 @@ export default function AiosellLiveMatrix({ hotelId, hotelName }) {
                 onSubmit={handleNoShowSubmit}
                 className="space-y-3.5 text-xs"
               >
+                <div>
+                  <label className="mb-1 block font-semibold text-gray-700">
+                    Channel Partner
+                  </label>
+                  <select
+                    value={noShowChannel}
+                    onChange={(e) => setNoShowChannel(e.target.value)}
+                    className="border-surface-200 w-full rounded-lg border p-2 text-xs"
+                  >
+                    {mappedChannels.map((ch) => (
+                      <option key={ch} value={ch}>
+                        {ch === "gommt" ? "Goibibo / MakeMyTrip (gommt)" : ch}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div>
                   <label className="mb-1 block font-semibold text-gray-700">
                     Aiosell Booking ID / Reservation ID

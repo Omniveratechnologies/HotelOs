@@ -188,9 +188,6 @@ export default function ReportsPage() {
     error,
     hotelName,
     reportDate,
-    period: currentPeriod,
-    periodStart,
-    periodEnd,
     // Room metrics
     total,
     occupied,
@@ -247,13 +244,17 @@ export default function ReportsPage() {
         {!isLoading && !error && (
           <div className="flex items-center gap-3">
             <PeriodSelector
-              currentPeriod={currentPeriod}
+              currentPeriod={{
+                period,
+                startDate: customStart,
+                endDate: customEnd,
+              }}
               onPeriodChange={handlePeriodChange}
             />
             <PrintButton
-              currentPeriod={currentPeriod}
-              periodStart={periodStart}
-              periodEnd={periodEnd}
+              currentPeriod={period}
+              periodStart={customStart}
+              periodEnd={customEnd}
             />
           </div>
         )}

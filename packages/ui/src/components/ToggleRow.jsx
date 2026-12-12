@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Label + description + switch row (e.g. "Prefer specific room").

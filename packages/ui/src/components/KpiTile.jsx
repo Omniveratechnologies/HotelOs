@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const DELTA_TONES = {
   up: "text-emerald-600",

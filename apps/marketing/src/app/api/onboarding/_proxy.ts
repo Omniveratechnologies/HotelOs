@@ -2,11 +2,16 @@
 // Keeping the backend origin here means no backend URL is shipped to browsers.
 
 function apiBase(): string {
-  return (
-    process.env.API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5001"
-  ).replace(/\/$/, "");
+  const base = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+  if (!base) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "API_URL / NEXT_PUBLIC_API_URL is not set — marketing proxy falling back to localhost. Set it in production.",
+      );
+    }
+    return "http://localhost:5001";
+  }
+  return base.replace(/\/$/, "");
 }
 
 interface ProxyOptions {

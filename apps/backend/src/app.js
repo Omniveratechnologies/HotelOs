@@ -64,8 +64,18 @@ import subscriptionRoutes, {
 import outletRoutes from "#/modules/outlets/index.js";
 import onboardingRoutes from "#/modules/onboarding/index.js";
 import contentRoutes from "#/modules/content/index.js";
+import auditRoutes from "#/modules/audit/routes/audit.routes.js";
 
 const app = express();
+
+// IP-based rate limiters must see the client IP, not the proxy/LB IP.
+// Configure the number of trusted proxies via TRUST_PROXY when needed.
+const trustProxy = process.env.TRUST_PROXY;
+if (trustProxy && trustProxy !== "false") {
+  app.set("trust proxy", trustProxy === "true" ? true : Number(trustProxy));
+} else if (env.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
 
 // API Version middleware (early - before auth)
 app.use(apiVersionMiddleware());
@@ -271,19 +281,36 @@ app.use("/api/v1/holidays", holidayRoutes);
 app.use("/api/v1/staffReports", staffReportsRoutes);
 app.use("/api/v1/manageStaffDashboard", manageStaffDashboardRoutes);
 app.use("/api/v1/faces", faceRecognitionRoutes);
+app.use("/api/v1/audit", auditRoutes);
 
 app.use((err, req, res, _next) => {
-  const status =
+  let status =
     err?.statusCode && err.statusCode >= 400 && err.statusCode < 600
       ? err.statusCode
       : 500;
+
+  // Client-side data problems must not surface as 500s (and must not leak
+  // internal error details). Map common driver/parser errors to 4xx.
+  if (err?.name === "CastError" || err?.name === "ValidationError") {
+    status = 400;
+  } else if (err?.code === 11000) {
+    status = 409;
+  } else if (err?.name === "MulterError") {
+    status = 400;
+  }
+
   if (status >= 500) {
     logger.error(err, "Unhandled application error");
   }
   res.status(status).json({
     success: false,
     ...(err?.code ? { code: err.code } : {}),
-    message: status < 500 ? err.message : "Internal server error",
+    message:
+      status < 500
+        ? err?.name === "ValidationError"
+          ? "Invalid request data"
+          : err.message
+        : "Internal server error",
   });
 });
 

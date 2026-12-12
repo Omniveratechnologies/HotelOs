@@ -54,18 +54,23 @@ export default function DashboardPage() {
     0,
   );
 
-  const expiringSoon = subList.filter((subscription) => {
-    const s = String(subscription.status || "").toLowerCase();
-    return s === "expiring_soon" || s === "expiring soon";
-  }).length;
+  const expiringSoon = subList.filter(
+    (subscription) =>
+      Boolean(subscription.expiringSoon) ||
+      String(subscription.status || "").toUpperCase() === "GRACE" ||
+      (typeof subscription.daysRemaining === "number" &&
+        subscription.daysRemaining >= 0 &&
+        subscription.daysRemaining <= 14),
+  ).length;
 
   const openRequests = reqList.filter((request) => {
     const status = String(request.status || "").toUpperCase();
 
     return (
-      status === "OPEN" ||
+      status === "REQUESTED" ||
+      status === "ACKNOWLEDGED" ||
       status === "IN_PROGRESS" ||
-      status === "IN PROGRESS" ||
+      status === "OPEN" ||
       status === "PENDING"
     );
   }).length;

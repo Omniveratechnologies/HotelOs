@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { Header } from "@hotelos/ui/components";
 
 import StatCard from "../../../components/StatCard.jsx";
@@ -72,7 +73,8 @@ const statDefinitions = [
         strokeLinecap="round"
       />
     ),
-    value: (data) => `$${Number(data.revenueToday ?? 0).toLocaleString()}`,
+    value: (data) =>
+      `₹${Number(data.revenueToday ?? 0).toLocaleString("en-IN")}`,
   },
   {
     label: "Pending Service Requests",
@@ -129,6 +131,7 @@ function formatRelativeTime(date) {
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [user] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("auth_user")) || {};
@@ -159,8 +162,11 @@ export default function Dashboard() {
           pageDescription={`Here's what's happening at ${hotelName} today.`}
         >
           <button
+            type="button"
+            onClick={() => navigate("/housekeeping")}
             aria-label="Notifications"
-            className="bg-background-50 text-brand-900 relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200"
+            title="View pending service & housekeeping requests"
+            className="bg-background-50 text-brand-900 relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-gray-200 transition hover:bg-gray-100"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path
@@ -231,12 +237,12 @@ export default function Dashboard() {
                 Recent Activities
               </h2>
 
-              <a
-                href="#"
+              <Link
+                to="/reservations"
                 className="text-primary-400 hover:text-primary-500 text-sm font-medium"
               >
                 View all
-              </a>
+              </Link>
             </div>
 
             {statsData?.recentActivities?.length > 0 ? (

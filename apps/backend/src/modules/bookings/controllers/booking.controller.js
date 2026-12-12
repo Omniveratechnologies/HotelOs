@@ -46,7 +46,10 @@ import {
   scheduleCheckInReminder,
   cancelCheckInReminder,
 } from "#/modules/check-ins/queues/checkInEmail.queue.js";
-import { ensureFolioForBooking } from "#/modules/billing/services/folioLifecycle.service.js";
+import {
+  ensureFolioForBooking,
+  syncFolioRoomCharges,
+} from "#/modules/billing/services/folioLifecycle.service.js";
 
 // =====================================================
 // HELPERS
@@ -712,7 +715,6 @@ export const createReservation = async (req, res) => {
         bookingId: createdBooking._id,
         reservationNo,
         guestId: guestUser._id,
-        credentials,
       },
       "Reservation created",
     );
@@ -1335,7 +1337,15 @@ export const updateBooking = async (req, res) => {
       if (idNumber !== undefined)
         guestUpdates.idNumber = idNumber ? idNumber.trim() : null;
       if (Object.keys(guestUpdates).length > 0) {
-        await User.findByIdAndUpdate(booking.guestId, guestUpdates);
+        // Use document save so the encrypted virtuals for idNumber and
+        // nationality run — findByIdAndUpdate would drop them silently.
+        const guestUser = await User.findById(booking.guestId).select(
+          "+idNumber +nationality",
+        );
+        if (guestUser) {
+          Object.assign(guestUser, guestUpdates);
+          await guestUser.save();
+        }
       }
     }
 
@@ -1540,6 +1550,17 @@ export const updateBooking = async (req, res) => {
     }
 
     await booking.save();
+
+    // Keep the canonical master folio's room charges aligned with the new
+    // dates/pricing (manual charges are preserved by the helper).
+    try {
+      await syncFolioRoomCharges(booking);
+    } catch (folioErr) {
+      logger.warn(
+        { err: folioErr, bookingId: booking._id },
+        "Failed to sync master folio after booking update",
+      );
+    }
 
     // =================================================
     // SYNC INVENTORY TO AIOSELL (non-critical side effect)
@@ -1772,7 +1793,10 @@ export const reconfirmBooking = async (req, res) => {
       booking.checkIn,
       booking.checkOut,
     );
+    // A reconfirmed stay still needs its reminder; cancel + reschedule so a
+    // previously queued reminder does not fire for stale check-in details.
     await cancelCheckInReminder(booking._id);
+    await scheduleCheckInReminder(booking);
 
     return res.status(200).json({
       success: true,
@@ -1986,6 +2010,17 @@ export const extendBookingStay = async (req, res) => {
       note: null,
     });
     await booking.save();
+
+    // Extending the stay changes the room-charge total; keep the master folio
+    // in sync so the guest is not under/over-charged at checkout.
+    try {
+      await syncFolioRoomCharges(booking);
+    } catch (folioErr) {
+      logger.warn(
+        { err: folioErr, bookingId: booking._id },
+        "Failed to sync master folio after stay extension",
+      );
+    }
 
     if (booking.roomId) {
       await Room.findByIdAndUpdate(booking.roomId, {

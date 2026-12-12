@@ -22,10 +22,12 @@ export const createKeyCardBodySchema = z.object({
 
 export const getKeyCardsQuerySchema = z.object({
   status: z
-    .enum(["AVAILABLE", "ACTIVE", "BLOCKED", "LOST", "DEACTIVATED"])
+    .enum(["ALL", "AVAILABLE", "ACTIVE", "BLOCKED", "LOST", "DEACTIVATED"])
     .optional(),
   type: z.enum(["RFID", "MAGNETIC", "NFC", "HYBRID"]).optional(),
+  keyType: z.enum(["RFID", "MAGNETIC", "NFC", "HYBRID"]).optional(),
   search: z.string().optional(),
+  q: z.string().optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
 });

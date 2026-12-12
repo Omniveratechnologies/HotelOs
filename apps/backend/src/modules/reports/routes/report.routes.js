@@ -23,7 +23,7 @@ router.use(authorize("SUPER_ADMIN", "SUB_ADMIN", "RECEPTIONIST"));
 router.get(
   "/dashboard",
   requireActiveSubscription(),
-  requireFeature("advanced_reports"),
+  requireFeature("basic_reports"),
   getReportData,
 );
 

@@ -825,7 +825,7 @@ export const correctAttendance = async (hotelId, id, body = {}, actor = {}) => {
 };
 
 const leaveStaffIds = async (hotelId, date) => {
-  const Leave = mongoose.models.StaffLeave;
+  const Leave = mongoose.models.LeaveRequest;
   if (!Leave) return new Set();
   const rows = await Leave.find({
     hotelId,

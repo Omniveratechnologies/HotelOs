@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Empty-state block: icon, title, hint text and an optional primary action.

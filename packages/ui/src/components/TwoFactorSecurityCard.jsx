@@ -3,7 +3,7 @@ import { authApi } from "@hotelos/api";
 import { Modal } from "./Modal.jsx";
 import { Button } from "./Button.jsx";
 import { Input } from "./Input.jsx";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Two-Factor Authentication Security Card & Setup/Management Modal.

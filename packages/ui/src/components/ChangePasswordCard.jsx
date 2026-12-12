@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { authApi } from "@hotelos/api";
 import { Button } from "./Button.jsx";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 function LockIcon({ className = "h-5 w-5" }) {
   return (

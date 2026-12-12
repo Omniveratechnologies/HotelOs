@@ -20,6 +20,7 @@ export const getChannelManagerConfig = async (req, res) => {
         pmsSlug: config.pmsSlug,
         baseUrl: config.baseUrl,
         isEnabled: config.isEnabled,
+        channels: config.channels || [],
         lastSyncAt: config.lastSyncAt,
       },
     });
@@ -33,7 +34,8 @@ export const getChannelManagerConfig = async (req, res) => {
 
 export const updateChannelManagerConfig = async (req, res) => {
   try {
-    const { pmsSlug, username, password, baseUrl, isEnabled } = req.body;
+    const { pmsSlug, username, password, baseUrl, isEnabled, channels } =
+      req.body;
 
     let config = await ChannelManagerConfig.findOne();
 
@@ -42,7 +44,8 @@ export const updateChannelManagerConfig = async (req, res) => {
       username === undefined &&
       password === undefined &&
       baseUrl === undefined &&
-      isEnabled === undefined
+      isEnabled === undefined &&
+      channels === undefined
     ) {
       return res.status(400).json({
         success: false,
@@ -56,6 +59,7 @@ export const updateChannelManagerConfig = async (req, res) => {
       if (password !== undefined) config.password = password;
       if (baseUrl !== undefined) config.baseUrl = baseUrl;
       if (isEnabled !== undefined) config.isEnabled = isEnabled;
+      if (Array.isArray(channels)) config.channels = channels;
       await config.save();
     } else {
       config = await ChannelManagerConfig.create({
@@ -64,6 +68,7 @@ export const updateChannelManagerConfig = async (req, res) => {
         password,
         baseUrl,
         isEnabled: isEnabled ?? false,
+        channels: Array.isArray(channels) ? channels : undefined,
       });
     }
 
@@ -76,6 +81,7 @@ export const updateChannelManagerConfig = async (req, res) => {
         pmsSlug: config.pmsSlug,
         baseUrl: config.baseUrl,
         isEnabled: config.isEnabled,
+        channels: config.channels || [],
       },
     });
   } catch (error) {

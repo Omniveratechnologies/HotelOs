@@ -50,3 +50,29 @@ export const updateRequestStatusApi = async (requestId, status) => {
   );
   return result.data;
 };
+
+/**
+ * Fetches platform-wide service requests for Super Admin.
+ * @returns {Promise<Array<object>>}
+ */
+export const getAdminRequests = async () => {
+  const result = await api.get("/api/v1/service-requests/admin", {
+    auth: true,
+  });
+  return result.data || [];
+};
+
+/**
+ * Updates status of a service request as Super Admin.
+ * @param {string} requestId
+ * @param {string} status
+ * @returns {Promise<object>}
+ */
+export const updateAdminRequestStatus = async (requestId, status) => {
+  const result = await api.patch(
+    `/api/v1/service-requests/admin/${requestId}/status`,
+    { status },
+    { auth: true },
+  );
+  return result.data;
+};

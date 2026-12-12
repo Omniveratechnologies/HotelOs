@@ -180,6 +180,21 @@ export async function verifyChannelApproval(approvalId) {
   return result.data;
 }
 
+/**
+ * Rejects a channel approval item (SUPER_ADMIN).
+ * @param {string} approvalId
+ * @param {string} [reason]
+ * @returns {Promise<object>}
+ */
+export async function rejectChannelApproval(approvalId, reason) {
+  const result = await api.patch(
+    `/api/v1/hotels/channel-approvals/${approvalId}/reject`,
+    { reason },
+    { auth: true },
+  );
+  return result.data;
+}
+
 // =====================================================
 // CHANNEL MANAGER CONFIG (Aiosell partner credentials)
 // =====================================================
@@ -289,10 +304,10 @@ export async function updateLiveRates({ hotelId, updates }) {
  * @param {Array<object>} payload.updates
  * @returns {Promise<object>}
  */
-export async function updateRateRestrictions({ hotelId, updates }) {
+export async function updateRateRestrictions({ hotelId, updates, toChannels }) {
   const result = await api.post(
     "/api/v1/channel-manager/distribution/rate-restrictions",
-    { hotelId, updates },
+    { hotelId, updates, ...(toChannels ? { toChannels } : {}) },
     { auth: true },
   );
   return result.data;
@@ -344,10 +359,14 @@ export async function updateLiveInventory({ hotelId, updates }) {
  * @param {Array<object>} payload.updates
  * @returns {Promise<object>}
  */
-export async function updateInventoryRestrictions({ hotelId, updates }) {
+export async function updateInventoryRestrictions({
+  hotelId,
+  updates,
+  toChannels,
+}) {
   const result = await api.post(
     "/api/v1/channel-manager/distribution/inventory-restrictions",
-    { hotelId, updates },
+    { hotelId, updates, ...(toChannels ? { toChannels } : {}) },
     { auth: true },
   );
   return result.data;
@@ -358,12 +377,42 @@ export async function updateInventoryRestrictions({ hotelId, updates }) {
  * @param {object} payload
  * @param {string} payload.hotelId
  * @param {string} payload.bookingId
+ * @param {string} payload.channel
  * @returns {Promise<object>}
  */
-export async function markChannelNoShow({ hotelId, bookingId }) {
+export async function markChannelNoShow({ hotelId, bookingId, channel }) {
   const result = await api.post(
     "/api/v1/channel-manager/distribution/mark-noshow",
-    { hotelId, bookingId },
+    { hotelId, bookingId, channel },
+    { auth: true },
+  );
+  return result.data;
+}
+
+export async function updateChannelMultiplier({
+  hotelId,
+  multiplier,
+  channels,
+}) {
+  const result = await api.post(
+    "/api/v1/channel-manager/distribution/channel-multiplier",
+    { hotelId, multiplier, channels },
+    { auth: true },
+  );
+  return result.data;
+}
+
+export async function sendChannelMessageReply({
+  hotelId,
+  channel,
+  content,
+  conversationId,
+  roomCode,
+  bookingId,
+}) {
+  const result = await api.post(
+    "/api/v1/channel-manager/distribution/message-reply",
+    { hotelId, channel, content, conversationId, roomCode, bookingId },
     { auth: true },
   );
   return result.data;

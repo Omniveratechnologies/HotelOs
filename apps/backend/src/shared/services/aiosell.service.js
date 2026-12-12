@@ -65,31 +65,95 @@ async function request(path, body) {
 
   const { baseUrl, pmsSlug, authHeader } = resolved.client;
 
-  try {
-    const response = await fetch(`${baseUrl}${path}/${pmsSlug}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: authHeader,
-      },
-      body: JSON.stringify(body),
-    });
+  // Aiosell rate-limits to 40 calls/minute per hotel across all endpoints and
+  // returns 429 on overflow. Retry a bounded number of times with backoff so a
+  // burst of distribution updates doesn't silently fail.
+  const MAX_RATE_LIMIT_RETRIES = 3;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(`${baseUrl}${path}/${pmsSlug}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: authHeader,
+        },
+        body: JSON.stringify(body),
+      });
 
-    const data = await response.json().catch(() => null);
+      const data = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      logger.error(
-        { status: response.status, path, data },
-        "Aiosell API error",
-      );
-      return { ok: false, status: response.status, error: data };
+      if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+        const retryAfter = Number(response.headers.get("retry-after"));
+        const delayMs =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : Math.min(1000 * 2 ** attempt, 8000);
+        logger.warn(
+          { path, attempt: attempt + 1, delayMs },
+          "Aiosell 429 rate limit — backing off before retry",
+        );
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        continue;
+      }
+
+      if (!response.ok) {
+        logger.error(
+          { status: response.status, path, data },
+          "Aiosell API error",
+        );
+        return { ok: false, status: response.status, error: data };
+      }
+
+      return { ok: true, data };
+    } catch (error) {
+      logger.error(error, "Aiosell API request failed");
+      return { ok: false, error: error.message };
     }
-
-    return { ok: true, data };
-  } catch (error) {
-    logger.error(error, "Aiosell API request failed");
-    return { ok: false, error: error.message };
   }
+}
+
+const CANONICAL_RESTRICTION_KEYS = [
+  "stopSell",
+  "minimumStay",
+  "maximumStay",
+  "closeOnArrival",
+  "closeOnDeparture",
+  "minimumStayArrival",
+  "maximumStayArrival",
+  "exactStayArrival",
+  "minimumAdvanceReservation",
+  "maximumAdvanceReservation",
+];
+
+export function normalizeRestrictionObject(source = {}) {
+  const out = {};
+  for (const key of CANONICAL_RESTRICTION_KEYS) {
+    out[key] = source[key] !== undefined ? source[key] : null;
+  }
+  return out;
+}
+
+function normalizeInventoryRestrictionUpdates(updates = []) {
+  return updates.map((u) => ({
+    startDate: u.startDate,
+    endDate: u.endDate,
+    rooms: (u.rooms || []).map((r) => ({
+      roomCode: r.roomCode,
+      restrictions: normalizeRestrictionObject(r.restrictions || r),
+    })),
+  }));
+}
+
+function normalizeRateRestrictionUpdates(updates = []) {
+  return updates.map((u) => ({
+    startDate: u.startDate,
+    endDate: u.endDate,
+    rates: (u.rates || []).map((r) => ({
+      roomCode: r.roomCode,
+      ...(r.rateplanCode ? { rateplanCode: r.rateplanCode } : {}),
+      restrictions: normalizeRestrictionObject(r.restrictions || r),
+    })),
+  }));
 }
 
 async function pushInventory(hotelCode, updates) {
@@ -100,16 +164,36 @@ async function pushRates(hotelCode, updates) {
   return request("/update-rates", { hotelCode, updates });
 }
 
-async function pushInventoryRestrictions(hotelCode, updates) {
-  return request("/update", { hotelCode, updates });
+async function pushInventoryRestrictions(
+  hotelCode,
+  updates,
+  toChannels = ["booking.com", "agoda", "gommt"],
+) {
+  return request("/update", {
+    hotelCode,
+    toChannels,
+    updates: normalizeInventoryRestrictionUpdates(updates),
+  });
 }
 
-async function pushRateRestrictions(hotelCode, updates) {
-  return request("/update-rates", { hotelCode, updates });
+async function pushRateRestrictions(
+  hotelCode,
+  updates,
+  toChannels = ["booking.com", "agoda", "gommt"],
+) {
+  return request("/update-rates", {
+    hotelCode,
+    toChannels,
+    updates: normalizeRateRestrictionUpdates(updates),
+  });
 }
 
-async function markNoShow(hotelCode, bookingId) {
-  return request("/marknoshow", { hotelCode, bookingId });
+async function markNoShow(hotelCode, bookingId, channel) {
+  return request("/marknoshow", { hotelCode, bookingId, channel });
+}
+
+async function pushChannelMultiplier(hotelCode, multiplier, channels) {
+  return request("/channel_multiplier", { hotelCode, multiplier, channels });
 }
 
 // Pull the FULL property mapping for one hotel from Aiosell. Unlike the POST
@@ -175,6 +259,29 @@ async function fetchReservations(hotelCode, startDate, endDate) {
   });
 }
 
+// Send a reply to an OTA guest conversation. Aiosell forwards it to the OTA.
+// Reply to a message received on the Message Webhook using the same channel
+// and conversation_id. Booking.com/Airbnb require room_code; Booking.com also
+// requires booking_id.
+async function sendMessageReply({
+  channel,
+  content,
+  hotelCode,
+  conversationId,
+  roomCode = null,
+  bookingId = null,
+}) {
+  const body = {
+    channel,
+    content,
+    hotel_code: hotelCode,
+    conversation_id: conversationId,
+  };
+  if (roomCode) body.room_code = roomCode;
+  if (bookingId) body.booking_id = bookingId;
+  return request("/message-reply", body);
+}
+
 const aiosell = {
   invalidateConfigCache,
   pushInventory,
@@ -182,10 +289,12 @@ const aiosell = {
   pushInventoryRestrictions,
   pushRateRestrictions,
   markNoShow,
+  pushChannelMultiplier,
   fetchPropertyDetails,
   fetchInventory,
   fetchRates,
   fetchReservations,
+  sendMessageReply,
 };
 
 export default aiosell;

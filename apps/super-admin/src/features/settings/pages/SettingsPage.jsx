@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Save, Bell, CreditCard, User, Zap } from "lucide-react";
 import {
   Header,
@@ -7,7 +7,12 @@ import {
   TwoFactorSecurityCard,
   ChangePasswordCard,
 } from "@hotelos/ui/components";
-import { currentAdmin } from "../../../data/mockData.js";
+import {
+  authApi,
+  getStoredUser,
+  storeAuth,
+  getStoredToken,
+} from "@hotelos/api";
 import {
   useGatewayMutations,
   useGatewaySettings,
@@ -73,12 +78,37 @@ function Toggle({ checked, onChange, label, description }) {
 }
 
 export default function SettingsPage() {
-  const [name, setName] = useState(currentAdmin.name);
-  const [email, setEmail] = useState(currentAdmin.email);
+  const storedUser = getStoredUser() || {};
+  const [name, setName] = useState(storedUser.name || "Super Admin");
+  const [email, setEmail] = useState(storedUser.email || "");
   const [notifyExpiry, setNotifyExpiry] = useState(true);
   const [notifyRequests, setNotifyRequests] = useState(true);
   const [notifyTransactions, setNotifyTransactions] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    authApi
+      .getMe()
+      .then((me) => {
+        if (!active || !me) return;
+        if (me.name) setName(me.name);
+        if (me.email) setEmail(me.email);
+        const prefs = me.notificationPreferences || {};
+        if (typeof prefs.notifyExpiry === "boolean")
+          setNotifyExpiry(prefs.notifyExpiry);
+        if (typeof prefs.notifyRequests === "boolean")
+          setNotifyRequests(prefs.notifyRequests);
+        if (typeof prefs.notifyTransactions === "boolean")
+          setNotifyTransactions(prefs.notifyTransactions);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const { settings = {} } = useGatewaySettings();
   const { saveSettings, testConnection } = useGatewayMutations();
   // Only user edits live in state; server values are derived so a refetch can
@@ -158,11 +188,36 @@ export default function SettingsPage() {
     }
   }
 
-  function handleSave(e) {
+  async function handleSave(e) {
     e.preventDefault();
-    // TODO: wire to PATCH /api/admin/profile once backend is connected
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2200);
+    setProfileSaving(true);
+    setProfileError("");
+    try {
+      const updated = await authApi.updateProfile({
+        name,
+        email,
+        notificationPreferences: {
+          notifyExpiry,
+          notifyRequests,
+          notifyTransactions,
+        },
+      });
+      const current = getStoredUser();
+      const token = getStoredToken();
+      if (current && token) {
+        storeAuth(token, {
+          ...current,
+          name: updated.name,
+          email: updated.email,
+        });
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2200);
+    } catch (err) {
+      setProfileError(err?.message || "Failed to save profile settings.");
+    } finally {
+      setProfileSaving(false);
+    }
   }
 
   return (
@@ -222,12 +277,17 @@ export default function SettingsPage() {
           </SectionCard>
 
           <div className="flex items-center gap-3">
-            <Button type="submit" icon={Save}>
-              Save changes
+            <Button type="submit" icon={Save} disabled={profileSaving}>
+              {profileSaving ? "Saving…" : "Save changes"}
             </Button>
             {saved && (
               <span className="text-primary-600 text-sm font-medium">
                 Saved.
+              </span>
+            )}
+            {profileError && (
+              <span className="text-sm font-medium text-rose-600">
+                {profileError}
               </span>
             )}
           </div>

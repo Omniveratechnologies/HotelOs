@@ -118,3 +118,18 @@ export const cancelInvitation = async (inviteId) => {
   });
   return result.data || result;
 };
+
+/**
+ * Resends a pending or expired invitation email.
+ * @param {{ inviteId?: string, hotelId?: string }} params
+ * @returns {Promise<object>}
+ */
+export const resendInvitation = async ({ inviteId, hotelId } = {}) => {
+  const url = inviteId
+    ? `/api/v1/invites/${inviteId}/resend`
+    : "/api/v1/invites/resend";
+  const result = await api.post(url, hotelId ? { hotelId } : {}, {
+    auth: true,
+  });
+  return result.data || result;
+};

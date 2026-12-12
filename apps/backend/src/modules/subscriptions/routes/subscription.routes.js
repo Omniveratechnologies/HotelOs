@@ -64,6 +64,12 @@ router.get(
   authorize(ROLES.SUB_ADMIN, ROLES.SUPER_ADMIN),
   ctrl.downloadInvoicePdf,
 );
+router.delete(
+  "/me/queued-downgrade",
+  authenticate,
+  authorize(ROLES.SUB_ADMIN),
+  ctrl.cancelQueuedDowngrade,
+);
 
 // Super-Admin management routes
 router.use(authenticate, authorize(ROLES.SUPER_ADMIN));

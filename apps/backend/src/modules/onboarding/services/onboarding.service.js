@@ -114,10 +114,27 @@ async function resolvePropertyPlans(plans) {
 export async function buildOnboardingQuote(body) {
   const perProperty = [];
   const allLineItems = [];
-  let subtotal = 0;
-  let discountAmount = 0;
-  let gstAmount = 0;
+  let cartSubtotal = 0;
+  let cartDiscount = 0;
+  let cartGst = 0;
 
+  // Enforce maxProperties against the owner's existing subscription.
+  const existingSub = await HotelSubscription.findOne({
+    hotelId: body.hotelId,
+    status: { $in: ["ACTIVE", "TRIAL", "GRACE"] },
+  }).lean();
+  const maxProperties = existingSub?.maxProperties ?? 1;
+  if (body.properties.length > maxProperties) {
+    throw httpError(
+      `This plan allows up to ${maxProperties} property/ies. You selected ${body.properties.length}.`,
+      400,
+      "MAX_PROPERTIES_EXCEEDED",
+    );
+  }
+
+  // Calculate each property's quote WITHOUT the offer code — the discount
+  // must be applied once across the total cart, not per property (a flat
+  // cart-level promo must not multiply across properties).
   for (const [index, property] of body.properties.entries()) {
     const resolved = await resolvePropertyPlans(property.plans);
     const quote = await calculateSubscriptionQuote({
@@ -125,7 +142,7 @@ export async function buildOnboardingQuote(body) {
       posPlanCode: resolved.posPlanCode,
       posOutletCount: resolved.posOutletCount,
       billingCycle: body.billingCycle,
-      offerCode: body.offerCode || null,
+      hotelId: body.hotelId,
     });
     perProperty.push({
       index,
@@ -139,40 +156,102 @@ export async function buildOnboardingQuote(body) {
       discountAmount: quote.discountAmount,
       gstAmount: quote.gstAmount,
       totalAmount: quote.totalAmount,
-      offerCode: quote.offerCode,
+      offerCode: null,
     });
     allLineItems.push(...quote.lineItems);
-    subtotal += quote.subtotal;
-    discountAmount += quote.discountAmount;
-    gstAmount += quote.gstAmount;
+    cartSubtotal += quote.subtotal;
+    cartDiscount += quote.discountAmount;
+    cartGst += quote.gstAmount;
   }
 
-  if (subtotal <= 0) {
+  if (cartSubtotal <= 0) {
     throw httpError("The selected plans produced an empty quote");
   }
 
+  // Apply a flat/cart-level offer code ONCE against the total cart subtotal.
+  let appliedOfferCode = null;
+  if (body.offerCode) {
+    const now = new Date();
+    const offer = await SubscriptionOffer.findOne({
+      code: String(body.offerCode).trim().toUpperCase(),
+      isActive: true,
+    }).lean();
+    if (!offer) {
+      throw httpError("Invalid or inactive promo/offer code", 400);
+    }
+    if (offer.validFrom && new Date(offer.validFrom) > now) {
+      throw httpError("This offer is not active yet", 400);
+    }
+    if (offer.validUntil && new Date(offer.validUntil) < now) {
+      throw httpError("This offer has expired", 400);
+    }
+    if (
+      offer.maxRedemptions !== null &&
+      offer.usedCount >= offer.maxRedemptions
+    ) {
+      throw httpError("Offer redemption limit reached", 400);
+    }
+    if (
+      Array.isArray(offer.applicablePlanCodes) &&
+      offer.applicablePlanCodes.length > 0
+    ) {
+      const selectedCodes = perProperty
+        .flatMap((p) => [p.pmsPlanCode, p.posPlanCode])
+        .filter(Boolean);
+      const matches = selectedCodes.some((c) =>
+        offer.applicablePlanCodes.includes(c),
+      );
+      if (!matches) {
+        throw httpError("Offer is not applicable to the selected plan", 400);
+      }
+    }
+    if (offer.discountType === "PERCENT") {
+      cartDiscount = Number(
+        ((cartSubtotal * Number(offer.discountValue)) / 100).toFixed(2),
+      );
+    } else {
+      cartDiscount = Math.min(cartSubtotal, Number(offer.discountValue));
+    }
+    appliedOfferCode = offer.code;
+  }
+
+  // Use the hotel's configured tax percent for the cart-level summary.
+  let cartGstPercent = 18;
+  if (body.hotelId) {
+    const Hotel = (await import("#/modules/hotels/models/Hotel.js")).default;
+    const hotel = await Hotel.findById(body.hotelId)
+      .select("taxPercent")
+      .lean();
+    if (hotel && Number.isFinite(Number(hotel.taxPercent))) {
+      cartGstPercent = Number(hotel.taxPercent);
+    }
+  }
+
   const totalAmount = Number(
-    (subtotal - discountAmount + gstAmount).toFixed(2),
+    (cartSubtotal - cartDiscount + cartGst).toFixed(2),
   );
   return {
     lineItems: allLineItems,
-    subtotal: Number(subtotal.toFixed(2)),
-    discountAmount: Number(discountAmount.toFixed(2)),
-    gstPercent: 18,
-    gstAmount: Number(gstAmount.toFixed(2)),
+    subtotal: Number(cartSubtotal.toFixed(2)),
+    discountAmount: Number(cartDiscount.toFixed(2)),
+    gstPercent: cartGstPercent,
+    gstAmount: Number(cartGst.toFixed(2)),
     totalAmount,
+    offerCode: appliedOfferCode,
     perProperty,
   };
 }
 
-async function ensureIdentityAvailable(owner) {
+async function ensureIdentityAvailable(owner, excludeUserId = null) {
   const email = owner.email.trim().toLowerCase();
   const username = owner.username.trim().toLowerCase();
-  const existing = await User.findOne({
+  const filter = {
     $or: [{ email }, { username }],
-  })
-    .select("_id")
-    .lean();
+  };
+  if (excludeUserId) {
+    filter._id = { $ne: excludeUserId };
+  }
+  const existing = await User.findOne(filter).select("_id").lean();
   if (existing) {
     throw httpError(
       "An account with this email or username already exists. Please sign in or use different details.",
@@ -320,10 +399,11 @@ export async function retryOnboardingCheckout(token) {
       ONBOARDING_STATUS.FAILED,
       ONBOARDING_STATUS.CANCELLED,
       ONBOARDING_STATUS.EXPIRED,
+      ONBOARDING_STATUS.PENDING,
     ].includes(checkout.status)
   ) {
     throw httpError(
-      "Only a failed, cancelled or expired checkout can be retried",
+      "Only a failed, cancelled, expired or pending checkout can be retried",
       409,
     );
   }

@@ -6,7 +6,7 @@ import {
   queryKeys,
 } from "@hotelos/query";
 import { roomsApi, reservationsApi } from "@hotelos/api";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { Modal } from "./Modal.jsx";
 import { Button } from "./Button.jsx";
 import { Input } from "./Input.jsx";

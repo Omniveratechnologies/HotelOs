@@ -243,7 +243,7 @@ export default function AiosellRatesMatrix() {
           </div>
           <button
             type="button"
-            onClick={loadData}
+            onClick={() => refetch()}
             className="rounded-lg bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-200"
           >
             Retry

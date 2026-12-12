@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 import User from "#/modules/users/models/User.js";
 import Booking from "#/modules/bookings/models/Booking.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
@@ -5,6 +7,7 @@ import {
   generateToken,
   generateAccountSelectionToken,
   verifyAccountSelectionToken,
+  generateTwoFactorChallengeToken,
 } from "#/shared/utils/jwt.js";
 import { generateInviteToken } from "#/shared/utils/invitation.js";
 import {
@@ -21,6 +24,11 @@ import logger from "#/utils/logger.js";
 import { getHotelEntitlements } from "#/modules/subscriptions/services/entitlement.service.js";
 import { compare } from "bcryptjs";
 
+// Reset links carry a high-entropy token; store only its digest so a DB read
+// cannot be replayed directly as a valid reset link.
+const hashResetToken = (token) =>
+  crypto.createHash("sha256").update(String(token)).digest("hex");
+
 /**
  * Find user by username with timing attack protection
  * Always performs the same operations regardless of user existence
@@ -33,7 +41,11 @@ async function findUserForLogin(username) {
 
   // If user not found, still do a dummy bcrypt comparison to normalize timing
   if (!user) {
-    await compare("dummy-password", "$2a$12$dummyhashdummyhashdummyhashdummy");
+    // Precomputed cost-12 hash of "dummy-password" (valid bcrypt string).
+    await compare(
+      "dummy-password",
+      "$2b$12$zTZhoOhLFHaoVT7Q.AUXpezQ9unja08NkdbFsq5/oXuQsIu3APRC2",
+    );
     return null;
   }
 
@@ -279,6 +291,9 @@ export const login = async (req, res) => {
         message: "Password verified. 2FA required.",
         requires2FA: true,
         data: {
+          // Signed, short-lived proof of password verification. The client
+          // must send this back; a raw userId alone is not enough.
+          challengeToken: generateTwoFactorChallengeToken(user._id),
           userId: user._id,
           username: user.username,
           role: user.role,
@@ -638,7 +653,7 @@ export const forgotPassword = async (req, res) => {
       }
 
       const resetToken = generateInviteToken();
-      user.resetPasswordToken = resetToken;
+      user.resetPasswordToken = hashResetToken(resetToken);
       user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
       await user.save();
 
@@ -706,7 +721,7 @@ export const forgotPassword = async (req, res) => {
       // Exactly 1 account in this portal
       const singleUser = users[0];
       const resetToken = generateInviteToken();
-      singleUser.resetPasswordToken = resetToken;
+      singleUser.resetPasswordToken = hashResetToken(resetToken);
       singleUser.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
       await singleUser.save();
 
@@ -871,7 +886,7 @@ export const selectResetPasswordAccount = async (req, res) => {
     }
 
     const resetToken = generateInviteToken();
-    user.resetPasswordToken = resetToken;
+    user.resetPasswordToken = hashResetToken(resetToken);
     user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
     await user.save();
 
@@ -917,7 +932,7 @@ export const resetPassword = async (req, res) => {
     const { token, password } = req.validated.body;
 
     const user = await User.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashResetToken(token),
       resetPasswordExpires: { $gt: new Date() },
     }).select(
       "+password +resetPasswordToken +resetPasswordExpires +passwordHistory",
@@ -1071,5 +1086,93 @@ export const changePassword = async (req, res) => {
       success: false,
       message: "Failed to change password",
     });
+  }
+};
+
+export const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select(
+      "name username email phone role hotelId notificationPreferences",
+    );
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        id: user._id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        phone: user.phone || "",
+        role: user.role,
+        hotelId: user.hotelId,
+        notificationPreferences: user.notificationPreferences || {},
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Get current profile error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to load profile" });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const updates = {};
+    const body = req.validated.body;
+    if (body.name !== undefined) updates.name = body.name;
+    if (body.email !== undefined) {
+      const email = body.email.toLowerCase();
+      const existing = await User.findOne({ email, _id: { $ne: req.user._id } })
+        .select("_id")
+        .lean();
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: "That email address is already in use",
+        });
+      }
+      updates.email = email;
+    }
+    if (body.phone !== undefined) updates.phone = body.phone;
+    if (body.notificationPreferences !== undefined) {
+      updates.notificationPreferences = body.notificationPreferences;
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updates },
+      { new: true },
+    ).select("name username email phone role hotelId notificationPreferences");
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: {
+        id: user._id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        phone: user.phone || "",
+        role: user.role,
+        hotelId: user.hotelId,
+        notificationPreferences: user.notificationPreferences || {},
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Update profile error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update profile" });
   }
 };

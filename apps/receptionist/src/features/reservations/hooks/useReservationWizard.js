@@ -335,14 +335,21 @@ export function useReservationWizard({
   };
 
   const onSelectExistingGuest = (g) => {
+    // Strip a leading phone prefix from the stored number so the prefix is
+    // only ever added once at submit time, avoiding "+91+91..." duplication.
+    let rawPhone = (g.phone || "").trim();
+    const prefix = g.phonePrefix || "+91";
+    if (rawPhone.startsWith(prefix)) {
+      rawPhone = rawPhone.slice(prefix.length);
+    }
     setForm((f) => ({
       ...f,
       guestMode: "existing",
       guestQuery: g.name || "",
       guest: {
         name: g.name || "",
-        phone: g.phone || "",
-        phonePrefix: g.phonePrefix || "+91",
+        phone: rawPhone,
+        phonePrefix: prefix,
         email: g.email || "",
         nationality: g.nationality || "Indian",
         idType: g.idType || "Aadhaar",

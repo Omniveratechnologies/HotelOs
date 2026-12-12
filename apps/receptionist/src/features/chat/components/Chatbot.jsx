@@ -8,30 +8,6 @@ const quickReplies = [
   "Which rooms are available?",
 ];
 
-function buildContext(hotelName, rooms, guests, serviceRequests, foodOrders) {
-  const occupied = rooms.filter((r) => r.status === "occupied");
-  const available = rooms.filter((r) => r.status === "available");
-  const reserved = rooms.filter((r) => r.status === "reserved");
-  const pending = serviceRequests.filter((r) => r.status === "requested");
-  const activeOrders = foodOrders.filter((o) => o.status !== "served");
-  const checkedIn = guests.filter((g) => g.status === "checked-in");
-  const upcoming = guests.filter((g) => g.status === "reserved");
-
-  return `You are HotelOS AI Assistant for ${hotelName || "this hotel"}. Be concise, helpful, and professional.
-
-Current hotel data:
-- Total rooms: ${rooms.length}
-- Occupied: ${occupied.length} (${occupied.map((r) => `Room ${r.roomNumber} - ${r.guest || "TBD"}`).join(", ")})
-- Available: ${available.length} (${available.map((r) => `Room ${r.roomNumber}`).join(", ")})
-- Reserved: ${reserved.length} (${reserved.map((r) => `Room ${r.roomNumber} - ${r.guest || "TBD"}`).join(", ")})
-- Guests checked in: ${checkedIn.length} (${checkedIn.map((g) => `${g.name} in room ${g.room}`).join(", ")})
-- Upcoming reservations: ${upcoming.length} (${upcoming.map((g) => `${g.name} in room ${g.room}`).join(", ")})
-- Pending service requests: ${pending.length} (${pending.map((r) => `Room ${r.room}: ${r.type}`).join(", ")})
-- Active food orders: ${activeOrders.length} (${activeOrders.map((o) => `Room ${o.room}: ${o.items} [${o.status}]`).join(", ")})
-
-Answer questions about hotel status, suggest actions, and help the receptionist. Keep answers brief.`;
-}
-
 export default function Chatbot({
   isOpen,
   setIsOpen,
@@ -58,55 +34,82 @@ export default function Chatbot({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `messages` intentionally triggers auto-scroll but is not read inside the effect body
   }, [messages]);
 
+  const buildLocalReply = (prompt) => {
+    const q = prompt.toLowerCase();
+    const totalRooms = rooms.length;
+    const occupied = rooms.filter((r) => r.status === "occupied").length;
+    const available = rooms.filter((r) => r.status === "available").length;
+    const cleaning = rooms.filter((r) => r.status === "cleaning").length;
+    const pendingReqs = serviceRequests.filter(
+      (r) =>
+        !["COMPLETED", "CANCELLED"].includes(
+          String(r.status || "").toUpperCase(),
+        ),
+    );
+    const pendingOrders = foodOrders.filter(
+      (o) =>
+        !["DELIVERED", "CANCELLED"].includes(
+          String(o.status || "").toUpperCase(),
+        ),
+    );
+
+    if (q.includes("room") || q.includes("occupan") || q.includes("availab")) {
+      const availList = rooms
+        .filter((r) => r.status === "available")
+        .slice(0, 8)
+        .map(
+          (r) =>
+            `Room ${r.roomNumber || r.number || r.room || "N/A"} (${r.type})`,
+        )
+        .join(", ");
+      return `${hotelName || "Hotel"} status: ${occupied}/${totalRooms} occupied, ${available} available, ${cleaning} cleaning.${availList ? ` Ready rooms: ${availList}.` : ""}`;
+    }
+    if (
+      q.includes("request") ||
+      q.includes("housekeep") ||
+      q.includes("service")
+    ) {
+      if (!pendingReqs.length)
+        return "There are no pending service requests right now.";
+      return `${pendingReqs.length} open request(s): ${pendingReqs
+        .slice(0, 5)
+        .map(
+          (r) =>
+            `${r.type} (Room ${r.roomNumber || r.number || r.room || "N/A"}: ${r.status})`,
+        )
+        .join("; ")}.`;
+    }
+    if (q.includes("food") || q.includes("order") || q.includes("kitchen")) {
+      if (!pendingOrders.length)
+        return "There are no active food orders right now.";
+      return `${pendingOrders.length} active food order(s): ${pendingOrders
+        .slice(0, 5)
+        .map(
+          (o) =>
+            `Room ${o.roomNumber || o.number || o.room || "Table"} (${o.status})`,
+        )
+        .join("; ")}.`;
+    }
+    if (q.includes("guest") || q.includes("check")) {
+      return `Currently ${guests.length} registered guest profile(s) and ${occupied} occupied room(s) at ${hotelName || "the property"}.`;
+    }
+    return `${hotelName || "Hotel"} live summary: ${occupied}/${totalRooms} rooms occupied (${available} available, ${cleaning} cleaning), ${pendingReqs.length} pending service request(s), and ${pendingOrders.length} active food order(s). Ask about rooms, guests, service requests, or food orders.`;
+  };
+
   const send = async (text) => {
     const msg = text || input.trim();
     if (!msg || loading) return;
     setInput("");
 
     const userMsg = { id: crypto.randomUUID(), role: "user", content: msg };
-    const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
+    setMessages((prev) => [...prev, userMsg]);
     setLoading(true);
 
     try {
-      const systemContext = buildContext(
-        hotelName,
-        rooms,
-        guests,
-        serviceRequests,
-        foodOrders,
-      );
-      const apiMessages = newMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
-
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-6",
-          max_tokens: 1000,
-          system: systemContext,
-          messages: apiMessages,
-        }),
-      });
-
-      const data = await response.json();
-      const reply =
-        data.content?.[0]?.text || "Sorry, I could not get a response.";
+      const reply = buildLocalReply(msg);
       setMessages((prev) => [
         ...prev,
         { id: crypto.randomUUID(), role: "assistant", content: reply },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: "Sorry, I'm having trouble connecting. Please try again.",
-        },
       ]);
     } finally {
       setLoading(false);

@@ -62,15 +62,19 @@ export async function processCheckInReminderJob(job) {
   const { token, tokenHash } = createSessionToken();
 
   if (session) {
-    // If guest already submitted or completed check-in, do not send reminder
-    if (["submitted", "approved", "completed"].includes(session.status)) {
+    // Never re-send or rotate a link that was already delivered, and never
+    // re-open a submitted/approved check-in.
+    if (
+      ["link-sent", "submitted", "approved", "completed"].includes(
+        session.status,
+      )
+    ) {
       logger.info(
         { bookingId, sessionStatus: session.status },
-        "Session already submitted or approved, skipping",
+        "Session already has a delivered link or was submitted, skipping",
       );
-      return { skipped: true, reason: "session_already_submitted" };
+      return { skipped: true, reason: `session_${session.status}` };
     }
-    // Update existing session with fresh tokenHash and status
     session.tokenHash = tokenHash;
     session.status = "link-sent";
     session.sentAt = new Date();
@@ -102,6 +106,7 @@ export async function processCheckInReminderJob(job) {
     body: `Your room at ${hotelName} is getting ready.${timeNote} Complete your digital check-in now to skip the front desk line and enjoy instant room access.`,
     actionUrl: checkInUrl,
     actionLabel: "Start Self Check-In",
+    strict: true, // SMTP failures propagate so BullMQ retries the job
   });
 
   session.auditTrail.push({

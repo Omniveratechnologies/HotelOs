@@ -1,7 +1,7 @@
 # HotelOS Operations Runbook
 
-**Version:** 1.0  
-**Last Updated:** 2024  
+**Version:** 1.1  
+**Last Updated:** 2026-12-12  
 **Maintainer:** DevOps Team
 
 ---
@@ -80,32 +80,84 @@
 
 ### Environment Variables
 
+Templates live at `apps/backend/.env.production.example` and `apps/<app>/.env.production.example`. Copy each to `.env.production`, replace every `<BASE_DOMAIN>` placeholder with your chosen root domain (e.g. `hotelos.omniveratechnologies.com` or a standalone `hotelos.com`), and keep the real files out of git. **SMTP is operator-supplied and intentionally not included in the production validator.**
+
 ```bash
-# Required
+# Required core
 MONGODB_URI=mongodb://localhost:27017/hotelos
 JWT_SECRET=<32+ char secret>
 REDIS_URL=redis://localhost:6379
 
-# Frontend URLs (comma-separated for CORS)
-SUPER_ADMIN_FRONTEND_URL=https://admin.hotelos.com
-SUB_ADMIN_FRONTEND_URL=https://subadmin.hotelos.com
-RECEPTIONIST_FRONTEND_URL=https://reception.hotelos.com
-KITCHEN_FRONTEND_URL=https://kitchen.hotelos.com
-GUEST_FRONTEND_URL=https://guest.hotelos.com
-SELF_CHECKIN_FRONTEND_URL=https://checkin.hotelos.com
-TABLE_ORDER_FRONTEND_URL=https://order.hotelos.com
+# Dedicated PII encryption key — must differ from JWT_SECRET, set ONCE only.
+# Generate with: openssl rand -base64 48
+# Rotating it later makes existing encrypted PII unreadable (only JWT_SECRET
+# remains as a legacy decryption fallback).
+ENCRYPTION_MASTER_KEY=<separate 32+ char secret>
 
-# Required for Cashfree subscription billing (required in production)
+# Public API origin used to build webhook and staff-photo capability URLs.
+# Must be HTTPS and never localhost in production (no trailing slash).
+PUBLIC_API_URL=https://api.<BASE_DOMAIN>
+
+# Explicit Socket.IO browser-origin allowlist (comma-separated). Never '*' in
+# production. Kiosk/Expo clients have no Origin header and use socketAuth.
+SOCKET_CORS_ORIGINS=https://<BASE_DOMAIN>,https://superadmin.<BASE_DOMAIN>,https://subadmin.<BASE_DOMAIN>,https://receptionist.<BASE_DOMAIN>,https://kitchen.<BASE_DOMAIN>,https://guest.<BASE_DOMAIN>,https://checkin.<BASE_DOMAIN>,https://order.<BASE_DOMAIN>
+
+# Frontend origins (CORS, auth redirects, check-in links, table QR URLs)
+MARKETING_FRONTEND_URL=https://<BASE_DOMAIN>
+SUPER_ADMIN_FRONTEND_URL=https://superadmin.<BASE_DOMAIN>
+SUB_ADMIN_FRONTEND_URL=https://subadmin.<BASE_DOMAIN>
+RECEPTIONIST_FRONTEND_URL=https://receptionist.<BASE_DOMAIN>
+KITCHEN_FRONTEND_URL=https://kitchen.<BASE_DOMAIN>
+GUEST_FRONTEND_URL=https://guest.<BASE_DOMAIN>
+SELF_CHECKIN_FRONTEND_URL=https://checkin.<BASE_DOMAIN>
+TABLE_ORDER_FRONTEND_URL=https://order.<BASE_DOMAIN>
+
+# Cloudflare R2 — two buckets (guest IDs/docs are private and presigned only;
+# marketing videos use the public bucket/base URL)
+R2_ACCOUNT_ID=...
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_BUCKET_NAME=<private-bucket>
+R2_PUBLIC_BUCKET_NAME=<public-bucket>
+R2_PUBLIC_BASE_URL=https://pub-xxxx.r2.dev
+R2_URL_TTL_SECONDS=900
+
+# Cashfree PG. Use sandbox TEST* keys for development; live keys in production
+# (CASHFREE_ENV=production, sandbox TEST* keys are rejected by the validator).
 CASHFREE_APP_ID=...
 CASHFREE_SECRET_KEY=...
-CASHFREE_ENV=production
+CASHFREE_ENV=sandbox          # production for live
 CASHFREE_API_VERSION=2026-01-01
 CASHFREE_WEBHOOK_SECRET=<same secret configured on the Cashfree webhook>
+# Register: https://api.<BASE_DOMAIN>/api/v1/subscriptions/webhook
+#          https://api.<BASE_DOMAIN>/api/v1/orders/webhook
+
+# SMTP (operator-supplied, excluded from the validator)
 EMAIL_HOST=smtp.example.com
 EMAIL_PORT=587
 EMAIL_USER=...
 EMAIL_PASSWORD=...
 ```
+
+### Production Environment Preflight
+
+A fail-fast validator blocks startup and deploys when a required value is missing, still a placeholder, or points at localhost. It runs automatically:
+
+- at backend startup when `NODE_ENV=production` (before any DB/Socket connection), and
+- in `scripts/deploy/deploy.js production` before any frontend is built.
+
+Run it manually before deploying:
+
+```bash
+# Validate the exact production env file
+node scripts/validate-production-env.js --env-file=apps/backend/.env.production
+
+# Or validate currently exported env vars; omit --skip-frontend to also check
+# every apps/*/.env.production build env file
+node scripts/validate-production-env.js
+```
+
+`deploy.js` also accepts `--env-file=<path>` for the same purpose. The validator checks the 8 `*_FRONTEND_URL` values, `PUBLIC_API_URL`, `SOCKET_CORS_ORIGINS`, `ENCRYPTION_MASTER_KEY` (present, ≥32 chars, different from `JWT_SECRET`), Cashfree (live env + live keys), both R2 buckets, and every app's build-time API URL. It rejects `localhost`, wildcards, `<PLACEHOLDER>` markers and `TEST*` Cashfree keys.
 
 ### Standard Deployment (Manual)
 
@@ -189,6 +241,53 @@ jobs:
             sleep 10
             curl -f http://localhost:5001/api/v1/health || exit 1
           "
+```
+
+### Deploy & Rollback Scripts
+
+HotelOS includes Node.js deploy and rollback scripts under `scripts/`:
+
+#### Deploy
+
+```bash
+# Deploy to staging (default)
+node scripts/deploy/deploy.js staging
+
+# Deploy to production
+node scripts/deploy/deploy.js production
+```
+
+The deploy script:
+
+1. Verifies the working tree is clean
+2. Runs `pnpm lint`, `pnpm typecheck`, `pnpm test`
+3. Builds all frontend apps
+4. Creates a git release tag
+5. Outputs push and deployment instructions
+
+#### Rollback
+
+```bash
+# Rollback to a previous tag
+node scripts/rollback/rollback.js production release/production/1.0.0-2026-12-01
+```
+
+The rollback script:
+
+1. Verifies the working tree is clean
+2. Checks out the specified tag
+3. Reinstalls dependencies with `--frozen-lockfile`
+4. Rebuilds all frontend apps
+5. Outputs restart and verification instructions
+
+After either script completes, restart the backend and verify health:
+
+```bash
+pm2 restart backend
+# OR
+docker-compose restart backend
+
+curl -f https://api.hotelos.com/api/v1/health
 ```
 
 ---

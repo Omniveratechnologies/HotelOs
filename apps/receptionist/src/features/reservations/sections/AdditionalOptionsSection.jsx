@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Gift, PlusCircle, StickyNote, Trash2, Plus } from "lucide-react";
 import { SectionCard, InlineBanner } from "@hotelos/ui/components";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 const rowClass =
   "flex h-16 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4";

@@ -1,3 +1,4 @@
+import { redisConnection } from "#/config/redis.js";
 import Room from "#/modules/rooms/models/Room.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
 import User from "#/modules/users/models/User.js";
@@ -47,29 +48,78 @@ async function generateGuestUsername(hotelCode) {
   return username;
 }
 
-async function findAvailableRoom(
+async function findAvailableRoomsForBooking(
   hotelId,
   roomCode,
   checkIn,
   checkOut,
+  count = 1,
   excludedBookingId = null,
 ) {
   const rooms = await Room.find({ hotelId, roomCode }).sort({ roomNumber: 1 });
-  if (rooms.length === 0) return null;
+  if (rooms.length === 0) return [];
 
   const conflicts = await Booking.find({
     hotelId,
     roomId: { $in: rooms.map((room) => room._id) },
     status: { $in: ACTIVE_STAY_STATUSES },
-    // A checkout date is available for the next guest's check-in, so these
-    // bounds must be exclusive rather than inclusive.
     checkIn: { $lt: checkOut },
     checkOut: { $gt: checkIn },
     ...(excludedBookingId ? { _id: { $ne: excludedBookingId } } : {}),
   }).distinct("roomId");
 
   const occupiedRoomIds = new Set(conflicts.map(String));
-  return rooms.find((room) => !occupiedRoomIds.has(String(room._id))) || null;
+  return rooms
+    .filter((room) => !occupiedRoomIds.has(String(room._id)))
+    .slice(0, count);
+}
+
+async function resolveOrCreateOtaGuest(hotel, guest, bookingId) {
+  if (!guest?.firstName && !guest?.lastName && !guest?.email && !guest?.phone) {
+    return null;
+  }
+
+  const name =
+    [guest.firstName, guest.lastName].filter(Boolean).join(" ") || "OTA Guest";
+  const normalizedEmail = guest.email ? guest.email.trim().toLowerCase() : null;
+  const address = [
+    guest.address?.line1,
+    guest.address?.city,
+    guest.address?.state,
+    guest.address?.country,
+    guest.address?.zipCode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  if (normalizedEmail) {
+    const existing = await User.findOne({
+      hotelId: hotel._id,
+      email: normalizedEmail,
+      role: "GUEST",
+      isDeleted: { $ne: true },
+    });
+    if (existing) {
+      existing.name = name || existing.name;
+      if (guest.phone) existing.phone = guest.phone;
+      if (address) existing.address = address;
+      await existing.save();
+      return existing;
+    }
+  }
+
+  return User.create({
+    name,
+    username: await generateGuestUsername(hotel.hotelCode),
+    email: normalizedEmail || `${bookingId}@ota.placeholder`.toLowerCase(),
+    password: generateTemporaryPassword(),
+    role: "GUEST",
+    hotelId: hotel._id,
+    phone: guest.phone || "",
+    address,
+    isActive: true,
+    mustChangePassword: false,
+  });
 }
 
 function parseReservationDates(checkin, checkout) {
@@ -132,36 +182,6 @@ async function freeRoom(roomId) {
   });
 }
 
-// Create a guest user when the OTA shared guest data; otherwise return null.
-async function createOtaGuest(hotel, guest, bookingId) {
-  if (!guest?.firstName && !guest?.email) return null;
-
-  const name =
-    [guest.firstName, guest.lastName].filter(Boolean).join(" ") || "OTA Guest";
-  const email = (guest.email || `${bookingId}@ota.placeholder`).toLowerCase();
-  const address = [
-    guest.address?.line1,
-    guest.address?.city,
-    guest.address?.state,
-    guest.address?.country,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return User.create({
-    name,
-    username: await generateGuestUsername(hotel.hotelCode),
-    email,
-    password: generateTemporaryPassword(),
-    role: "GUEST",
-    hotelId: hotel._id,
-    phone: guest.phone || "",
-    address,
-    isActive: true,
-    mustChangePassword: false,
-  });
-}
-
 function emitQuietly(hotelId, event, payload) {
   try {
     emitToHotel(hotelId, event, payload);
@@ -205,11 +225,10 @@ async function handleBooking(payload) {
     return { success: true, message: "Reservation Updated Successfully" };
   }
 
-  if (!Array.isArray(rooms) || rooms.length !== 1) {
+  if (!Array.isArray(rooms) || rooms.length === 0) {
     return {
       success: false,
-      message:
-        "Exactly one room is required; multi-room OTA bookings are not supported yet",
+      message: "At least one room entry is required",
     };
   }
 
@@ -221,34 +240,73 @@ async function handleBooking(payload) {
     };
   }
 
-  const roomData = rooms[0];
-
-  const room = await findAvailableRoom(
-    hotel._id,
-    roomData.roomCode,
-    reservationDates.checkIn,
-    reservationDates.checkOut,
-  );
-  if (!room) {
-    logger.error(
-      { hotelCode, roomCode: roomData.roomCode },
-      "Room not found for Aiosell booking",
+  const assignedRooms = [];
+  const requestedByType = new Map();
+  for (const r of rooms) {
+    const code = String(r.roomCode || "")
+      .trim()
+      .toLowerCase();
+    requestedByType.set(code, (requestedByType.get(code) || 0) + 1);
+  }
+  const availablePoolByType = new Map();
+  for (const [code, count] of requestedByType.entries()) {
+    const found = await findAvailableRoomsForBooking(
+      hotel._id,
+      code,
+      reservationDates.checkIn,
+      reservationDates.checkOut,
+      count,
     );
-    return { success: false, message: "Room type not found" };
+    if (found.length < count) {
+      logger.error(
+        { hotelCode, roomCode: code },
+        "Insufficient rooms available for Aiosell booking",
+      );
+      return { success: false, message: "Room type not found or unavailable" };
+    }
+    availablePoolByType.set(code, found);
+  }
+  for (const r of rooms) {
+    const code = String(r.roomCode || "")
+      .trim()
+      .toLowerCase();
+    const pool = availablePoolByType.get(code);
+    assignedRooms.push({ roomData: r, room: pool.shift() });
   }
 
-  const guestUser = await createOtaGuest(hotel, guest, bookingId);
+  const primaryRoom = assignedRooms[0].room;
+  const primaryRoomData = assignedRooms[0].roomData;
+  const guestUser = await resolveOrCreateOtaGuest(hotel, guest, bookingId);
+  const displayGuestName =
+    guestUser?.name || primaryRoomData.guestName || "OTA Guest";
 
-  const grossAmount = (amount?.amountBeforeTax || 0) + (amount?.tax || 0);
+  const grossAmount =
+    amount?.amountAfterTax ??
+    (amount?.amountBeforeTax || 0) + (amount?.tax || 0);
   const commissionAmount = amount?.commission || 0;
+  const otaPaymentStatus = payload.pah ? "pay-at-hotel" : "prepaid-by-ota";
+
+  const roomAllocations = assignedRooms.map(({ roomData: r, room }, idx) => ({
+    allocationId: `${bookingId}-${idx + 1}`,
+    roomTypeCode: String(r.roomCode || "").toLowerCase(),
+    roomId: room._id,
+    roomNumber: room.roomNumber,
+    nightlyRate:
+      Array.isArray(r.prices) && r.prices.length
+        ? Number(r.prices[0].sellRate || 0)
+        : 0,
+    adults: r.occupancy?.adults ?? 1,
+    children: r.occupancy?.children ?? 0,
+  }));
 
   const booking = await Booking.create({
     reservationNo: await nextReservationNo(hotel._id),
     source: "OTA",
-    guestId: guestUser?._id,
+    guestId: guestUser?._id || null,
     hotelId: hotel._id,
-    roomId: room._id,
-    roomTypeCode: roomData.roomCode || null,
+    roomId: primaryRoom._id,
+    roomTypeCode: String(primaryRoomData.roomCode || "").toLowerCase() || null,
+    roomAllocations,
     checkIn: reservationDates.checkIn,
     checkOut: reservationDates.checkOut,
     status: "confirmed",
@@ -260,16 +318,18 @@ async function handleBooking(payload) {
     commission: commissionAmount,
     currency: amount?.currency || "INR",
     specialRequests: specialRequests || null,
-    paymentStatus: "unpaid",
+    paymentStatus: payload.pah ? "unpaid" : "paid",
     otaInfo: {
       channel: mapOtaChannel(channel),
       otaBookingId: bookingId,
-      confirmationCode: payload.confirmationCode || bookingId,
-      otaRoomName: roomData.roomName || null,
-      commissionPercent: amount?.commissionPercent || null,
+      confirmationCode:
+        payload.cmBookingId || payload.confirmationCode || bookingId,
+      otaRatePlanName: primaryRoomData.rateplanCode || null,
+      otaRoomName: primaryRoomData.roomName || null,
+      commissionPercent: amount?.commissionPercent || 0,
       commissionAmount,
       netAmount: grossAmount - commissionAmount,
-      paymentStatus: "prepaid-by-ota",
+      paymentStatus: otaPaymentStatus,
       cancellationPolicy: payload.cancellationPolicy
         ? {
             freeUntil: payload.cancellationPolicy.freeUntil
@@ -307,12 +367,16 @@ async function handleBooking(payload) {
     ],
   });
 
-  await claimRoom(room._id, {
-    guestName: guestUser?.name || "OTA Guest",
-    checkIn: booking.checkIn,
-    checkOut: booking.checkOut,
-    reserved: true,
-  });
+  await Promise.all(
+    assignedRooms.map(({ room }) =>
+      claimRoom(room._id, {
+        guestName: displayGuestName,
+        checkIn: booking.checkIn,
+        checkOut: booking.checkOut,
+        reserved: true,
+      }),
+    ),
+  );
 
   // Best-effort side effect — must never block/break the webhook response.
   try {
@@ -324,10 +388,10 @@ async function handleBooking(payload) {
   emitQuietly(hotel._id, "booking:created", {
     id: booking._id,
     channel: booking.channel,
-    roomNumber: room.roomNumber,
+    roomNumber: primaryRoom.roomNumber,
     checkIn: booking.checkIn,
     checkOut: booking.checkOut,
-    guestName: guestUser?.name || "OTA Guest",
+    guestName: displayGuestName,
   });
 
   logger.info(
@@ -342,7 +406,19 @@ async function handleBooking(payload) {
 // =====================================================
 
 async function handleModification(payload) {
-  const { hotelCode, bookingId, checkin, checkout, rooms, amount } = payload;
+  const {
+    hotelCode,
+    bookingId,
+    channel,
+    checkin,
+    checkout,
+    rooms,
+    amount,
+    guest,
+    specialRequests,
+    pah,
+    cmBookingId,
+  } = payload;
 
   const hotel = await Hotel.findOne({ aiosellHotelCode: hotelCode });
   if (!hotel) return { success: false, message: "Hotel not found" };
@@ -357,11 +433,10 @@ async function handleModification(payload) {
     return { success: false, message: "Booking not found" };
   }
 
-  if (!Array.isArray(rooms) || rooms.length !== 1) {
+  if (!Array.isArray(rooms) || rooms.length === 0) {
     return {
       success: false,
-      message:
-        "Exactly one room is required; multi-room OTA bookings are not supported yet",
+      message: "At least one room entry is required",
     };
   }
 
@@ -373,35 +448,98 @@ async function handleModification(payload) {
     };
   }
 
-  const room = await findAvailableRoom(
-    hotel._id,
-    rooms[0].roomCode,
-    reservationDates.checkIn,
-    reservationDates.checkOut,
-    booking._id,
-  );
-  if (!room) {
-    return { success: false, message: "Room not available for these dates" };
+  const assignedRooms = [];
+  const requestedByType = new Map();
+  for (const r of rooms) {
+    const code = String(r.roomCode || "")
+      .trim()
+      .toLowerCase();
+    requestedByType.set(code, (requestedByType.get(code) || 0) + 1);
+  }
+  const availablePoolByType = new Map();
+  for (const [code, count] of requestedByType.entries()) {
+    const found = await findAvailableRoomsForBooking(
+      hotel._id,
+      code,
+      reservationDates.checkIn,
+      reservationDates.checkOut,
+      count,
+      booking._id,
+    );
+    if (found.length < count) {
+      return { success: false, message: "Room not available for these dates" };
+    }
+    availablePoolByType.set(code, found);
+  }
+  for (const r of rooms) {
+    const code = String(r.roomCode || "")
+      .trim()
+      .toLowerCase();
+    assignedRooms.push({
+      roomData: r,
+      room: availablePoolByType.get(code).shift(),
+    });
   }
 
-  const previousRoomId = booking.roomId;
+  const previousRoomIds = new Set(
+    [booking.roomId, ...(booking.roomAllocations || []).map((a) => a.roomId)]
+      .filter(Boolean)
+      .map(String),
+  );
+
+  const primaryRoom = assignedRooms[0].room;
+  const primaryRoomData = assignedRooms[0].roomData;
+  const guestUser = await resolveOrCreateOtaGuest(hotel, guest, bookingId);
+  if (guestUser) {
+    booking.guestId = guestUser._id;
+  }
+
   booking.checkIn = reservationDates.checkIn;
   booking.checkOut = reservationDates.checkOut;
-  booking.roomId = room._id;
+  booking.roomId = primaryRoom._id;
+  booking.roomTypeCode =
+    String(primaryRoomData.roomCode || "").toLowerCase() ||
+    booking.roomTypeCode;
+  booking.roomAllocations = assignedRooms.map(({ roomData: r, room }, idx) => ({
+    allocationId: `${bookingId}-${idx + 1}`,
+    roomTypeCode: String(r.roomCode || "").toLowerCase(),
+    roomId: room._id,
+    roomNumber: room.roomNumber,
+    nightlyRate:
+      Array.isArray(r.prices) && r.prices.length
+        ? Number(r.prices[0].sellRate || 0)
+        : 0,
+    adults: r.occupancy?.adults ?? 1,
+    children: r.occupancy?.children ?? 0,
+  }));
+  booking.specialRequests = specialRequests ?? null;
+  if (channel) booking.channel = channel;
+  if (pah !== undefined) {
+    booking.paymentStatus = pah ? "unpaid" : "paid";
+    if (booking.otaInfo) {
+      booking.otaInfo.paymentStatus = pah ? "pay-at-hotel" : "prepaid-by-ota";
+    }
+  }
+  if (booking.otaInfo) {
+    if (channel) booking.otaInfo.channel = mapOtaChannel(channel);
+    if (cmBookingId) booking.otaInfo.confirmationCode = cmBookingId;
+    if (primaryRoomData.rateplanCode) {
+      booking.otaInfo.otaRatePlanName = primaryRoomData.rateplanCode;
+    }
+  }
 
   if (amount) {
-    booking.totalAmountBeforeTax =
-      amount.amountBeforeTax ?? booking.totalAmountBeforeTax;
-    booking.tax = amount.tax ?? booking.tax;
-    booking.commission = amount.commission ?? booking.commission;
+    booking.totalAmountBeforeTax = amount.amountBeforeTax ?? 0;
+    booking.tax = amount.tax ?? 0;
+    booking.commission = amount.commission ?? 0;
+    booking.currency = amount.currency || booking.currency;
 
-    const gross = booking.totalAmountBeforeTax + booking.tax;
+    const gross =
+      amount.amountAfterTax ?? booking.totalAmountBeforeTax + booking.tax;
     if (booking.otaInfo) {
       booking.otaInfo.commissionAmount = booking.commission;
       booking.otaInfo.netAmount = gross - booking.commission;
-      if (amount.commissionPercent != null) {
-        booking.otaInfo.commissionPercent = amount.commissionPercent;
-      }
+      booking.otaInfo.commissionPercent = amount.commissionPercent ?? 0;
     }
     if (booking.pricing) {
       booking.pricing.taxableBase = booking.totalAmountBeforeTax;
@@ -411,34 +549,42 @@ async function handleModification(payload) {
     }
   }
 
-  booking.roomTypeCode = rooms[0].roomCode || booking.roomTypeCode;
   booking.auditTrail.push({
     by: null,
     action: "ota-modified",
-    note: "OTA modification webhook",
+    note: "OTA modification webhook (full state replace)",
   });
 
   await booking.save();
 
-  const guestUser = booking.guestId
-    ? await User.findById(booking.guestId)
-    : null;
+  const resolvedGuest =
+    guestUser ||
+    (booking.guestId ? await User.findById(booking.guestId) : null);
+  const displayGuestName =
+    resolvedGuest?.name || primaryRoomData.guestName || "OTA Guest";
 
-  await claimRoom(booking.roomId, {
-    guestName: guestUser?.name || "OTA Guest",
-    checkIn: booking.checkIn,
-    checkOut: booking.checkOut,
-    reserved: booking.status !== "checked-in",
-  });
+  const newRoomIds = new Set(assignedRooms.map(({ room }) => String(room._id)));
+  await Promise.all(
+    assignedRooms.map(({ room }) =>
+      claimRoom(room._id, {
+        guestName: displayGuestName,
+        checkIn: booking.checkIn,
+        checkOut: booking.checkOut,
+        reserved: booking.status !== "checked-in",
+      }),
+    ),
+  );
 
-  if (previousRoomId && String(previousRoomId) !== String(booking.roomId)) {
-    const stillHeld = await Booking.exists({
-      roomId: previousRoomId,
-      hotelId: hotel._id,
-      status: { $in: ACTIVE_STAY_STATUSES },
-      _id: { $ne: booking._id },
-    });
-    if (!stillHeld) await freeRoom(previousRoomId);
+  for (const prevId of previousRoomIds) {
+    if (!newRoomIds.has(prevId)) {
+      const stillHeld = await Booking.exists({
+        roomId: prevId,
+        hotelId: hotel._id,
+        status: { $in: ACTIVE_STAY_STATUSES },
+        _id: { $ne: booking._id },
+      });
+      if (!stillHeld) await freeRoom(prevId);
+    }
   }
 
   try {
@@ -548,16 +694,44 @@ export const handleWebhook = async (req, res) => {
 
     let result;
 
-    switch (action) {
-      case "book":
-        result = await handleBooking(req.body);
-        break;
-      case "modify":
-        result = await handleModification(req.body);
-        break;
-      case "cancel":
-        result = await handleCancellation(req.body);
-        break;
+    // Serialize inventory-affecting webhooks per hotel with a short Redis
+    // lock. Two concurrent OTA bookings for different ids could otherwise both
+    // pass findAvailableRoomsForBooking and claim the same physical room.
+    const lockKey = `lock:ota:webhook:${hotelCode}`;
+    const lockToken = `${bookingId}:${Date.now()}`;
+    const lockAcquired =
+      (await redisConnection.set(lockKey, lockToken, "PX", 15000, "NX")) ===
+      "OK";
+    if (!lockAcquired) {
+      return res.status(429).json({
+        success: false,
+        message:
+          "Another reservation is being processed for this hotel. Retry shortly.",
+      });
+    }
+
+    try {
+      switch (action) {
+        case "book":
+          result = await handleBooking(req.body);
+          break;
+        case "modify":
+          result = await handleModification(req.body);
+          break;
+        case "cancel":
+          result = await handleCancellation(req.body);
+          break;
+      }
+    } finally {
+      // Release only our own lock (Lua compare-and-delete).
+      await redisConnection
+        .eval(
+          "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end",
+          1,
+          lockKey,
+          lockToken,
+        )
+        .catch(() => {});
     }
 
     const statusCode = result?.success ? 200 : 400;

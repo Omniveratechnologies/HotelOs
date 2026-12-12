@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { verifyCashfreeWebhookSignature } from "#/config/cashfree.js";
 import { getHotelGatewayConfig } from "#/modules/billing/services/paymentGateway.service.js";
 import BillingSettings from "#/modules/billing/models/BillingSettings.js";
@@ -7,15 +8,32 @@ import { emitToHotel } from "#/shared/services/socket.service.js";
 import { SOCKET_EVENTS } from "#/config/socket-events.js";
 import logger from "#/utils/logger.js";
 
+function verifyRazorpayWebhookSignature({ rawBody, signature, secret }) {
+  if (!signature || !secret) return false;
+  const bodyString = Buffer.isBuffer(rawBody)
+    ? rawBody.toString("utf8")
+    : typeof rawBody === "string"
+      ? rawBody
+      : JSON.stringify(rawBody || {});
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(bodyString)
+    .digest("hex");
+  const actualBuf = Buffer.from(String(signature));
+  const expectedBuf = Buffer.from(expected);
+  return (
+    actualBuf.length === expectedBuf.length &&
+    crypto.timingSafeEqual(actualBuf, expectedBuf)
+  );
+}
+
 /**
- * Cashfree (or per-hotel gateway) webhook for guest/table food orders.
- * Requires ?hotelId=... — signature is verified with that hotel's secret.
+ * Cashfree or Razorpay webhook for guest/table food orders.
+ * Requires ?hotelId=... — signature is verified with that hotel's decrypted secret.
  */
 export async function handleHotelPaymentWebhook(req, res, next) {
   try {
     const hotelId = req.query.hotelId || req.body?.hotelId;
-    const timestamp = req.headers["x-webhook-timestamp"];
-    const signature = req.headers["x-webhook-signature"];
 
     if (!hotelId) {
       return res.status(400).json({ message: "hotelId is required" });
@@ -29,33 +47,56 @@ export async function handleHotelPaymentWebhook(req, res, next) {
 
     const config = await getHotelGatewayConfig(hotelId);
     const secret =
-      gateway === "CASHFREE"
-        ? config?.secretKey
-        : settings?.paymentSettings?.razorpayKeySecretEncrypted;
+      gateway === "CASHFREE" ? config?.secretKey : config?.keySecret;
     if (!secret) {
       return res.status(500).json({ message: "Gateway secret not configured" });
     }
 
-    if (
-      !verifyCashfreeWebhookSignature({
-        rawBody: req.body,
-        timestamp,
-        signature,
-        secretKey: secret,
-      })
-    ) {
-      logger.warn({ hotelId }, "Invalid hotel payment webhook signature");
+    const isValid =
+      gateway === "CASHFREE"
+        ? verifyCashfreeWebhookSignature({
+            rawBody: req.body,
+            timestamp: req.headers["x-webhook-timestamp"],
+            signature: req.headers["x-webhook-signature"],
+            secretKey: secret,
+          })
+        : verifyRazorpayWebhookSignature({
+            rawBody: req.body,
+            signature: req.headers["x-razorpay-signature"],
+            secret,
+          });
+
+    if (!isValid) {
+      logger.warn(
+        { hotelId, gateway },
+        "Invalid hotel payment webhook signature",
+      );
       return res.status(401).json({ message: "Invalid webhook signature" });
     }
 
     const payload = Buffer.isBuffer(req.body)
       ? JSON.parse(req.body.toString("utf8"))
       : req.body;
-    const orderId = payload?.data?.order?.order_id;
-    const status = payload?.data?.payment?.payment_status;
-    const paymentId = payload?.data?.payment?.cf_payment_id;
 
-    if (orderId && status === "SUCCESS") {
+    let orderId = null;
+    let isSuccess = false;
+    let paymentId = null;
+
+    if (gateway === "CASHFREE") {
+      orderId = payload?.data?.order?.order_id;
+      isSuccess = payload?.data?.payment?.payment_status === "SUCCESS";
+      paymentId = payload?.data?.payment?.cf_payment_id;
+    } else {
+      const entity = payload?.payload?.payment?.entity;
+      orderId = entity?.order_id || payload?.payload?.order?.entity?.id;
+      isSuccess =
+        payload?.event === "payment.captured" ||
+        payload?.event === "order.paid" ||
+        entity?.status === "captured";
+      paymentId = entity?.id;
+    }
+
+    if (orderId && isSuccess) {
       const order = await Order.findOne({ hotelId, gatewayOrderId: orderId });
       if (order && order.paymentStatus !== "PAID") {
         order.paymentStatus = "PAID";

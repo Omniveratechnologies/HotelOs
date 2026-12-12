@@ -162,6 +162,12 @@ export async function cancelQueuedDowngrade(hotelId) {
   );
 }
 
+export async function cancelMyQueuedDowngrade() {
+  return api.delete("/api/v1/subscriptions/me/queued-downgrade", {
+    auth: true,
+  });
+}
+
 export async function fetchGatewaySettings() {
   const res = await api.get("/api/v1/subscriptions/gateway-settings", {
     auth: true,

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Header } from "@hotelos/ui/components";
+import { useQuery, queryKeys } from "@hotelos/query";
+import { subscriptionsApi } from "@hotelos/api";
 
 import ChannelStatusBadge from "../../../components/ChannelStatusBadge.jsx";
 import RatePlanModal from "../components/RatePlanModal.jsx";
@@ -12,7 +14,20 @@ import {
 } from "../hooks/useRatePlans.js";
 
 export default function RatePlansPage() {
-  const [viewMode, setViewMode] = useState("matrix"); // "matrix" | "plans"
+  const { data: subData } = useQuery({
+    queryKey: queryKeys.subscriptions.me(),
+    queryFn: () => subscriptionsApi.fetchMySubscription(),
+    staleTime: 60 * 1000,
+  });
+  const entitlements = subData?.entitlements;
+  // Fail closed: missing/loading entitlements must not grant channel access.
+  const hasChannelManager =
+    Array.isArray(entitlements?.features) &&
+    entitlements.features.includes("channel_manager");
+
+  const [viewMode, setViewMode] = useState("plans"); // "matrix" | "plans"
+  const activeView =
+    viewMode === "matrix" && hasChannelManager ? "matrix" : "plans";
   const { ratePlans, isLoading: loading, error: loadError } = useRatePlans();
   const deleteRatePlanMutation = useDeleteRatePlan();
   const syncRatePlansMutation = useSyncRatePlans();
@@ -98,22 +113,24 @@ export default function RatePlansPage() {
         pageDescription="Rates for each room type and occupancy."
       >
         <div className="flex items-center rounded-xl border border-gray-200 bg-gray-100 p-1">
-          <button
-            type="button"
-            onClick={() => setViewMode("matrix")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === "matrix"
-                ? "bg-white text-gray-900 shadow-xs"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            Rates Calendar (Aiosell)
-          </button>
+          {hasChannelManager && (
+            <button
+              type="button"
+              onClick={() => setViewMode("matrix")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                activeView === "matrix"
+                  ? "bg-white text-gray-900 shadow-xs"
+                  : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              Rates Calendar (Aiosell)
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setViewMode("plans")}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === "plans"
+              activeView === "plans"
                 ? "bg-white text-gray-900 shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
@@ -122,26 +139,28 @@ export default function RatePlansPage() {
           </button>
         </div>
 
-        {viewMode === "plans" && (
+        {activeView === "plans" && (
           <>
-            <button
-              type="button"
-              onClick={() => setSyncModalOpen(true)}
-              disabled={syncing}
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+            {hasChannelManager && (
+              <button
+                type="button"
+                onClick={() => setSyncModalOpen(true)}
+                disabled={syncing}
+                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
               >
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-              </svg>
-              {syncing ? "Syncing…" : "Sync Rates"}
-            </button>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                </svg>
+                {syncing ? "Syncing…" : "Sync Rates"}
+              </button>
+            )}
 
             <button
               type="button"
@@ -180,7 +199,7 @@ export default function RatePlansPage() {
           </div>
         )}
 
-        {viewMode === "matrix" ? (
+        {activeView === "matrix" ? (
           <AiosellRatesMatrix />
         ) : (
           <>

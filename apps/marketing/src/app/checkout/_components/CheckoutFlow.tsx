@@ -61,6 +61,46 @@ import {
 
 const STEPS = ["Choose plans", "Your details", "Review & confirm", "Payment"];
 
+const STORAGE_KEY = "hotelos-checkout-draft";
+
+function loadDraft() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(draft: {
+  step: number;
+  cycle: BillingCycle;
+  plans: Record<string, PlanInfo>;
+  selections: PlanSelection[];
+  properties: PropertyDraft[];
+  owner: OwnerDraft;
+  offerCode: string;
+  terms: boolean;
+}) {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore quota errors — draft persistence is best-effort.
+  }
+}
+
+function clearDraft() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore errors.
+  }
+}
+
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2";
 const primaryButton =
@@ -257,30 +297,58 @@ export default function CheckoutFlow({
   const initialSelection = parsePlanQuery(initialPlans);
 
   const router = useRouter();
-  const [step, setStep] = useState(1);
-  const [cycle, setCycle] = useState<BillingCycle>(initialCycle);
+  const saved = loadDraft();
+  const [step, setStep] = useState(() => saved?.step ?? 1);
+  const [cycle, setCycle] = useState<BillingCycle>(
+    saved?.cycle ?? initialCycle,
+  );
   const [plans, setPlans] = useState<Record<string, PlanInfo>>(FALLBACK_PLANS);
   const [fallbackPrices, setFallbackPrices] = useState(false);
-  const [selections, setSelections] = useState<PlanSelection[]>(() => [
-    initialSelection,
-  ]);
-  const [properties, setProperties] = useState<PropertyDraft[]>(() => [
-    initialSelection.pmsPlanCode === null
-      ? { ...emptyProperty(), businessType: "RESTAURANT" }
-      : emptyProperty(),
-  ]);
-  const [owner, setOwner] = useState<OwnerDraft>(emptyOwner);
-  const [offerCode, setOfferCode] = useState("");
+  const [selections, setSelections] = useState<PlanSelection[]>(
+    saved?.selections ?? [initialSelection],
+  );
+  const [properties, setProperties] = useState<PropertyDraft[]>(
+    saved?.properties ??
+      (() => [
+        initialSelection.pmsPlanCode === null
+          ? { ...emptyProperty(), businessType: "RESTAURANT" }
+          : emptyProperty(),
+      ])(),
+  );
+  const [owner, setOwner] = useState<OwnerDraft>(saved?.owner ?? emptyOwner);
+  const [offerCode, setOfferCode] = useState(saved?.offerCode ?? "");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [terms, setTerms] = useState(false);
+  const [terms, setTerms] = useState(saved?.terms ?? false);
   const [busy, setBusy] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CheckoutResponse | null>(null);
+
+  // Persist draft to sessionStorage so returning users can resume where they
+  // left off (identity resume). Only fields the user has filled in are saved;
+  // the quote is always recalculated from selections.
+  useEffect(() => {
+    saveDraft({
+      step,
+      cycle,
+      plans,
+      selections,
+      properties,
+      owner,
+      offerCode,
+      terms,
+    });
+  }, [step, cycle, plans, selections, properties, owner, offerCode, terms]);
+
+  // Clear draft once payment is complete so a resumed session doesn't reuse
+  // a stale draft on the next checkout.
+  useEffect(() => {
+    if (checkout) clearDraft();
+  }, [checkout]);
 
   useEffect(() => {
     const controller = new AbortController();

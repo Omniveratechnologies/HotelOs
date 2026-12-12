@@ -5,6 +5,7 @@
 
 process.env.NODE_ENV = "test";
 
+import crypto from "node:crypto";
 import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -15,6 +16,9 @@ import {
   generateAccountSelectionToken,
 } from "../src/shared/utils/jwt.js";
 import speakeasy from "speakeasy";
+
+const hashResetToken = (token) =>
+  crypto.createHash("sha256").update(String(token)).digest("hex");
 
 let mongoServer;
 let app;
@@ -323,7 +327,7 @@ describe("Authentication Integration Tests", () => {
 
     it("should prevent password reuse", async () => {
       const user = await createTestSuperAdmin({ password: "OldPass123!" });
-      user.resetPasswordToken = "valid-token";
+      user.resetPasswordToken = hashResetToken("valid-token");
       user.resetPasswordExpires = new Date(Date.now() + 3600000);
       await user.save();
 
@@ -493,7 +497,10 @@ describe("Authentication Integration Tests", () => {
       const finalSub2 = await User.findById(sub2._id).select(
         "+resetPasswordToken",
       );
-      assert.equal(finalSub1.resetPasswordToken, selectData.data.resetToken);
+      assert.equal(
+        finalSub1.resetPasswordToken,
+        hashResetToken(selectData.data.resetToken),
+      );
       assert.ok(!finalSub2.resetPasswordToken);
 
       // Perform reset password using the returned resetToken
@@ -912,7 +919,11 @@ describe("Authentication Integration Tests", () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: loginData.data.userId, token: totp2 }),
+          body: JSON.stringify({
+            userId: loginData.data.userId,
+            challengeToken: loginData.data.challengeToken,
+            token: totp2,
+          }),
         },
       );
 
@@ -920,6 +931,122 @@ describe("Authentication Integration Tests", () => {
       assert.equal(verifyResponse.status, 200);
       assert.equal(verifyData.success, true);
       assert.ok(verifyData.data.token);
+    });
+
+    it("should reject 2FA verification without a signed challenge token", async () => {
+      const user = await createTestSuperAdmin({ password: "TestPass123!" });
+      const authToken = generateToken(user);
+
+      const setupResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/2fa/setup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+        },
+      );
+      const setupData = await setupResponse.json();
+      const secret = setupData.data.secret;
+
+      await fetch("http://localhost:5001/api/v1/auth/2fa/setup/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          token: speakeasy.totp({ secret, encoding: "base32" }),
+        }),
+      });
+
+      const loginResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: "testuser",
+            password: "TestPass123!",
+          }),
+        },
+      );
+      const loginData = await loginResponse.json();
+      assert.equal(loginData.requires2FA, true);
+
+      const tamperedResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/2fa/verify-login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: loginData.data.userId,
+            token: speakeasy.totp({ secret, encoding: "base32" }),
+          }),
+        },
+      );
+      assert.equal(tamperedResponse.status, 400); // schema requires challengeToken
+    });
+
+    it("should reject 2FA verification with a challenge bound to another user", async () => {
+      const user = await createTestSuperAdmin({ password: "TestPass123!" });
+      const authToken = generateToken(user);
+      const setupResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/2fa/setup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+        },
+      );
+      const setupData = await setupResponse.json();
+
+      await fetch("http://localhost:5001/api/v1/auth/2fa/setup/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          token: speakeasy.totp({
+            secret: setupData.data.secret,
+            encoding: "base32",
+          }),
+        }),
+      });
+
+      const loginResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: "testuser",
+            password: "TestPass123!",
+          }),
+        },
+      );
+      const loginData = await loginResponse.json();
+      const otherUserId = new mongoose.Types.ObjectId().toString();
+      const tamperedResponse = await fetch(
+        "http://localhost:5001/api/v1/auth/2fa/verify-login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: otherUserId,
+            challengeToken: loginData.data.challengeToken,
+            token: speakeasy.totp({
+              secret: setupData.data.secret,
+              encoding: "base32",
+            }),
+          }),
+        },
+      );
+      assert.equal(tamperedResponse.status, 401);
     });
 
     it("should reject subsequent login with the same 2FA token (replay prevention)", async () => {
@@ -972,6 +1099,7 @@ describe("Authentication Integration Tests", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: login1Data.data.userId,
+            challengeToken: login1Data.data.challengeToken,
             token: totpCode,
           }),
         },
@@ -1000,6 +1128,7 @@ describe("Authentication Integration Tests", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: login2Data.data.userId,
+            challengeToken: login2Data.data.challengeToken,
             token: totpCode,
           }),
         },
@@ -1021,6 +1150,7 @@ describe("Authentication Integration Tests", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: login2Data.data.userId,
+            challengeToken: login2Data.data.challengeToken,
             token: nextTotpCode,
           }),
         },
@@ -1082,7 +1212,11 @@ describe("Authentication Integration Tests", () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: loginData.data.userId, backupCode }),
+          body: JSON.stringify({
+            userId: loginData.data.userId,
+            challengeToken: loginData.data.challengeToken,
+            backupCode,
+          }),
         },
       );
 
@@ -1101,7 +1235,7 @@ describe("Authentication Integration Tests", () => {
       assert.equal(statusData.data.backupCodesRemaining, 9);
     });
 
-    it("should disable 2FA with password and token", async () => {
+    it("should refuse to disable 2FA for a role that requires it", async () => {
       const user = await createTestSuperAdmin({ password: "TestPass123!" });
       const token = generateToken(user);
 
@@ -1151,11 +1285,10 @@ describe("Authentication Integration Tests", () => {
       );
 
       const disableData = await disableResponse.json();
-      assert.equal(disableResponse.status, 200);
-      assert.equal(disableData.success, true);
-      assert.equal(disableData.data.enabled, false);
+      assert.equal(disableResponse.status, 403);
+      assert.equal(disableData.success, false);
 
-      // Login should no longer require 2FA
+      // Login must still require 2FA for this privileged role
       const loginResponse = await fetch(
         "http://localhost:5001/api/v1/auth/login",
         {
@@ -1168,7 +1301,7 @@ describe("Authentication Integration Tests", () => {
         },
       );
       const loginData = await loginResponse.json();
-      assert.equal(loginData.requires2FA, undefined);
+      assert.equal(loginData.requires2FA, true);
     });
 
     it("should regenerate backup codes", async () => {

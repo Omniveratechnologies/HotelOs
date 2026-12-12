@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Signature pad with a dashed frame, faint baseline and "Sign here"

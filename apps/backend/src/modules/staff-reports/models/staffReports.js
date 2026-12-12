@@ -3,10 +3,10 @@ import mongoose from "mongoose";
 export const HOTEL_TZ = process.env.HOTEL_TIMEZONE || "Asia/Kolkata";
 
 export const MODELS = {
-  attendance: "Attendance",
+  attendance: "AttendanceRecord",
   staff: "Staff",
-  department: "Department",
-  designation: "Designation",
+  department: "StaffDepartment",
+  designation: "StaffDesignation",
   device: "AttendanceDevice",
 };
 

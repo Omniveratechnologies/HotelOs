@@ -327,8 +327,7 @@ export default function BillingPage() {
   });
 
   const cancelQueuedDowngradeMutation = useMutation({
-    mutationFn: () =>
-      subscriptionsApi.cancelQueuedDowngrade(entitlements?.hotelId),
+    mutationFn: () => subscriptionsApi.cancelMyQueuedDowngrade(),
     onSuccess: () => {
       setCheckoutError("");
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions.all });
@@ -649,6 +648,10 @@ export default function BillingPage() {
                   )}
                 </p>
               )}
+              <p className="mt-2 text-xs text-slate-500">
+                To cancel or pause your subscription, please contact your Super
+                Admin or Omnivera support.
+              </p>
             </div>
           </div>
 
@@ -786,7 +789,7 @@ export default function BillingPage() {
                   onChange={(e) => setSelectedPms(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
                 >
-                  <option value="">None</option>
+                  <option value="">Select a PMS plan</option>
                   {pmsPlans.map((p) => (
                     <option key={p.code} value={p.code}>
                       {p.name} (₹{p.monthlyPrice}/mo)
@@ -805,7 +808,7 @@ export default function BillingPage() {
                   onChange={(e) => setSelectedPos(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-100"
                 >
-                  <option value="">None</option>
+                  <option value="">Select a POS plan</option>
                   {posPlans.map((p) => (
                     <option key={p.code} value={p.code}>
                       {p.name} (₹{p.monthlyPrice}/outlet/mo)
@@ -835,6 +838,7 @@ export default function BillingPage() {
                 <input
                   type="number"
                   min={1}
+                  placeholder="e.g. 2"
                   disabled={
                     !selectedPos || (intent === "EXTEND" && isActivePlan)
                   }
@@ -960,6 +964,7 @@ export default function BillingPage() {
                 </label>
                 <input
                   type="text"
+                  placeholder="e.g. TEST1234567890"
                   value={pgForm.cashfreeAppId}
                   onChange={(e) =>
                     setPgForm({ ...pgForm, cashfreeAppId: e.target.value })
@@ -973,6 +978,7 @@ export default function BillingPage() {
                 </label>
                 <input
                   type="password"
+                  placeholder="••••••••••••••••"
                   value={pgForm.cashfreeSecretKey}
                   onChange={(e) =>
                     setPgForm({ ...pgForm, cashfreeSecretKey: e.target.value })
@@ -1006,6 +1012,7 @@ export default function BillingPage() {
                 </label>
                 <input
                   type="text"
+                  placeholder="rzp_live_1234567890"
                   value={pgForm.razorpayKeyId}
                   onChange={(e) =>
                     setPgForm({ ...pgForm, razorpayKeyId: e.target.value })
@@ -1019,6 +1026,7 @@ export default function BillingPage() {
                 </label>
                 <input
                   type="password"
+                  placeholder="••••••••••••••••"
                   value={pgForm.razorpayKeySecret}
                   onChange={(e) =>
                     setPgForm({ ...pgForm, razorpayKeySecret: e.target.value })

@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import {
   getTwoFactorSetupInfo,
   setupTwoFactor,
@@ -20,11 +21,33 @@ import {
 
 const router = express.Router();
 
+// The 2FA verify endpoint is public and receives a TOTP/backup code — it must
+// be throttled independently of the password login limiter.
+const twoFactorLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) =>
+    `${req.ip}:${String(req.body?.userId || "")
+      .trim()
+      .toLowerCase()}`,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many 2FA attempts, try again later",
+  },
+  skip: (req) =>
+    process.env.NODE_ENV === "test" &&
+    req.headers["x-test-rate-limit"] !== "true",
+});
+
 // =====================================================
 // 2FA LOGIN VERIFICATION (public - used during login flow)
 // =====================================================
 router.post(
   "/verify-login",
+  twoFactorLoginLimiter,
   validate({ body: verifyTwoFactorLoginBodySchema }),
   verifyTwoFactorLogin,
 );

@@ -401,7 +401,9 @@ export default function ChannelManagerPage() {
 
   const [toast, setToast] = useState(null);
 
-  const effectiveHotelId = selectedHotelId || hotels[0]?._id || "";
+  const mappedHotel = hotels.find((h) => Boolean(h.aiosellHotelCode));
+  const effectiveHotelId =
+    selectedHotelId || mappedHotel?._id || hotels[0]?._id || "";
 
   const showToast = (ok, message) => {
     setToast({ ok, message });
@@ -555,10 +557,29 @@ export default function ChannelManagerPage() {
         )}
 
         {viewTab === "matrix" ? (
-          <AiosellLiveMatrix
-            hotelId={effectiveHotelId}
-            hotelName={selectedHotel?.name}
-          />
+          selectedHotel && !selectedHotel.aiosellHotelCode ? (
+            <div className="border-surface-200 rounded-2xl border bg-white p-8 text-center">
+              <p className="font-display text-brand-900 text-base font-bold">
+                {selectedHotel.name} is not mapped to Aiosell yet
+              </p>
+              <p className="text-brand-700/70 mt-1 text-sm">
+                Assign an Aiosell property code in Connection &amp; Sync
+                Settings to view live rates and inventory.
+              </p>
+              <Button
+                type="button"
+                className="mt-4"
+                onClick={() => setViewTab("settings")}
+              >
+                Open Connection &amp; Sync Settings
+              </Button>
+            </div>
+          ) : (
+            <AiosellLiveMatrix
+              hotelId={effectiveHotelId}
+              hotelName={selectedHotel?.name}
+            />
+          )
         ) : (
           <>
             <ConnectionSettingsCard

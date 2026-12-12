@@ -2,6 +2,7 @@ import { Queue } from "bullmq";
 import { redisConnection } from "#/config/redis.js";
 import Hotel from "#/modules/hotels/models/Hotel.js";
 import Booking from "#/modules/bookings/models/Booking.js";
+import CheckInSession from "#/modules/check-ins/models/CheckInSession.js";
 import logger from "#/utils/logger.js";
 
 export const CHECK_IN_EMAIL_QUEUE_NAME = "check-in-email";
@@ -82,6 +83,24 @@ export async function scheduleCheckInReminder(booking) {
       logger.debug(
         { bookingId: booking._id },
         "Check-in reminder skipped: booking arrival date is in the past",
+      );
+      return;
+    }
+
+    // Do not (re)send or rotate a check-in link that was already delivered.
+    // Startup reconciliation must skip these bookings.
+    const session = await CheckInSession.findOne({ reservationId: booking._id })
+      .select("status")
+      .lean();
+    if (
+      session &&
+      ["link-sent", "submitted", "approved", "completed"].includes(
+        session.status,
+      )
+    ) {
+      logger.debug(
+        { bookingId: booking._id, sessionStatus: session.status },
+        "Check-in reminder skipped: session already has a delivered link",
       );
       return;
     }

@@ -431,13 +431,13 @@ function InvoicePreview({ invoice, onAction }) {
               ◆
             </div>
             <div>
-              <b className="text-brand-900 block text-xs">HotelOS</b>
+              <b className="text-brand-900 block text-xs">
+                {invoice.hotelName || "Hotel"}
+              </b>
               <span className="text-[11px] text-gray-500">
-                123 Shapesea Dev Street,
+                {invoice.hotelAddress || "—"}
                 <br />
-                Kolkata, West Bengal 700001
-                <br />
-                GSTIN: 19ABCDE1234F1Z5
+                GSTIN: {invoice.hotelGstin || "—"}
               </span>
             </div>
           </div>

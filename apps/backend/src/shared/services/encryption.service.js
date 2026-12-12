@@ -13,19 +13,13 @@ const KEY_LENGTH = 32; // 256 bits
 const IV_LENGTH = 12; // 96 bits for GCM
 const TAG_LENGTH = 16; // 128 bits
 
-// Derive encryption key from environment secret
-function getEncryptionKey() {
-  const masterSecret = env.jwtSecret || process.env.ENCRYPTION_MASTER_KEY;
-
-  if (!masterSecret) {
-    throw new Error(
-      "Encryption master key not configured (JWT_SECRET or ENCRYPTION_MASTER_KEY)",
-    );
-  }
-
-  // Use PBKDF2 to derive a consistent key
+// Derive encryption keys from environment secrets. PII encryption has its own
+// dedicated key so rotating JWT_SECRET cannot make existing guest records
+// unreadable. The JWT secret is kept only as a *decryption* fallback for data
+// written before ENCRYPTION_MASTER_KEY was introduced.
+function deriveKey(secret) {
   return crypto.pbkdf2Sync(
-    masterSecret,
+    secret,
     "hotelos-pii-encryption",
     100000,
     KEY_LENGTH,
@@ -33,7 +27,19 @@ function getEncryptionKey() {
   );
 }
 
-const ENCRYPTION_KEY = getEncryptionKey();
+const masterSecret = process.env.ENCRYPTION_MASTER_KEY || env.jwtSecret || null;
+
+if (!masterSecret) {
+  throw new Error(
+    "Encryption master key not configured (set ENCRYPTION_MASTER_KEY; JWT_SECRET is a legacy fallback only)",
+  );
+}
+
+const ENCRYPTION_KEY = deriveKey(masterSecret);
+const LEGACY_KEY =
+  process.env.ENCRYPTION_MASTER_KEY && env.jwtSecret
+    ? deriveKey(env.jwtSecret)
+    : null;
 
 /**
  * Encrypt sensitive data
@@ -83,13 +89,24 @@ export function decrypt(encryptedBase64) {
     const authTag = combined.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
     const ciphertext = combined.subarray(IV_LENGTH + TAG_LENGTH);
 
-    // Create decipher
-    const decipher = crypto.createDecipheriv(ALGORITHM, ENCRYPTION_KEY, iv);
-    decipher.setAuthTag(authTag);
-
-    // Decrypt
-    let plaintext = decipher.update(ciphertext);
-    plaintext = Buffer.concat([plaintext, decipher.final()]);
+    // Try the dedicated key first, then the legacy JWT-derived key so records
+    // written before key rotation remain decryptable.
+    let plaintext;
+    for (const key of [ENCRYPTION_KEY, LEGACY_KEY].filter(Boolean)) {
+      try {
+        const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+        decipher.setAuthTag(authTag);
+        plaintext = Buffer.concat([
+          decipher.update(ciphertext),
+          decipher.final(),
+        ]);
+        break;
+      } catch {
+        // Try the next key.
+      }
+    }
+    if (!plaintext)
+      throw new Error("No configured key could decrypt the value");
 
     return plaintext.toString("utf8");
   } catch (error) {

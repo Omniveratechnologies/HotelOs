@@ -1,8 +1,10 @@
-import { Input } from "@hotelos/ui/components";
+import { useState } from "react";
+import { Input, Button } from "@hotelos/ui/components";
 import { useMyHotel } from "../hooks/useHotelSettings.js";
 
 export default function HotelInformationSection() {
   const { hotel, isLoading: loading, error: loadError } = useMyHotel();
+  const [showWifiKey, setShowWifiKey] = useState(false);
 
   return (
     <>
@@ -63,15 +65,28 @@ export default function HotelInformationSection() {
               value={hotel?.pincode || ""}
               disabled
             />
-            <Input
-              label="Guest Wi-Fi"
-              value={
-                hotel?.wifiNetworkName
-                  ? `${hotel.wifiNetworkName}${hotel.wifiPassword ? ` (Key: ${hotel.wifiPassword})` : ""}`
-                  : "Not configured"
-              }
-              disabled
-            />
+            <div className="space-y-1">
+              <Input
+                label="Guest Wi-Fi"
+                value={hotel?.wifiNetworkName || "Not configured"}
+                disabled
+              />
+              {hotel?.wifiPassword && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-gray-500">Wi-Fi key:</span>
+                  <span className="font-mono text-xs text-gray-800">
+                    {showWifiKey ? hotel.wifiPassword : "••••••••"}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowWifiKey((v) => !v)}
+                  >
+                    {showWifiKey ? "Hide" : "Reveal"}
+                  </Button>
+                </div>
+              )}
+            </div>
             <Input
               label="Address"
               value={hotel?.address || ""}

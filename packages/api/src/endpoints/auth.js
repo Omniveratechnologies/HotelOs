@@ -113,6 +113,7 @@ export const login = async ({ username, password, expectedRole }) => {
  * Completes login verification using 2FA TOTP token or single-use backup code.
  * @param {object} params
  * @param {string} params.userId
+ * @param {string} params.challengeToken - Signed proof of password verification
  * @param {string} [params.token] - 6-digit TOTP code
  * @param {string} [params.backupCode] - Emergency backup code
  * @param {string} [params.expectedRole]
@@ -120,6 +121,7 @@ export const login = async ({ username, password, expectedRole }) => {
  */
 export const verify2FALogin = async ({
   userId,
+  challengeToken,
   token,
   backupCode,
   expectedRole,
@@ -127,12 +129,16 @@ export const verify2FALogin = async ({
   if (!userId) {
     throw new Error("User ID is required.");
   }
+  if (!challengeToken) {
+    throw new Error("2FA challenge expired. Please sign in again.");
+  }
   if (!token && !backupCode) {
     throw new Error("Verification code or backup code is required.");
   }
 
   const result = await api.post("/api/v1/auth/2fa/verify-login", {
     userId,
+    challengeToken,
     ...(token ? { token: token.trim() } : {}),
     ...(backupCode ? { backupCode: backupCode.trim() } : {}),
   });
@@ -342,4 +348,16 @@ export const changePassword = async ({
     { auth: true },
   );
   return result;
+};
+
+export const getMe = async () => {
+  const result = await api.get("/api/v1/auth/me", { auth: true });
+  return result.data;
+};
+
+export const updateProfile = async (payload) => {
+  const result = await api.patch("/api/v1/auth/profile", payload, {
+    auth: true,
+  });
+  return result.data;
 };

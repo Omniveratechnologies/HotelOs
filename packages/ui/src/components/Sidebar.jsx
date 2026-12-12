@@ -1,5 +1,5 @@
 import { NavLink, useLocation, useNavigate } from "react-router";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import { useSidebarStore } from "@hotelos/stores";
 

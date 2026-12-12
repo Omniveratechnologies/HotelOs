@@ -48,11 +48,13 @@ export const generateFolioPdf = async (
     const doc = new PDFDocument({ size: "A4", margin: 36 });
     doc.pipe(res);
 
-    const hotelName = hotel.name || "Stayscape Dev";
-    const hotelAddress = hotel.address || "Salt Lake Sector V, Bidhannagar";
-    const hotelCityState = `${hotel.city || "Kolkata"}, ${hotel.state || "West Bengal"} - ${hotel.pincode || "700091"}`;
-    const hotelGstin = hotel.gstin || "19ABCDE1234F1Z5";
-    const hotelPhone = hotel.phone || "+91 33 2357 0001";
+    const hotelName = hotel.name || "Hotel";
+    const hotelAddress = hotel.address || "";
+    const hotelCityState = [hotel.city, hotel.state, hotel.pincode]
+      .filter(Boolean)
+      .join(", ");
+    const hotelGstin = hotel.gstin || "—";
+    const hotelPhone = hotel.phone || "—";
     const hotelEmail = hotel.email || "";
 
     // --- Header Banner ---
@@ -390,12 +392,14 @@ export const generateInvoicePdf = async (
     const doc = new PDFDocument({ size: "A4", margin: 36 });
     doc.pipe(res);
 
-    const hotelName = hotel.name || "Stayscape Dev";
-    const hotelAddress = hotel.address || "Salt Lake Sector V, Bidhannagar";
-    const hotelCityState = `${hotel.city || "Kolkata"}, ${hotel.state || "West Bengal"} - ${hotel.pincode || "700091"}`;
-    const hotelGstin = hotel.gstin || "19ABCDE1234F1Z5";
-    const hotelStateCode = "19 (West Bengal)";
-    const hotelPhone = hotel.phone || "+91 33 2357 0001";
+    const hotelName = hotel.name || "Hotel";
+    const hotelAddress = hotel.address || "";
+    const hotelCityState = [hotel.city, hotel.state, hotel.pincode]
+      .filter(Boolean)
+      .join(", ");
+    const hotelGstin = hotel.gstin || "—";
+    const hotelStateCode = hotel.gstin ? `${hotel.gstin.slice(0, 2)}` : "—";
+    const hotelPhone = hotel.phone || "—";
     const hotelEmail = hotel.email || "";
 
     // Generate GST IRN e-invoice QR code buffer
@@ -696,16 +700,36 @@ export const generateInvoicePdf = async (
       .fontSize(7.5)
       .font("Helvetica-Bold")
       .text("HOTEL BANK ACCOUNT DETAILS", 44, y + 6);
-    doc
-      .fontSize(7)
-      .font("Helvetica")
-      .fillColor("#475569")
-      .text("Bank: HDFC Bank Ltd | Account Name: Stayscape Dev", 44, y + 18)
-      .text("A/C No: 50200084920192 | IFSC: HDFC0000128", 44, y + 28)
-      .text("UPI ID: stayscape@hdfcbank", 44, y + 38);
+    // Use the hotel's configured bank details when present; never print a
+    // fictitious account belonging to another property.
+    const bank =
+      hotel.bankDetails || hotel.billingSettings?.bankDetails || null;
+    if (bank) {
+      doc
+        .fontSize(7)
+        .font("Helvetica")
+        .fillColor("#475569")
+        .text(
+          `Bank: ${bank.bankName || "—"} | Account Name: ${bank.accountName || hotelName}`,
+          44,
+          y + 18,
+        )
+        .text(
+          `A/C No: ${bank.accountNumber || "—"} | IFSC: ${bank.ifsc || "—"}`,
+          44,
+          y + 28,
+        )
+        .text(`UPI ID: ${bank.upiId || "—"}`, 44, y + 38);
+    } else {
+      doc
+        .fontSize(7)
+        .font("Helvetica")
+        .fillColor("#475569")
+        .text("Bank details: not configured", 44, y + 18);
+    }
 
     doc.fontSize(7.5).font("Helvetica").fillColor("#475569");
-    doc.text("For Stayscape Dev", 390, y + 6);
+    doc.text(`For ${hotelName}`, 390, y + 6);
     doc.text("____________________________", 370, y + 30);
     doc.text("Authorized Signatory", 400, y + 42);
 

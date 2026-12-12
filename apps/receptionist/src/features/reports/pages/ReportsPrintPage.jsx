@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useReports } from "../hooks/useReports.js";
+import { useSubscriptionBlock } from "@hotelos/ui";
 import { format } from "date-fns";
 import {
   KPICard,
@@ -25,42 +26,25 @@ import {
 const formatCurrency = (val) => `₹${(val || 0).toLocaleString("en-IN")}`;
 
 const PrintTrigger = () => {
+  // Auto-print on mount; the user closes the print dialog/window manually.
+  // We deliberately do not auto-close the window — that was the blank-page race.
   useEffect(() => {
-    let hasPrinted = false;
-
-    const handleAfterPrint = () => {
-      hasPrinted = true;
-      // Close the window after print dialog closes (success or cancel)
-      setTimeout(() => {
-        window.close();
-      }, 100);
-    };
-
-    const handleBeforePrint = () => {
-      // Print dialog opened
-    };
-
-    window.addEventListener("beforeprint", handleBeforePrint);
-    window.addEventListener("afterprint", handleAfterPrint);
-
-    const printTimer = setTimeout(() => {
-      window.print();
-    }, 500);
-
-    return () => {
-      clearTimeout(printTimer);
-      window.removeEventListener("beforeprint", handleBeforePrint);
-      window.removeEventListener("afterprint", handleAfterPrint);
-      // Fallback: if afterprint doesn't fire (e.g., print canceled in some browsers)
-      if (!hasPrinted) {
-        setTimeout(() => window.close(), 2000);
+    const timer = setTimeout(() => {
+      try {
+        window.print();
+      } catch {
+        // print may be blocked; leave the page usable anyway
       }
-    };
+    }, 300);
+    return () => clearTimeout(timer);
   }, []);
   return null;
 };
 
 export default function ReportsPrintPage() {
+  // Block printing when the subscription is inactive/expired.
+  useSubscriptionBlock();
+
   const [generatedDate] = useState(() => format(new Date(), "MMMM d, yyyy"));
   const [searchParams] = useSearchParams();
 
@@ -135,12 +119,22 @@ export default function ReportsPrintPage() {
     );
   }
 
+  // Guard against missing report data (e.g. empty response) so the page never
+  // renders blank with undefined metrics.
+  if (!isLoading && !reportData) {
+    return (
+      <div className="p-6 text-center text-red-600">
+        No report data available for the selected period.
+      </div>
+    );
+  }
+
   return (
     <div className="print-page">
       <PrintTrigger />
 
       {/* Print Header */}
-      <div className="print-header no-print">
+      <div className="print-header">
         <h1 className="text-brand-900 mb-2 text-3xl font-bold">{hotelName}</h1>
         <p className="text-gray-600">Operational Report</p>
         <p className="mt-1 text-sm text-gray-500">{reportDate}</p>

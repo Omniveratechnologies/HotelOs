@@ -467,6 +467,15 @@ export const receivableSummary = async (req, res) => {
 };
 
 export const createReminder = async (req, res) => {
+  // No outbound reminder channel is wired up. Do not record a fake delivery.
+  return res.status(501).json({
+    success: false,
+    code: "NOT_IMPLEMENTED",
+    message: "Corporate reminder delivery is not configured.",
+  });
+};
+
+export const _legacyCreateReminder = async (req, res) => {
   const channel = req.body.channel || "email";
   const template = req.body.template || "friendly";
   const trackingId = `TRK-${Date.now().toString().slice(-8)}`;

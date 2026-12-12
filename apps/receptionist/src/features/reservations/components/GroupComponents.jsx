@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Users, BedDouble, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { Users, BedDouble, Plus, Trash2 } from "lucide-react";
 import { SectionCard, Input, Button } from "@hotelos/ui/components";
 import { formatCurrency } from "@hotelos/utils";
 import { RoomRequirementsMatrix } from "./RoomRequirementsMatrix.jsx";
@@ -256,7 +256,6 @@ export function GroupGuestListSection({
   guests = EMPTY_ARRAY,
   onAddGuest,
   onRemoveGuest,
-  onAutoAssign,
 }) {
   const [newGuest, setNewGuest] = useState({
     name: "",
@@ -289,19 +288,7 @@ export function GroupGuestListSection({
       title="Group Guest Roster"
       subtitle="Guest participants, identification status and room assignment"
       icon={Users}
-      action={
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onAutoAssign}
-            className="text-brand-900 border-brand-200 bg-brand-50 hover:bg-brand-100 gap-1.5"
-          >
-            <CheckCircle2 className="text-brand-700 h-4 w-4" />
-            Auto Assign Rooms
-          </Button>
-        </div>
-      }
+      action={<div className="flex items-center gap-2" />}
     >
       <div className="space-y-4">
         {/* Quick Add Line */}

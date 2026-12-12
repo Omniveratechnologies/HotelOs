@@ -55,3 +55,28 @@ export const verifyAccountSelectionToken = (token) => {
     return null;
   }
 };
+
+/**
+ * Short-lived proof that step 1 of login (username + password) succeeded.
+ * The 2FA verify endpoint must never trust a raw userId from the client.
+ */
+export const generateTwoFactorChallengeToken = (userId) =>
+  jwt.sign({ userId: String(userId), purpose: "2fa_login" }, env.jwtSecret, {
+    expiresIn: "5m",
+  });
+
+export const verifyTwoFactorChallengeToken = (token, userId) => {
+  try {
+    const decoded = jwt.verify(token, env.jwtSecret);
+    if (
+      !decoded ||
+      decoded.purpose !== "2fa_login" ||
+      String(decoded.userId) !== String(userId)
+    ) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
+};

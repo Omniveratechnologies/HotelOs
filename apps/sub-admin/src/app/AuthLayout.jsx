@@ -1,11 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 
-import { isAuthenticated } from "@hotelos/api";
+import { clearAuth, getStoredUser, isAuthenticated } from "@hotelos/api";
 
 export default function AuthLayout() {
   const location = useLocation();
+  const user = getStoredUser();
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated() || user?.role !== "SUB_ADMIN") {
+    if (isAuthenticated()) clearAuth();
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

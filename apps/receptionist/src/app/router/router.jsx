@@ -339,16 +339,17 @@ export const router = createBrowserRouter([
               },
             ],
           },
-        ],
-      },
-      {
-        element: <PrintLayout />,
-        children: [
           {
-            path: "reports/print",
-            lazy: lazyPage(
-              () => import("../../features/reports/pages/ReportsPrintPage.jsx"),
-            ),
+            element: <PrintLayout />,
+            children: [
+              {
+                path: "reports/print",
+                lazy: lazyPage(
+                  () =>
+                    import("../../features/reports/pages/ReportsPrintPage.jsx"),
+                ),
+              },
+            ],
           },
         ],
       },

@@ -1,35 +1,56 @@
 import { useEffect, useState } from "react";
+import { authApi } from "@hotelos/api";
 
-/**
- * TODO: Implement backend integration for notification preferences. For now, they are stored in localStorage.
- */
+const DEFAULT_PREFS = {
+  newBooking: false,
+  checkIn: false,
+  checkOut: false,
+  foodOrder: false,
+  serviceRequest: false,
+  lowOccupancy: false,
+};
 
 export default function NotificationsSection() {
-  const [notifs, setNotifs] = useState({
-    newBooking: false,
-    checkIn: false,
-    checkOut: false,
-    foodOrder: false,
-    serviceRequest: false,
-    lowOccupancy: false,
-  });
-
-  useEffect(() => {
-    // mock loading from localStorage for now. In the future, these will be loaded from the backend.
+  const [notifs, setNotifs] = useState(() => {
     const storedNotifs = localStorage.getItem("notificationPreferences");
     if (storedNotifs) {
       try {
-        // oxlint-disable-next-line react/set-state-in-effect -- can be optimized later, but for now we want to load the stored preferences on mount
-        setNotifs(JSON.parse(storedNotifs));
-      } catch (err) {
-        console.error("Failed to parse notification preferences:", err);
+        return { ...DEFAULT_PREFS, ...JSON.parse(storedNotifs) };
+      } catch {
+        return DEFAULT_PREFS;
       }
     }
-  }, []);
+    return DEFAULT_PREFS;
+  });
+  const [statusMsg, setStatusMsg] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("notificationPreferences", JSON.stringify(notifs));
-  }, [notifs]);
+    let active = true;
+    authApi
+      .getMe()
+      .then((me) => {
+        if (!active || !me?.notificationPreferences) return;
+        const merged = { ...DEFAULT_PREFS, ...me.notificationPreferences };
+        setNotifs(merged);
+        localStorage.setItem("notificationPreferences", JSON.stringify(merged));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function togglePref(key) {
+    const next = { ...notifs, [key]: !notifs[key] };
+    setNotifs(next);
+    localStorage.setItem("notificationPreferences", JSON.stringify(next));
+    try {
+      await authApi.updateProfile({ notificationPreferences: next });
+      setStatusMsg("Preferences synced to your account.");
+    } catch {
+      setStatusMsg("Saved locally (offline fallback).");
+    }
+  }
 
   return (
     <div className="space-y-3">
@@ -47,7 +68,8 @@ export default function NotificationsSection() {
             </div>
           </div>
           <button
-            onClick={() => setNotifs((p) => ({ ...p, [k]: !v }))}
+            type="button"
+            onClick={() => togglePref(k)}
             className={`relative h-6 w-12 rounded-full transition-all duration-200 ${v ? "bg-brand-900" : "bg-gray-200"}`}
           >
             <div
@@ -56,8 +78,8 @@ export default function NotificationsSection() {
           </button>
         </div>
       ))}
-      <p className="text-[10px] text-gray-400">
-        Notification preferences are stored locally for now.
+      <p className="text-[11px] text-gray-500">
+        {statusMsg || "Notification preferences sync with your staff profile."}
       </p>
     </div>
   );

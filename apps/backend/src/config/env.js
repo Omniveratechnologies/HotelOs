@@ -38,6 +38,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRES_IN: z.string().default("1d"),
   REDIS_URL: z.string().min(1, "REDIS_URL is required"),
+  // Dedicated PII encryption key. Read directly from process.env at runtime by
+  // encryption.service.js (with JWT_SECRET as a legacy decryption fallback),
+  // but declared here so validation and env examples stay in sync.
+  ENCRYPTION_MASTER_KEY: optionalString(),
 
   // Frontend URLs (Optional with dev fallbacks)
   MARKETING_FRONTEND_URL: optionalUrl(),
@@ -86,6 +90,10 @@ const envSchema = z.object({
   AIOSELL_BASE_URL: optionalUrl(),
   AIOSELL_HOTEL_CODE: optionalString(),
   AIOSELL_ENABLED: optionalString(),
+  // Dedicated credentials for INBOUND Aiosell webhooks. Kept separate from
+  // the outbound partner credentials used by the integration client.
+  AIOSELL_WEBHOOK_USERNAME: optionalString(),
+  AIOSELL_WEBHOOK_PASSWORD: optionalString(),
 
   // Super Admin Password Seed (Optional)
   SUPER_ADMIN_PASSWORD: optionalString(),
@@ -120,6 +128,7 @@ export const env = {
   jwtSecret: parsed.JWT_SECRET,
   jwtExpiresIn: parsed.JWT_EXPIRES_IN,
   redisUrl: parsed.REDIS_URL,
+  encryptionMasterKey: parsed.ENCRYPTION_MASTER_KEY,
   frontendUrls: {
     marketing: normalizeBaseUrl(
       parsed.MARKETING_FRONTEND_URL,
@@ -188,6 +197,8 @@ export const env = {
     baseUrl: parsed.AIOSELL_BASE_URL,
     hotelCode: parsed.AIOSELL_HOTEL_CODE,
     enabled: parsed.AIOSELL_ENABLED === "true",
+    webhookUsername: parsed.AIOSELL_WEBHOOK_USERNAME,
+    webhookPassword: parsed.AIOSELL_WEBHOOK_PASSWORD,
   },
   superAdminPassword: parsed.SUPER_ADMIN_PASSWORD,
 };

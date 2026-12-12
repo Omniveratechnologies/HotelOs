@@ -2,6 +2,7 @@ import { env } from "#/config/env.js";
 import logger from "#/utils/logger.js";
 import { createServer } from "node:http";
 import { initSocket } from "#/config/socket.js";
+import { assertProductionEnv } from "../../../scripts/validate-production-env.js";
 import mongoose from "mongoose";
 import { redisConnection } from "#/config/redis.js";
 
@@ -22,8 +23,9 @@ const HOST = env.host;
 logger.info("SERVER: connecting to MongoDB...");
 
 let httpServer;
+let io;
 
-const gracefulShutdown = async (signal) => {
+const gracefulShutdown = async (signal, exitCode = 0) => {
   logger.info({ signal }, "SERVER: graceful shutdown initiated");
 
   if (httpServer) {
@@ -39,6 +41,16 @@ const gracefulShutdown = async (signal) => {
         resolve();
       }, 10000);
     });
+  }
+
+  // Close Socket.IO before the underlying HTTP server/Redis go away.
+  if (io) {
+    try {
+      await new Promise((resolve) => io.close(() => resolve()));
+      logger.info("SERVER: Socket.IO closed");
+    } catch (error) {
+      logger.error(error, "SERVER: Error closing Socket.IO");
+    }
   }
 
   // Close MongoDB connection
@@ -58,13 +70,34 @@ const gracefulShutdown = async (signal) => {
   }
 
   logger.info("SERVER: graceful shutdown complete");
-  process.exit(0);
+  process.exit(exitCode);
 };
 
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
+// Never let an unhandled rejection/exception silently kill or corrupt the
+// process; log with full context and shut down cleanly so the orchestrator
+// can restart it.
+process.on("unhandledRejection", (reason, promise) => {
+  logger.fatal({ err: reason, promise }, "SERVER: unhandled rejection");
+  gracefulShutdown("unhandledRejection", 1);
+});
+process.on("uncaughtException", (error) => {
+  logger.fatal(error, "SERVER: uncaught exception");
+  gracefulShutdown("uncaughtException", 1);
+});
+
 try {
+  // Fail fast before any external connection is opened: an incomplete or
+  // insecure production env must never bring up a half-configured server.
+  if (env.nodeEnv === "production") {
+    // Frontend build-time env files are not part of the backend runtime image;
+    // those are validated separately by deploy.js before the frontend build.
+    assertProductionEnv({ checkFrontendFiles: false });
+    logger.info("Production environment validation passed");
+  }
+
   await connectDB();
 
   logger.info("SERVER: MongoDB connected");
@@ -78,7 +111,7 @@ try {
   await seedDefaultSubscriptionPlans();
 
   httpServer = createServer(app);
-  initSocket(httpServer);
+  io = initSocket(httpServer);
   httpServer.listen(PORT, HOST, () => {
     logger.info({ port: PORT, host: HOST }, "SERVER: running");
     logger.info(`http://${HOST}:${PORT}`);

@@ -19,10 +19,15 @@ import {
 } from "../controllers/publicCheckIn.controller.js";
 import { authenticate } from "#/shared/middleware/auth.middleware.js";
 import { authorize } from "#/shared/middleware/role.middleware.js";
+import { requireFeature } from "#/shared/middleware/subscription.middleware.js";
 
 // Receptionist (authenticated) check-in session routes.
 export const checkInRouter = Router();
-checkInRouter.use(authenticate, authorize("SUB_ADMIN", "RECEPTIONIST"));
+checkInRouter.use(
+  authenticate,
+  authorize("SUB_ADMIN", "RECEPTIONIST"),
+  requireFeature("checkin_out"),
+);
 
 checkInRouter.post("/links", createCheckInLink);
 checkInRouter.post("/links/:id/resend", resendCheckInLink);
@@ -51,7 +56,7 @@ const kioskLimiter = rateLimit({
 export const publicCheckInRouter = Router();
 publicCheckInRouter.post("/lookup", kioskLimiter, lookupBookingForCheckIn);
 publicCheckInRouter.post("/verify-otp", kioskLimiter, verifyCheckInOtp);
-publicCheckInRouter.get("/:token", resolveCheckIn);
-publicCheckInRouter.put("/:token/steps/:step", saveCheckInStep);
-publicCheckInRouter.post("/:token/uploads", getCheckInUploadUrls);
-publicCheckInRouter.post("/:token/submit", submitCheckIn);
+publicCheckInRouter.get("/:token", kioskLimiter, resolveCheckIn);
+publicCheckInRouter.put("/:token/steps/:step", kioskLimiter, saveCheckInStep);
+publicCheckInRouter.post("/:token/uploads", kioskLimiter, getCheckInUploadUrls);
+publicCheckInRouter.post("/:token/submit", kioskLimiter, submitCheckIn);

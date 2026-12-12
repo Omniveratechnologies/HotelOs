@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { compare, hash } from "bcryptjs";
 import speakeasy from "speakeasy";
@@ -182,6 +183,13 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Used to invalidate JWTs issued before the most recent password change.
+    passwordChangedAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
     // Password history for reuse prevention (last 5 passwords)
     passwordHistory: [
       {
@@ -216,6 +224,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: null,
       select: false,
+    },
+
+    notificationPreferences: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
     },
   },
   {
@@ -281,6 +294,7 @@ userSchema.pre("save", async function () {
   }
 
   this.password = await hash(this.password, 12);
+  this.passwordChangedAt = new Date();
 });
 
 userSchema.methods.comparePassword = async function (password) {
@@ -372,16 +386,25 @@ userSchema.methods.generateTwoFactor = function () {
   for (let i = 0; i < 10; i++) {
     let code = "";
     for (let j = 0; j < 8; j++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
+      code += chars.charAt(crypto.randomInt(0, chars.length));
     }
     backupCodes.push({ code, used: false, usedAt: null });
   }
 
-  this.twoFactorSecret = secret.base32;
-  this.twoFactorBackupCodes = backupCodes;
+  this.twoFactorSecret = encrypt(secret.base32);
+  // Hash each backup code at rest with bcryptjs
+  const hashedBackupCodes = backupCodes.map((b) => ({
+    code: hash(b.code, 12),
+    used: false,
+    usedAt: null,
+  }));
+  this.twoFactorBackupCodes = hashedBackupCodes;
   this.twoFactorEnabled = false;
 
-  return { secret: secret.base32, backupCodes: backupCodes.map((b) => b.code) };
+  return {
+    secret: secret.base32,
+    backupCodes: backupCodes.map((b) => b.code),
+  };
 };
 
 // Enable 2FA after successful verification
@@ -406,8 +429,9 @@ userSchema.methods.verifyTwoFactorToken = function (token) {
   if (!this.twoFactorEnabled || !this.twoFactorSecret) {
     return false;
   }
+  const secret = decrypt(this.twoFactorSecret);
   return speakeasy.totp.verify({
-    secret: this.twoFactorSecret,
+    secret,
     encoding: "base32",
     token: String(token).replace(/\s/g, ""),
   });
@@ -424,8 +448,9 @@ userSchema.methods.verifyAndConsumeToken = async function (token) {
     return false;
   }
 
+  const secret = decrypt(this.twoFactorSecret);
   const delta = speakeasy.totp.verifyDelta({
-    secret: this.twoFactorSecret,
+    secret,
     encoding: "base32",
     token: normalizedToken,
     window: 1,
@@ -467,9 +492,21 @@ userSchema.methods.verifyAndConsumeToken = async function (token) {
 userSchema.methods.verifyBackupCode = async function (code) {
   const normalizedCode = code.toUpperCase().replace(/\s/g, "");
 
-  const backupCode = this.twoFactorBackupCodes.find(
-    (b) => b.code === normalizedCode && !b.used,
-  );
+  let backupCode = null;
+  for (const b of this.twoFactorBackupCodes) {
+    if (b.used) continue;
+    let match = false;
+    try {
+      match = await compare(normalizedCode, b.code);
+    } catch {
+      // Fallback: direct comparison for legacy unhashed codes
+      match = b.code === normalizedCode;
+    }
+    if (match) {
+      backupCode = b;
+      break;
+    }
+  }
 
   if (!backupCode) {
     return false;
@@ -484,19 +521,25 @@ userSchema.methods.verifyBackupCode = async function (code) {
 
 // Regenerate backup codes
 userSchema.methods.regenerateBackupCodes = async function () {
-  const backupCodes = [];
+  const plainCodes = [];
+  const hashedCodes = [];
   for (let i = 0; i < 10; i++) {
-    backupCodes.push({
-      code: Math.random().toString(36).substring(2, 10).toUpperCase(),
+    const plainCode = Array.from(
+      { length: 8 },
+      () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[crypto.randomInt(0, 32)],
+    ).join("");
+    plainCodes.push(plainCode);
+    hashedCodes.push({
+      code: await hash(plainCode, 12),
       used: false,
       usedAt: null,
     });
   }
 
-  this.twoFactorBackupCodes = backupCodes;
+  this.twoFactorBackupCodes = hashedCodes;
   await this.save();
 
-  return backupCodes.map((b) => b.code);
+  return plainCodes;
 };
 
 // Check if 2FA is required for this user's role

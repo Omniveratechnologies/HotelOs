@@ -8,18 +8,7 @@ Shared pure utilities, formatters, normalizers, and Channel Manager rate plan co
 
 ## Exports
 
-### 1. Styling Utilities
-
-- **`cn(...inputs)`**: Merges Tailwind CSS classes predictably using `clsx` and `tailwind-merge`.
-- Re-exports: `clsx`, `twMerge`, `twJoin`.
-
-```js
-import { cn } from "@hotelos/utils";
-
-const className = cn("px-4 py-2", isPrimary && "bg-brand-700 text-white");
-```
-
-### 2. Channel Manager & Rate Plan Code Helpers
+### 1. Channel Manager & Rate Plan Code Helpers
 
 - **`deriveRatePlanCode(roomTypeCode, mealPlan, occupancy)`**: Computes standard Aiosell rate plan codes (e.g. `DLX-EP-SGL`).
 - **`parseRatePlanCode(ratePlanCode)`**: Deconstructs a code into `{ roomTypeCode, mealPlan, occupancy }`.

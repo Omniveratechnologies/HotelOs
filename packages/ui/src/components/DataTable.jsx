@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 import { EmptyState } from "./EmptyState.jsx";
 
 const EMPTY_COLUMNS = [];

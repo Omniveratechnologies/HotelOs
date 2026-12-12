@@ -332,8 +332,10 @@ function HotelShell() {
     const features = Array.isArray(entitlements?.features)
       ? entitlements.features
       : null;
-    // Keep the full menu until entitlements load to avoid a flicker.
-    if (!features && subLoading) return items;
+    // Fail closed: never show feature-gated menu items until live
+    // entitlements have loaded. Showing the full menu first leaks PMS/BI
+    // navigation to POS-only and expired properties.
+    if (!features) return [];
 
     const isPosOnly = !entitlements?.pmsPlan && Boolean(entitlements?.posPlan);
     const FEATURE_BY_PATH = {
@@ -343,6 +345,7 @@ function HotelShell() {
       "/room-types": "room_management",
       "/rate-plans": "room_management",
       "/housekeeping": "housekeeping",
+      "/staff": "staff_management",
       "/outlets": "pos_access",
     };
 
@@ -353,8 +356,8 @@ function HotelShell() {
         path.startsWith("/intelligence/bi")
       )
         return "advanced_reports";
-      if (path === "/intelligence/reports" || path === "/reports")
-        return "advanced_reports";
+      if (path === "/reports") return "basic_reports";
+      if (path === "/intelligence/reports") return "advanced_reports";
       return FEATURE_BY_PATH[path] || null;
     };
 
@@ -364,6 +367,7 @@ function HotelShell() {
       "reservations",
       "guest_crm",
       "room_management",
+      "housekeeping",
       "advanced_reports",
     ]);
 
@@ -512,7 +516,87 @@ function HotelShell() {
             </Link>
           </div>
         )}
-        <Outlet />
+        {(() => {
+          const features = Array.isArray(entitlements?.features)
+            ? entitlements.features
+            : null;
+          // Fail closed: never render a feature-gated route until live
+          // subscription data has loaded and been verified.
+          if (subLoading) {
+            return (
+              <div className="flex flex-1 items-center justify-center p-8">
+                <p className="text-sm text-slate-500">
+                  Checking your plan access…
+                </p>
+              </div>
+            );
+          }
+          if (!features) {
+            return (
+              <div className="flex flex-1 items-center justify-center p-8">
+                <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <h2 className="font-display text-brand-900 text-lg font-bold">
+                    Unable to verify plan access
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Your subscription details could not be loaded. Refresh to
+                    try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="bg-brand-900 hover:bg-brand-800 mt-4 rounded-lg px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    Refresh
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          const p = location.pathname;
+          let needed = null;
+          if (p === "/reservations") needed = "reservations";
+          else if (p === "/guests") needed = "guest_crm";
+          else if (["/rooms", "/room-types", "/rate-plans"].includes(p))
+            needed = "room_management";
+          else if (p === "/housekeeping") needed = "housekeeping";
+          else if (p === "/outlets" || p.startsWith("/intelligence/pos"))
+            needed = "pos_access";
+          else if (
+            p === "/reports" ||
+            p === "/intelligence/reports" ||
+            p.startsWith("/intelligence/pms") ||
+            p.startsWith("/intelligence/bi")
+          )
+            needed = "advanced_reports";
+
+          if (needed && !features.includes(needed)) {
+            return (
+              <div className="flex flex-1 items-center justify-center p-8">
+                <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <h2 className="font-display text-brand-900 text-lg font-bold">
+                    Module not included in current plan
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Your current plan (
+                    {entitlements?.pmsPlan?.name ||
+                      entitlements?.posPlan?.name ||
+                      "Active Plan"}
+                    ) does not include access to{" "}
+                    <span className="font-mono font-semibold">{needed}</span>.
+                  </p>
+                  <Link
+                    to={`/billing?intent=UPGRADE&feature=${needed}`}
+                    className="bg-brand-900 hover:bg-brand-800 mt-5 inline-flex rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
+                  >
+                    Upgrade in Billing
+                  </Link>
+                </div>
+              </div>
+            );
+          }
+          return <Outlet />;
+        })()}
       </div>
     </div>
   );

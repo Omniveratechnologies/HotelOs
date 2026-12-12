@@ -1,3 +1,5 @@
+import Hotel from "#/modules/hotels/models/Hotel.js";
+import { isPositiveAmount } from "#/shared/utils/money.js";
 import Bill from "../models/Bill.js";
 import Payment from "../models/Payment.js";
 import Refund from "../models/Refund.js";
@@ -47,6 +49,7 @@ export const createBill = async (req, res) => {
         .json({ success: false, message: "items are required" });
 
     const foodItems = await FoodItem.find({
+      hotelId: req.user.hotelId,
       _id: { $in: items.filter((i) => i.foodItemId).map((i) => i.foodItemId) },
     });
     const billItems = items.map((i) => {
@@ -92,29 +95,87 @@ export const createBill = async (req, res) => {
 
 export const saveBill = async (req, res) => {
   try {
-    const bill = await Bill.findOneAndUpdate(
-      { _id: req.params.id, hotelId: req.user.hotelId },
-      { $set: { ...req.body, status: "saved" } },
+    const allowedFields = [
+      "guestName",
+      "guestPhone",
+      "guestEmail",
+      "items",
+      "discountAmount",
+      "serviceCharges",
+      "notes",
+      "tableId",
+      "roomId",
+      "orderType",
+    ];
+    const updates = { status: "saved" };
+    for (const key of allowedFields) {
+      if (req.body && req.body[key] !== undefined) {
+        updates[key] = req.body[key];
+      }
+    }
+
+    // Money totals are always recalculated server-side; never trust client
+    // supplied subtotal/tax/total values.
+    const bill = await Bill.findOne({
+      _id: req.params.id,
+      hotelId: req.user.hotelId,
+    });
+    if (!bill) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Bill not found" });
+    }
+    const items = Array.isArray(updates.items)
+      ? updates.items
+      : bill.items || [];
+    const subtotal = items.reduce(
+      (total, item) =>
+        total + Number(item.price || 0) * Number(item.quantity || 1),
+      0,
+    );
+    const discount = Math.max(0, Number(updates.discountAmount || 0));
+    const serviceChargeTotal = (updates.serviceCharges || []).reduce(
+      (total, sc) => total + Number(sc.amount || 0),
+      0,
+    );
+    const hotel = await Hotel.findById(req.user.hotelId)
+      .select("taxPercent")
+      .lean();
+    const taxPercent = Math.max(0, Number(hotel?.taxPercent) || 0);
+    const taxableBase = Math.max(0, subtotal - discount + serviceChargeTotal);
+    const cgst = Math.round(taxableBase * (taxPercent / 2) * 100) / 100;
+    Object.assign(updates, {
+      items,
+      discountAmount: discount,
+      subtotal,
+      cgst,
+      sgst: cgst,
+      totalAmount: Math.round((taxableBase + cgst + cgst) * 100) / 100,
+    });
+
+    const saved = await Bill.findByIdAndUpdate(
+      bill._id,
+      { $set: updates },
       { new: true },
     );
-    if (!bill)
+    if (!saved)
       return res
         .status(404)
         .json({ success: false, message: "Bill not found" });
 
     // Auto-generate a KOT per kitchen station present in this bill.
-    const stations = [...new Set(bill.items.map((i) => i.kitchenStation))];
+    const stations = [...new Set(saved.items.map((i) => i.kitchenStation))];
     const kots = await Promise.all(
       stations.map((station) => {
-        const stationItems = bill.items.filter(
+        const stationItems = saved.items.filter(
           (i) => i.kitchenStation === station,
         );
         return KOT.create({
           kotNo: seq("K"),
-          hotelId: bill.hotelId,
-          billId: bill._id,
-          tableId: bill.tableId,
-          roomId: bill.roomId,
+          hotelId: saved.hotelId,
+          billId: saved._id,
+          tableId: saved.tableId,
+          roomId: saved.roomId,
           station,
           items: stationItems.map((i) => ({
             name: i.name,
@@ -126,10 +187,10 @@ export const saveBill = async (req, res) => {
       }),
     );
     kots.forEach((kot) =>
-      emitToHotel(bill.hotelId, SOCKET_EVENTS.ORDER_UPDATED, kotDTO(kot)),
+      emitToHotel(saved.hotelId, SOCKET_EVENTS.ORDER_UPDATED, kotDTO(kot)),
     );
 
-    return res.status(200).json({ success: true, data: billDTO(bill) });
+    return res.status(200).json({ success: true, data: billDTO(saved) });
   } catch (error) {
     logger.error(error, "Save bill error");
     return res
@@ -332,7 +393,12 @@ export const createPayment = async (req, res) => {
       Number(bill.totalAmount || 0) - Number(paid[0]?.total || 0),
       0,
     );
-    if (!amount || Number(amount) > balance)
+    if (!isPositiveAmount(amount))
+      return res.status(400).json({
+        success: false,
+        message: "Payment amount must be greater than zero",
+      });
+    if (Number(amount) > balance)
       return res
         .status(400)
         .json({ success: false, message: "Payment exceeds the folio balance" });
@@ -436,9 +502,10 @@ export const sendPaymentLink = async (req, res) => {
     return res
       .status(404)
       .json({ success: false, message: "Payment not found" });
-  return res.status(202).json({
-    success: true,
-    data: { paymentId: payment._id, status: "link_queued" },
+  return res.status(501).json({
+    success: false,
+    code: "NOT_IMPLEMENTED",
+    message: "Payment link delivery is not configured.",
   });
 };
 
@@ -471,7 +538,12 @@ export const createRefund = async (req, res) => {
       Number(payment.amount || 0) - Number(previousRefunds[0]?.total || 0),
       0,
     );
-    if (!amount || Number(amount) > refundable)
+    if (!isPositiveAmount(amount))
+      return res.status(400).json({
+        success: false,
+        message: "Refund amount must be greater than zero",
+      });
+    if (Number(amount) > refundable)
       return res.status(400).json({
         success: false,
         message: "Refund exceeds refundable payment balance",

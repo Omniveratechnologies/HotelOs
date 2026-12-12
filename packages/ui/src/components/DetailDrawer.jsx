@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * @typedef {Object} DrawerTab

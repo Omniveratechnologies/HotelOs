@@ -13,6 +13,7 @@ import { orderDTO, staffOrderDTO } from "../dto/order.dto.js";
 import { emitToHotel, emitToGuest } from "#/shared/services/socket.service.js";
 import { SOCKET_EVENTS } from "#/config/socket-events.js";
 import logger from "#/utils/logger.js";
+import { env } from "#/config/env.js";
 import Table from "#/modules/tables/models/Table.js";
 import Bill from "#/modules/billing/models/Bill.js";
 import Coupon from "#/modules/billing/models/Coupon.js";
@@ -313,7 +314,7 @@ export const createOrder = async (req, res) => {
         amount: totalAmount,
         currency: "INR",
         receipt: `order_rcpt_${order._id}`,
-        notifyUrl: `${process.env.PUBLIC_API_URL || "http://localhost:5001"}/api/v1/orders/webhook?hotelId=${req.user.hotelId}`,
+        notifyUrl: `${env.publicApiUrl}/api/v1/orders/webhook?hotelId=${req.user.hotelId}`,
         customerDetails: {
           customerId: req.user._id,
           customerName: req.user.name,
@@ -643,7 +644,7 @@ export const createTableOrder = async (req, res) => {
           amount: totalAmount,
           currency: "INR",
           receipt: `table_order_${order._id}`,
-          notifyUrl: `${process.env.PUBLIC_API_URL || "http://localhost:5001"}/api/v1/orders/webhook?hotelId=${hotelId}`,
+          notifyUrl: `${env.publicApiUrl}/api/v1/orders/webhook?hotelId=${hotelId}`,
           customerDetails: {
             customerId: session?._id || `guest_${order._id}`,
             customerName: "Dining Guest",

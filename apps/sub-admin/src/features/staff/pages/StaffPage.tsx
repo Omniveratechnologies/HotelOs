@@ -1,13 +1,15 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { Header, Button, ConfirmDialog } from "@hotelos/ui/components";
-import { getStoredUser } from "@hotelos/api";
+import { useQuery, queryKeys } from "@hotelos/query";
+import { subscriptionsApi, invitationsApi } from "@hotelos/api";
 
 import { useStaff, useDeleteStaff } from "../hooks/useStaff.ts";
 import { StaffKpiStats } from "../components/StaffKpiStats.tsx";
 import { StaffTable } from "../components/StaffTable.tsx";
 import { StaffFormModal } from "../components/StaffFormModal.tsx";
 import { ResetStaffPasswordModal } from "../components/ResetStaffPasswordModal.tsx";
+import InviteStaffModal from "../components/InviteStaffModal.jsx";
 import type {
   SubAdminStaff,
   StaffRoleFilter,
@@ -16,10 +18,16 @@ import type {
 } from "../types.ts";
 
 export const StaffPage: React.FC = () => {
+  // Live subscription check instead of stale localStorage entitlements.
+  const { data: subData } = useQuery({
+    queryKey: queryKeys.subscriptions.me(),
+    queryFn: () => subscriptionsApi.fetchMySubscription(),
+    retry: false,
+  });
+  const liveFeatures = subData?.entitlements?.features || [];
+
   // POS-only plans have no front-desk team; hide the Receptionist role entirely.
-  const canReceptionist = Boolean(
-    getStoredUser()?.entitlements?.features?.includes("receptionist_access"),
-  );
+  const canReceptionist = Boolean(liveFeatures.includes("receptionist_access"));
   const [roleFilter, setRoleFilter] = useState<StaffRoleFilter>(() =>
     canReceptionist ? "ALL" : "KITCHEN",
   );
@@ -31,6 +39,35 @@ export const StaffPage: React.FC = () => {
     isLoading: boolean;
   };
   const deleteStaffMut = useDeleteStaff();
+
+  const [pendingInvites, setPendingInvites] = useState<
+    Array<{
+      _id: string;
+      email: string;
+      role: string;
+      status: string;
+      createdAt: string;
+      expiresAt: string;
+    }>
+  >([]);
+  const [invitesLoading, setInvitesLoading] = useState(false);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+
+  async function fetchPendingInvites() {
+    setInvitesLoading(true);
+    try {
+      const res = await invitationsApi.getInvitations();
+      setPendingInvites(Array.isArray(res) ? res : []);
+    } catch {
+      setPendingInvites([]);
+    } finally {
+      setInvitesLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchPendingInvites();
+  }, []);
 
   const [toast, setToast] = useState<{
     message: string;
@@ -136,6 +173,15 @@ export const StaffPage: React.FC = () => {
         >
           Add Staff Member
         </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSelectedStaffForEdit(null);
+            setInviteModalOpen(true);
+          }}
+        >
+          Invite Staff
+        </Button>
       </Header>
 
       <main className="px-6 py-8 lg:px-10">
@@ -229,6 +275,72 @@ export const StaffPage: React.FC = () => {
         tone="danger"
         loading={deleting}
         onConfirm={handleDeleteConfirm}
+      />
+
+      {/* PENDING INVITES */}
+      <section className="mt-12">
+        <h2 className="mb-4 text-lg font-semibold text-gray-900">
+          Pending Invitations
+        </h2>
+        {invitesLoading ? (
+          <p className="text-sm text-gray-500">Loading invitations…</p>
+        ) : pendingInvites.length === 0 ? (
+          <p className="text-sm text-gray-500">No pending invitations.</p>
+        ) : (
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100">
+                  <th className="px-4 py-3 text-left font-medium text-gray-600">
+                    Email
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-600">
+                    Role
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-600">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-600">
+                    Expires
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingInvites.map((invite) => (
+                  <tr key={invite._id} className="border-b border-gray-50">
+                    <td className="px-4 py-3 text-gray-700">{invite.email}</td>
+                    <td className="px-4 py-3 text-gray-700">{invite.role}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                          invite.status === "PENDING"
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {invite.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-700">
+                      {new Date(invite.expiresAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* INVITE STAFF MODAL */}
+      <InviteStaffModal
+        open={inviteModalOpen}
+        onClose={() => setInviteModalOpen(false)}
+        onSaved={() => {
+          setInviteModalOpen(false);
+          fetchPendingInvites();
+          showToast("Invitation sent successfully.");
+        }}
       />
     </div>
   );

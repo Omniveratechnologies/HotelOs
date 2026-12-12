@@ -26,6 +26,7 @@ export * as outletsApi from "./endpoints/outlets.js";
 export * as leadsApi from "./endpoints/leads.js";
 export * as onboardingApi from "./endpoints/onboarding.js";
 export * as contentApi from "./endpoints/content.js";
+export * as auditApi from "./endpoints/audit.js";
 
 // Also re-export direct functions for convenient imports
 export {
@@ -72,3 +73,4 @@ export * from "./endpoints/tables.js";
 export * from "./endpoints/leads.js";
 export * from "./endpoints/onboarding.js";
 export * from "./endpoints/content.js";
+export * from "./endpoints/audit.js";

@@ -193,8 +193,18 @@ export const getCheckInSessions = async (req, res) => {
       const searchReservations = await Booking.find({
         hotelId: req.user.hotelId,
         $or: [
-          { reservationNo: new RegExp(q.trim(), "i") },
-          { roomTypeCode: new RegExp(q.trim(), "i") },
+          {
+            reservationNo: new RegExp(
+              q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+              "i",
+            ),
+          },
+          {
+            roomTypeCode: new RegExp(
+              q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+              "i",
+            ),
+          },
         ],
       })
         .select("_id")
@@ -505,8 +515,39 @@ async function reviewSession(req, res, decision) {
     // Approval marks the booking check-in-verified (room assignment/deposit/
     // key flow stays with front-desk check-in once that step lands).
     if (decision === "approved" && session.reservationId) {
+      const stepData = session.stepData || {};
+      const primaryDoc = stepData.documents?.[0] || null;
+      const bookingUpdates = {
+        checkInVerified: true,
+        documents: (stepData.documents || []).map((doc) => ({
+          idType: doc.idType,
+          idNumber: doc.idNumber,
+          frontImage: doc.front?.key || doc.front?.url || "",
+          backImage: doc.back?.key || doc.back?.url || null,
+          uploadedAt: doc.front?.uploadedAt || new Date(),
+        })),
+        signatureImage:
+          stepData.signature?.key || stepData.signature?.url || null,
+      };
+
+      // Persist verified identity details on the guest as well. Loading the
+      // document (instead of findByIdAndUpdate) runs the encrypted virtuals.
+      const guestUser = session.reservationId.guestId;
+      if (guestUser?._id) {
+        const fullGuest = await User.findById(guestUser._id).select(
+          "+idNumber +nationality",
+        );
+        if (fullGuest) {
+          if (primaryDoc?.idType) fullGuest.idType = primaryDoc.idType;
+          if (primaryDoc?.idNumber) fullGuest.idNumber = primaryDoc.idNumber;
+          if (stepData.nationality)
+            fullGuest.nationality = stepData.nationality;
+          await fullGuest.save();
+        }
+      }
+
       await Booking.findByIdAndUpdate(session.reservationId._id, {
-        $set: { checkInVerified: true },
+        $set: bookingUpdates,
         $push: {
           auditTrail: {
             by: req.user._id,

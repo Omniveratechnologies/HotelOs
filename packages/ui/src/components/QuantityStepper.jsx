@@ -1,4 +1,4 @@
-import { cn } from "@hotelos/utils";
+import { cn } from "cn";
 
 /**
  * Compact `[-] n [+]` numeric control with min/max clamping (used for rooms,

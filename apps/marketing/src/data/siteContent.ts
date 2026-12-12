@@ -20,7 +20,6 @@ export const SITE_URL = (
 /* ------------------------------------------------------------------ */
 export const ROUTES = {
   home: "/",
-  login: "/login",
   pricing: "/pricing",
   faq: "/pricing#faq",
   checkout: "/checkout",
@@ -68,7 +67,7 @@ export const SITE_IMAGES = {
 /* Header navigation                                                   */
 /* ------------------------------------------------------------------ */
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Product", href: "#", hasMenu: true },
+  { label: "Product", href: ROUTES.pms, hasMenu: true },
   { label: "Solutions", menu: "solutions" },
   { label: "Management Suite", href: ROUTES.managementSuite },
   { label: "Pricing", href: ROUTES.pricing },

@@ -260,7 +260,7 @@ export default function ReservationsPage() {
               tabs={SOURCE_TABS.map((t) =>
                 Object.assign({}, t, { count: tabCounts[t.id] || 0 }),
               )}
-              activeId={filters.tab === "drafts" ? "all" : filters.tab}
+              activeId={filters.tab}
               onChange={(id) => setFilter("tab", id)}
             />
 
@@ -375,7 +375,11 @@ export default function ReservationsPage() {
                             <input
                               type="checkbox"
                               aria-label={`Select ${r.reservationNo || r.id}`}
-                              onClick={(e) => e.stopPropagation()}
+                              checked={isSelected}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                setSelectedId(isSelected ? null : rId);
+                              }}
                               className="border-surface-300 h-4 w-4 rounded"
                             />
                           </td>

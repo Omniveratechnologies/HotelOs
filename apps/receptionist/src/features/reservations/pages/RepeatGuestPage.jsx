@@ -132,7 +132,7 @@ export default function RepeatGuestPage() {
       setSelectedGuest(g);
       onSelectExistingGuest({
         name: g.name,
-        phone: g.phone.replace("+91", "").trim(),
+        phone: (g.phone || "").replace("+91", "").trim(),
         phonePrefix: "+91",
         email: g.email,
         nationality: g.nationality,

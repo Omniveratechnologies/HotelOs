@@ -1291,6 +1291,54 @@ export const verifyChannelApproval = async (req, res) => {
 };
 
 // =====================================================
+// REJECT CHANNEL APPROVAL (SUPER_ADMIN)
+// =====================================================
+
+export const rejectChannelApproval = async (req, res) => {
+  try {
+    const { approvalId } = req.validated.params;
+    const { reason } = req.validated?.body || {};
+
+    const approval = await ChannelApproval.findById(approvalId);
+    if (!approval) {
+      return res.status(404).json({
+        success: false,
+        message: "Channel approval not found",
+      });
+    }
+    if (approval.status !== "under_review") {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot reject an approval with status "${approval.status}".`,
+      });
+    }
+
+    approval.status = "rejected";
+    approval.reviewedBy = req.user.id;
+    approval.reviewedAt = new Date();
+    approval.reviewMessage = reason || null;
+    await approval.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Channel approval rejected",
+      data: {
+        id: approvalId,
+        kind: approval.kind,
+        code: approval.code,
+        status: "rejected",
+      },
+    });
+  } catch (error) {
+    logger.error(error, "Reject channel approval error");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to reject channel approval",
+    });
+  }
+};
+
+// =====================================================
 // SYNC HOTEL FROM AIOSELL (SUPER_ADMIN)
 // Pulls the Aiosell property mapping (room types + rate plans) and rebuilds
 // the hotel's rooms, rate plans and channel approvals to mirror it exactly,

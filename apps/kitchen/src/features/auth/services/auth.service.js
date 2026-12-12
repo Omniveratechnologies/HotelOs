@@ -64,9 +64,15 @@ export const login = async ({ username, password }) => {
   return result.data.user;
 };
 
-export const verify2FALogin = async ({ userId, token, backupCode }) => {
+export const verify2FALogin = async ({
+  userId,
+  challengeToken,
+  token,
+  backupCode,
+}) => {
   const result = await api.post("/api/v1/auth/2fa/verify-login", {
     userId,
+    challengeToken,
     expectedRole: "KITCHEN",
     ...(token ? { token: token.trim() } : {}),
     ...(backupCode ? { backupCode: backupCode.trim() } : {}),
