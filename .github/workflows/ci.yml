@@ -67,7 +67,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run tests
-        run: pnpm test --if-present
+        run: pnpm test
         env:
           NODE_ENV: test
           MONGODB_URI: mongodb://localhost:27017/hotelos_test
